@@ -45,7 +45,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hobbies: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, limit: 0, theme: '' };
+const OWN = { key: '', picks: [], topics: [], hobbies: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
@@ -252,14 +252,15 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'breathe', 'likes', 'watch', 'timeup', 'parent', 'settings', 'pick', 'setup'];
-const FOR_PARENTS = ['parent', 'settings', 'pick'];
+const VIEWS = ['home', 'find', 'breathe', 'likes', 'watch', 'timeup', 'parent', 'settings', 'stats', 'pick', 'setup'];
+const FOR_PARENTS = ['parent', 'settings', 'stats', 'pick'];
 const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
   if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
-  if (['home', 'find', 'breathe', 'likes', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
+  if (['home', 'find', 'breathe', 'likes', 'watch'].includes(name) && stopReason()) name = 'timeup';
+  if (name === 'timeup') drawStop();
   if (name !== 'breathe') stopBreathing();
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') { stop(); setFull(false); if ($('#hide-box').open) $('#hide-box').close(); }
@@ -283,6 +284,7 @@ addEventListener('popstate', e => {
     show(unlocked ? v : 'parent');
     if (unlocked && v === 'parent') drawPanel();
     if (unlocked && v === 'settings') drawSettings();
+    if (unlocked && v === 'stats') drawStats();
     if (unlocked && v === 'pick') repaintPicks();
     scrollTo(0, unlocked && places[v] || 0);
     return;
@@ -805,7 +807,7 @@ function describe(v) {
 
 let kidsVideo = null; // the last video opened by the children, and where it stopped
 function play(v, list, at) {
-  if (timeIsUp()) { show('timeup'); return; }
+  if (stopReason()) { show('timeup'); return; }
   const first = $('#watch').hidden;
   now = v;
   queue = list;
@@ -936,20 +938,25 @@ systemDark.addEventListener('change', applyTheme);
 
 // Only minutes when a video is really playing count. Parents' previews don't.
 const LIMITS = [0, 5, 15, 30, 45, 60, 90, 120];
-const today = () => new Date().toLocaleDateString('sv');
+const dayKey = d => d.toLocaleDateString('sv'); // 2027-01-31
+const today = () => dayKey(new Date());
 function watched() {
   const w = store.get('watched');
   return w && w.day === today() ? w : { day: today(), seconds: 0, extra: 0 };
 }
 const secondsLeft = () => { const w = watched(); return S.limit * 60 + w.extra - w.seconds; };
-const timeIsUp = () => !!S.limit && !unlocked && secondsLeft() <= 0;
+const isOff = day => !!S.off && day >= S.off.from && day <= S.off.until; // a break set by the parent
+// Why children can't watch now: 'off' (break), 'done' (the child chose to stop), 'time' (limit), or '' if they can.
+const stopReason = () => unlocked ? '' : isOff(today()) ? 'off' : watched().done ? 'done' : S.limit && secondsLeft() <= 0 ? 'time' : '';
 const minutes = s => { const m = Math.ceil(Math.max(0, Math.round(s * 10) / 10) / 60); return m + (m === 1 ? ' minute' : ' minutes'); };
 
 function drawTime() {
   const left = secondsLeft();
-  const text = !S.limit ? '' : left > 0 ? minutes(left) + ' left today' : "Today's time is over";
+  const text = !S.limit ? '' : watched().done ? 'The child chose to stop for today' : left > 0 ? minutes(left) + ' left today' : "Today's time is over";
   $('#time-now').hidden = !S.limit;
   $('#time-now span').textContent = text;
+  drawStars();
+  drawToday();
   $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now.';
   $('#time-acts').hidden = !S.limit;
   $('#time-box summary').textContent = 'Viewing time: ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
@@ -974,6 +981,7 @@ $('#limit-form').addEventListener('submit', e => {
 });
 document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click', () => {
   const w = watched();
+  w.done = false;
   // From now on, even if the time ran out a while ago.
   w.extra += 15 * 60 - Math.min(0, secondsLeft());
   store.set('watched', w);
@@ -1013,22 +1021,262 @@ let wasPlaying = false;
 setInterval(() => {
   const t = Date.now();
   const playing = !!(now && playerReady && !unlocked && player.getPlayerState() === 1);
+  const passed = Math.min(90, Math.max(0, (t - lastTick) / 1000));
+  if (playing && wasPlaying) { count.w += passed; count.o += passed; }
+  else if (!unlocked && !document.hidden && $('#setup').hidden && $('#timeup').hidden) count.o += Math.min(2, passed);
+  if (count.o >= 10) saveCount();
   if (S.limit && playing && wasPlaying) {
     const before = secondsLeft();
     const w = watched();
-    w.seconds += Math.min(90, Math.max(0, (t - lastTick) / 1000));
+    w.seconds += passed;
     store.set('watched', w);
     const left = secondsLeft();
+    if (before > 0 && left <= 0) editDay(today(), r => { r.reached = true; r.limit = S.limit; });
     if (before > 0 && left <= 0 && mayFinish()) lastOne = now;
     if (left <= 0 && (lastOne !== now || left <= -FINISH)) endTime();
     else if (Math.ceil(before / 60) !== Math.ceil(left / 60)) drawTime();
   }
   lastTick = t;
   wasPlaying = playing;
-  const over = timeIsUp();
-  if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(lastOne && lastOne === now)))) endTime();
+  const reason = stopReason();
+  const over = !!reason;
+  settle();
+  if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(reason === 'time' && lastOne && lastOne === now)))) endTime();
   if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
+  else if (over && !$('#timeup').hidden && $('#timeup').dataset.reason !== reason) drawStop();
 }, 1000);
+
+// ---------- statistics and stars ----------
+
+// One record per day, kept for 60 days on this device only:
+// w and o: seconds of video and seconds with the app open; h: seconds of video by hour;
+// limit: minutes allowed; reached: the limit ran out; done: the child stopped alone; off: a break; star: won that day.
+const shift = (day, n) => { const d = new Date(day + 'T12:00'); d.setDate(d.getDate() + n); return dayKey(d); };
+const allDays = () => store.get('days') || {};
+function editDay(day, change) {
+  const all = allDays();
+  const r = all[day] = { w: 0, o: 0, h: {}, ...all[day] };
+  change(r);
+  Object.keys(all).sort().slice(0, -60).forEach(d => delete all[d]);
+  store.set('days', all);
+}
+const count = { w: 0, o: 0 }; // seconds not saved yet
+function saveCount() {
+  if (!count.o) return;
+  const { w, o } = count;
+  count.w = count.o = 0;
+  editDay(today(), r => {
+    r.w += w;
+    r.o += o;
+    const hour = new Date().getHours();
+    if (w) r.h[hour] = (r.h[hour] || 0) + w;
+    r.limit = S.limit;
+  });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveCount(); });
+addEventListener('pagehide', saveCount);
+
+const rewards = () => store.get('rewards') || { stars: 0, upTo: shift(today(), -1), news: 0 };
+// Every finished day under the limit wins a star, also when the app was not opened at all.
+// Days in a break win nothing and cost nothing.
+function settle() {
+  const yesterday = shift(today(), -1);
+  const r = rewards();
+  if (r.upTo >= yesterday) { if (!store.get('rewards')) store.set('rewards', r); return; }
+  const oldest = shift(yesterday, -6); // a long absence brings 7 stars at most
+  for (let d = shift(r.upTo, 1) < oldest ? oldest : shift(r.upTo, 1); d <= yesterday; d = shift(d, 1)) {
+    editDay(d, x => {
+      if (x.limit === undefined) x.limit = S.limit;
+      if (isOff(d)) x.off = true;
+      else if (x.limit && !x.reached && !x.star) { x.star = true; r.stars++; r.news++; }
+    });
+  }
+  r.upTo = yesterday;
+  store.set('rewards', r);
+}
+function finishToday() {
+  settle();
+  saveCount();
+  store.set('watched', { ...watched(), done: true });
+  editDay(today(), x => {
+    x.done = true;
+    x.limit = S.limit;
+    if (!S.limit || x.reached || x.star) return;
+    x.star = true;
+    const r = rewards();
+    store.set('rewards', { ...r, stars: r.stars + 1 });
+  });
+  endTime();
+}
+$('#done-open').addEventListener('click', () => {
+  const t = allDays()[today()] || {};
+  $('#done-say').textContent = (t.reached || t.star ? '' : 'You get your star now. ') + 'Videos come back tomorrow.';
+  $('#done-box').showModal();
+});
+$('#done-no').addEventListener('click', () => $('#done-box').close());
+$('#done-yes').addEventListener('click', () => { $('#done-box').close(); finishToday(); });
+$('#done-box').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+function starRow() {
+  const { stars } = rewards();
+  const row = el('div', { className: 'stars' }, ...Array.from({ length: S.prizeStars }, (_, i) => el('i', { textContent: '★', className: i < stars ? 'won' : '' })));
+  row.setAttribute('role', 'img');
+  row.setAttribute('aria-label', Math.min(stars, S.prizeStars) + ' of ' + S.prizeStars + ' stars');
+  return row;
+}
+const prizeWon = () => rewards().stars >= S.prizeStars;
+function drawStars() {
+  const on = topic >= 0 && topics()[topic];
+  $('#star-card').hidden = !S.limit || !on || !!on.directory;
+  if ($('#star-card').hidden) return;
+  const lost = (allDays()[today()] || {}).reached;
+  const all = S.limit * 60 + watched().extra;
+  const left = Math.max(0, Math.min(100, Math.round(secondsLeft() / all * 100)));
+  $('#fuel').firstElementChild.style.width = left + '%';
+  $('#fuel').setAttribute('aria-valuenow', left);
+  $('#star-say').textContent = lost ? 'No star today. Tomorrow is a new chance!' : 'Stop while there is still green, and win a star!';
+  $('#star-row').replaceChildren(starRow(), el('span', { textContent: prizeWon() ? '🎁 You won! ' + (S.prize || 'Ask a grown-up for your prize') : '🎁 ' + (S.prize || 'A surprise') }));
+  const r = rewards();
+  if (r.news && !$('#home').hidden) {
+    toast(r.news === 1 ? '⭐ You won a star!' : '⭐ You won ' + r.news + ' stars!');
+    store.set('rewards', { ...r, news: 0 });
+  }
+}
+
+// The screen without videos always offers something to do instead.
+const ON_SCREEN = ['Digital drawing', 'Scratch', 'Making video games', 'Video editing', '3D models', 'Family radio', 'Audiobooks'];
+const IDEAS = ['Clay', 'Puppet theater', 'Treasure hunts', 'Coloring', 'Jump rope', 'Puzzles', 'Paper planes', 'Obstacle courses', 'Picture books', 'Sock puppets'];
+function ideas() {
+  const names = [...new Set([...likes().map(h => h.name), ...IDEAS])].filter(n => HOBBIES.has(n) && !ON_SCREEN.includes(n) && hobbyShown(HOBBIES.get(n)));
+  const own = names.filter(n => S.hobbies.includes(n)).slice(0, 2);
+  const rest = names.filter(n => !S.hobbies.includes(n));
+  const day = Math.floor(Date.now() / DAY);
+  while (own.length < 3 && rest.length) own.push(rest.splice(day % rest.length, 1)[0]);
+  return own.map(n => HOBBIES.get(n));
+}
+function backOn() {
+  if (S.off.until > '9000') return 'A grown-up will tell you when they come back.';
+  const d = shift(S.off.until, 1);
+  return 'They come back ' + (d === shift(today(), 1) ? 'tomorrow.' : 'on ' + new Date(d + 'T12:00').toLocaleDateString('en', { weekday: 'long' }) + '.');
+}
+function drawStop() {
+  const reason = stopReason() || 'time';
+  const box = $('#timeup');
+  box.dataset.reason = reason;
+  const won = (allDays()[today()] || {}).star;
+  const [face, title, text] = reason === 'off' ? ['🌈', 'A break from videos', backOn() + (rewards().stars ? ' Your stars are safe.' : '')]
+    : reason === 'done' ? ['🌟', 'Great choice!', won ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
+    : ['🌙', "Time's up for today", 'More videos tomorrow. Stop a little earlier and win a star!'];
+  $('#stop-face').textContent = face;
+  $('#stop-title').textContent = title;
+  $('#stop-text').textContent = text;
+  $('#stop-stars').replaceChildren(...(S.limit && reason !== 'off' ? [starRow(), ...(prizeWon() ? [el('p', { textContent: '🎁 ' + (S.prize || 'Ask a grown-up for your prize') })] : [])] : []));
+  $('#ideas').replaceChildren(...ideas().map(h => el('li', {}, el('span', { textContent: h.face, ariaHidden: 'true' }), h.name)));
+}
+
+// ---------- statistics for parents ----------
+
+const spent = s => { const m = Math.round(s / 60); return s > 0 && m < 1 ? 'under 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
+function meter(used, limit) {
+  const m = el('div', { className: 'meter' }, el('i'));
+  m.firstElementChild.style.width = Math.min(100, used / limit * 100) + '%';
+  m.setAttribute('role', 'progressbar');
+  m.setAttribute('aria-label', 'Viewing time used today');
+  m.setAttribute('aria-valuenow', Math.round(Math.min(100, used / limit * 100)));
+  return m;
+}
+const usedToday = () => Math.min(watched().seconds, S.limit * 60 + watched().extra);
+function drawToday() {
+  const t = allDays()[today()] || { w: 0, o: 0 };
+  $('#today-text').textContent = 'Today: ' + spent(t.w + count.w) + ' of videos' + (isOff(today()) ? ', on a break' : S.limit ? ', limit ' + spent(S.limit * 60) : '');
+  $('#today-bar').replaceChildren(...(S.limit ? [meter(usedToday(), S.limit * 60 + watched().extra)] : []));
+}
+$('#to-stats').addEventListener('click', () => { go('stats'); drawStats(); });
+
+// Columns that can be tapped; the line under the chart says what the chosen one means.
+function columns(rows, chosen, top) {
+  const say = el('p', { className: 'chart-say' });
+  say.setAttribute('role', 'status');
+  const bars = rows.map((r, i) => {
+    const b = el('button', { type: 'button', title: r.say, onclick: () => pick(i) },
+      el('span', { className: 'plot' }, ...(r.mark ? [el('em')] : []), el('u'), el('i')), el('small', { textContent: r.label }));
+    b.setAttribute('aria-label', r.say);
+    const [rest, main] = [b.querySelector('u'), b.querySelector('i')];
+    rest.style.height = (r.total - r.value) / top * 100 + '%';
+    main.style.height = r.value / top * 100 + '%';
+    if (r.mark) b.querySelector('em').style.bottom = Math.min(100, r.mark / top * 100) + '%';
+    return b;
+  });
+  const pick = i => { bars.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); say.textContent = rows[i].say; };
+  pick(chosen);
+  return [el('div', { className: 'chart' }, ...bars), say];
+}
+const weekday = (d, style) => new Date(d + 'T12:00').toLocaleDateString('en', { weekday: style });
+function drawStats() {
+  saveCount();
+  settle();
+  const all = allDays();
+  const t = all[today()] || { w: 0, o: 0 };
+  $('#now-watched').textContent = spent(t.w);
+  $('#now-open').textContent = spent(t.o);
+  $('#now-bar').replaceChildren(...(S.limit ? [meter(usedToday(), S.limit * 60 + watched().extra), el('p', { textContent: spent(usedToday()) + ' of the ' + spent(S.limit * 60 + watched().extra) + ' allowed' })]
+    : [el('p', { textContent: 'There is no limit now. Stars need one: choose it in Settings, Viewing time.' })]));
+
+  const week = Array.from({ length: 7 }, (_, i) => shift(today(), i - 6));
+  const get = d => ({ w: 0, o: 0, h: {}, ...all[d] });
+  const mark = (d, r) => r.off || isOff(d) ? ', break' : r.star ? ', star won' : r.reached ? ', limit reached' : '';
+  const rows = week.map(d => {
+    const r = get(d);
+    return { label: weekday(d, 'short'), value: r.w, total: Math.max(r.w, r.o), mark: (r.limit || 0) * 60, say: (d === today() ? 'Today' : weekday(d, 'long')) + ': ' + spent(r.w) + ' of videos, app open ' + spent(r.o) + mark(d, r) };
+  });
+  $('#week').replaceChildren(...columns(rows, 6, Math.max(600, ...rows.map(r => Math.max(r.total, r.mark)))));
+  const first = Object.keys(all).sort()[0] || today();
+  const mean = days => { const d = days.filter(x => x >= first); return d.length ? d.reduce((n, x) => n + get(x).w, 0) / d.length : 0; };
+  const full = week.map(d => shift(d, -1)); // today is not over yet, so it stays out of the average
+  const before = full.map(d => shift(d, -7));
+  const change = before[0] >= first ? mean(full) - mean(before) : 0;
+  $('#week-sum').textContent = full[6] < first ? 'The daily average appears tomorrow.' : 'On average ' + spent(mean(full)) + ' of videos a day' + (Math.abs(change) >= 60 ? ', ' + spent(Math.abs(change)) + (change < 0 ? ' less' : ' more') + ' than the week before.' : '.');
+
+  const hours = Array.from({ length: 24 }, (_, h) => week.reduce((n, d) => n + (get(d).h[h] || 0), 0));
+  const busiest = hours.indexOf(Math.max(...hours));
+  const clock2 = h => String(h).padStart(2, '0') + ':00';
+  $('#hours').replaceChildren(...(hours[busiest] ? columns(hours.map((v, h) => ({ label: h % 6 ? '' : String(h), value: v, total: v, say: clock2(h) + ' to ' + clock2((h + 1) % 24) + ': ' + spent(v) + ' in the last 7 days' })), busiest, hours[busiest]) : [el('p', { textContent: 'Nothing watched in the last 7 days.' })]));
+  const late = hours.slice(20).reduce((a, b) => a + b, 0);
+  $('#late').hidden = late < 300;
+  $('#late').textContent = spent(late) + ' after 20:00. Screens in the evening often go together with poor sleep.';
+
+  const head = names => el('tr', {}, ...names.map(n => el('th', { textContent: n, scope: 'col' })));
+  $('#days-table').replaceChildren(head(['Day', 'Videos', 'App open', 'Limit', '']), ...Object.keys(all).sort().reverse().slice(0, 30).map(d => {
+    const r = get(d);
+    return el('tr', {}, ...[new Date(d + 'T12:00').toLocaleDateString('en', { day: 'numeric', month: 'short' }), spent(r.w), spent(r.o), r.limit ? spent(r.limit * 60) : 'none',
+      r.off || isOff(d) ? 'Break' : r.star ? '⭐ Star' : r.reached ? 'Limit reached' : ''].map(x => el('td', { textContent: x })));
+  }));
+  drawPrize();
+  drawOff();
+}
+function drawPrize() {
+  const { stars } = rewards();
+  $('#prize-now').replaceChildren(starRow(), el('p', { textContent: stars + (stars === 1 ? ' star' : ' stars') + (prizeWon() ? '. The prize is won!' : ', ' + (S.prizeStars - stars) + ' more to go.') }));
+  $('#prize-in').value = S.prize;
+  $('#prize-given').hidden = !prizeWon();
+  $('#prize-size').replaceChildren(...[3, 5, 7, 10].map(n => {
+    const b = el('button', { className: 'pill', textContent: n + ' stars', onclick: () => { S.prizeStars = n; save(); drawPrize(); } });
+    b.setAttribute('aria-pressed', String(n === S.prizeStars));
+    return b;
+  }));
+}
+$('#prize-form').addEventListener('submit', e => { e.preventDefault(); S.prize = $('#prize-in').value.trim(); save(); $('#prize-in').blur(); drawPrize(); toast('Saved'); });
+$('#prize-given').addEventListener('click', () => { const r = rewards(); store.set('rewards', { ...r, stars: Math.max(0, r.stars - S.prizeStars) }); drawPrize(); });
+function drawOff() {
+  const on = isOff(today());
+  $('#off-now').textContent = !on ? 'Videos are allowed.' : S.off.until > '9000' ? 'On a break until you end it.' : S.off.until === today() ? 'On a break today.' : 'On a break until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
+  const set = until => { settle(); S.off = until ? { from: on && until ? S.off.from : today(), until } : null; save(); drawStats(); drawTime(); };
+  $('#off-set').replaceChildren(...[['Today', today()], ['3 days', shift(today(), 2)], ['1 week', shift(today(), 6)], ['Until I end it', '9999-12-31']].map(([name, until]) => {
+    const b = el('button', { className: 'pill', textContent: name, onclick: () => set(until) });
+    b.setAttribute('aria-pressed', String(on && S.off.until === until));
+    return b;
+  }), ...(on ? [el('button', { className: 'pill end', textContent: 'End the break', onclick: () => set('') })] : []));
+}
 
 // ---------- parents ----------
 
@@ -1282,7 +1530,7 @@ $('#pick-topic').addEventListener('click', () => {
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 $('#share').addEventListener('click', async () => {
-  const { pin, ...rest } = S;
+  const { pin, off, ...rest } = S;
   rest.key = youtubeKey();
   rest.picks = S.picks.map(p => p.id); // ids only, to keep the link short
   const url = location.href.split('#')[0] + '#setup=' + encodeURIComponent(b64(JSON.stringify(rest)));

@@ -137,7 +137,7 @@ window.SHOO_HOBBIES = `
 🥋 | Judo | judo pentru copii
 👊 | Karate | karate pentru copii
 ⭕ | Hula hoop | hula hoop pentru copii
-➰ | Jump rope | sărit coarda pentru copii
+🪢 | Jump rope | sărit coarda pentru copii
 🤹 | Juggling | jonglerie pentru copii
 🎪 | Stilts | mers pe picioroange pentru copii
 🏁 | Obstacle courses | traseu cu obstacole pentru copii
