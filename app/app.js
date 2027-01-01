@@ -28,6 +28,13 @@ const MOODS = [
     tip: 'Turn the screen face down and just listen.' }
 ];
 
+// What the child likes, from hobbies.js. Up to MAX_LIKES hobbies, each with its own list of videos.
+const GROUPS = window.SHOO_HOBBIES || [];
+const HOBBIES = new Map(GROUPS.flatMap(g => g.hobbies).map(h => [h.name, h]));
+const MAX_LIKES = 5;
+const HOBBY_SEARCHES = new Set(GROUPS.flatMap(g => [g.q, ...g.hobbies.map(h => h.q)]));
+const LIKES = 'likes:'; // instead of search words: "likes:" mixes all chosen hobbies, "likes:Chess" is one of them
+
 // ---------- storage ----------
 
 const store = {
@@ -38,7 +45,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, limit: 0, theme: '' };
+const OWN = { key: '', picks: [], topics: [], hobbies: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, limit: 0, theme: '' };
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
@@ -99,11 +106,12 @@ async function details(ids) {
 }
 
 const feedKey = q => PREFIX + FD.normalize(q);
-const isFresh = list => !!list && Date.now() - list.at < DAY;
+const isFresh = list => !!list && Date.now() - list.at < DAY * (list.days || 1);
 const running = new Map();
 
 // One search costs one of the 100 free daily searches, so results are kept for a day.
 function fetchList(q, more) {
+  if (q.startsWith(LIKES)) return fetchLikes(q, more);
   const k = feedKey(q);
   const id = k + (more ? '+' : '');
   if (!running.has(id)) running.set(id, load1(k, q, more).finally(() => running.delete(id)));
@@ -112,6 +120,7 @@ function fetchList(q, more) {
 // Lists stay in memory while the app is open; the start of each one is also saved on the phone.
 const feeds = new Map();
 function savedFeed(q) {
+  if (q.startsWith(LIKES)) return mixLikes(q);
   const k = feedKey(q);
   if (!feeds.has(k)) { const l = store.get(k); if (l) feeds.set(k, l); }
   return feeds.get(k) || null;
@@ -119,7 +128,7 @@ function savedFeed(q) {
 // Channels of the videos on screen whose other videos were not loaded yet.
 const channelsLeft = list => [...new Set(list.videos.filter(v => v.ok && !why(v)).map(v => v.channelId))]
   .filter(c => /^UC/.test(c) && !(list.used || []).includes(c));
-const hasMore = list => !list.local && !!(list.next || channelsLeft(list).length);
+const hasMore = list => 'more' in list ? list.more : !list.local && !!(list.next || channelsLeft(list).length);
 
 async function searchPage(q, token) {
   const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q, relevanceLanguage: 'ro', regionCode: 'RO', fields: 'nextPageToken,items/id/videoId' };
@@ -153,11 +162,56 @@ async function channelPage(channels) {
   return ids;
 }
 
+// Chosen hobbies that the parent's filter allows.
+const hobbyShown = h => !matcher.text(h.name) && !matcher.text(h.q);
+const likes = () => S.hobbies.map(n => HOBBIES.get(n)).filter(h => h && hobbyShown(h));
+// Many hobbies have few videos marked for children, so the group's own search fills the gaps.
+const groupOf = h => GROUPS.find(g => g.name === h.group);
+const fewVideos = list => !!list && visible(list).length < 6;
+const sourcesOf = h => [h.q, ...(fewVideos(savedFeed(h.q)) ? [groupOf(h).q] : [])];
+
+// One video from each hobby in turn. Videos already on screen keep their place.
+const mixed = new Map();
+const chosenIn = q => likes().filter(h => q === LIKES || q === LIKES + h.name);
+function mixLikes(q) {
+  const chosen = chosenIn(q);
+  const rows = chosen.map(h => sourcesOf(h).map(savedFeed).filter(Boolean));
+  const lists = rows.flat();
+  if (!lists.length) return null;
+  const key = chosen.map(h => h.name).join('|') + '|' + lists.map(l => l.at).join('|');
+  const old = mixed.get(q);
+  const videos = old && old.key === key ? [...old.videos] : [];
+  const have = new Set(videos.map(v => v.id));
+  const left = rows.map(r => r.flatMap(l => l.videos.filter(v => v.ok && !why(v))));
+  for (let n = 0; left.some(r => n < r.length); n++) left.forEach(r => { if (r[n] && !have.has(r[n].id)) { have.add(r[n].id); videos.push(r[n]); } });
+  mixed.set(q, { key, videos });
+  const complete = rows.every(r => r.length && r.every(isFresh));
+  return { at: complete ? Date.now() : 0, videos, more: lists.some(hasMore) };
+}
+async function loadHobby(h, more) {
+  const results = [];
+  for (const q of sourcesOf(h)) {
+    const old = savedFeed(q);
+    if (!more || (old && hasMore(old))) results.push(await fetchList(q, more));
+  }
+  const extra = groupOf(h).q;
+  if (!more && fewVideos(savedFeed(h.q)) && !savedFeed(extra)) results.push(await fetchList(extra));
+  return results;
+}
+async function fetchLikes(q, more) {
+  const done = await Promise.allSettled(chosenIn(q).map(h => loadHobby(h, more)));
+  const list = mixLikes(q);
+  const failed = done.find(d => d.status === 'rejected');
+  if (failed && (!list || !list.videos.length || more)) throw failed.reason;
+  return list || { at: Date.now(), videos: [], more: false };
+}
+
 async function load1(k, q, more) {
   const old = savedFeed(q);
   if (more && !(old && hasMore(old))) return old;
   if (!more && isFresh(old)) return old;
   const list = more ? { ...old, used: [...(old.used || [])] } : { at: Date.now(), next: '', used: channelOf(q) ? [channelOf(q)] : [], videos: [] };
+  if (HOBBY_SEARCHES.has(q)) list.days = 3; // hobbies change slowly, and this saves searches
   const channels = more ? channelsLeft(old).slice(0, 4) : [];
   let ids;
   if (channels.length) {
@@ -198,14 +252,14 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'breathe', 'watch', 'timeup', 'parent', 'settings', 'pick', 'setup'];
+const VIEWS = ['home', 'find', 'breathe', 'likes', 'watch', 'timeup', 'parent', 'settings', 'pick', 'setup'];
 const FOR_PARENTS = ['parent', 'settings', 'pick'];
 const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
   if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
-  if (['home', 'find', 'breathe', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
+  if (['home', 'find', 'breathe', 'likes', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
   if (name !== 'breathe') stopBreathing();
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') { stop(); setFull(false); if ($('#hide-box').open) $('#hide-box').close(); }
@@ -270,7 +324,8 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
-const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
+const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
+  ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
 
 
@@ -284,10 +339,73 @@ function drawChips() {
   }
   [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
   drawMoods();
+  drawLikes();
   $('#to-search').hidden = !S.search;
   $('#bar-form').style.visibility = S.search ? '' : 'hidden';
   $('#bar-in').value = topic < 0 ? query : '';
 }
+
+// ---------- what the child likes ----------
+
+const plain = t => t.q && !t.mood && !t.likes; // topics that are an ordinary search
+function drawLikes() {
+  const on = topic >= 0 && topics()[topic];
+  const chosen = likes();
+  $('#ask-likes').hidden = !on || !!on.directory || !!chosen.length;
+  $('#my-likes').hidden = !(on && on.likes);
+  if (!(on && on.likes)) return;
+  const pill = (text, q) => {
+    const b = el('button', { className: 'pill', textContent: text, onclick: () => { query = q; render(); } });
+    b.setAttribute('aria-pressed', String(query === q));
+    return b;
+  };
+  $('#my-likes').replaceChildren(...(chosen.length > 1 ? [pill('All', LIKES)] : []),
+    ...chosen.map(h => pill(h.face + ' ' + h.name, chosen.length > 1 ? LIKES + h.name : LIKES)),
+    el('button', { className: 'pill change', textContent: '✏️ Change', onclick: askLikes }));
+}
+function askLikes() {
+  go('likes');
+  drawHobbies();
+}
+function drawHobbies() {
+  const tile = name => {
+    const h = HOBBIES.get(name);
+    const b = el('button', { className: 'hobby', onclick: () => pickHobby(name) }, el('span', { textContent: h.face, ariaHidden: 'true' }), h.name);
+    b.dataset.hobby = name;
+    return b;
+  };
+  const fold = (face, name, names, open) => {
+    const shown = names.filter(n => hobbyShown(HOBBIES.get(n)));
+    const d = el('details', { className: 'group', open: !!open }, el('summary', {}, el('span', { textContent: face, ariaHidden: 'true' }), name),
+      el('div', { className: 'hobbies' }, ...shown.map(tile)));
+    d.hidden = !shown.length;
+    return d;
+  };
+  $('#groups').replaceChildren(fold('⭐', 'Start here', window.SHOO_FIRST || [], true),
+    ...GROUPS.map(g => fold(g.face, g.name, g.hobbies.map(h => h.name))));
+  markHobbies();
+}
+function markHobbies() {
+  document.querySelectorAll('[data-hobby]').forEach(b => b.setAttribute('aria-pressed', String(S.hobbies.includes(b.dataset.hobby))));
+  const n = likes().length;
+  $('#likes-done').disabled = !n;
+  $('#likes-done').textContent = n ? 'Show my videos' : 'Choose something you like';
+  $('#likes-mine').textContent = likes().map(h => h.face).join(' ');
+}
+function pickHobby(name) {
+  const allowed = likes().map(h => h.name); // also drops hobbies that a parent hid later
+  if (allowed.includes(name)) S.hobbies = allowed.filter(n => n !== name);
+  else if (allowed.length >= MAX_LIKES) { toast('You can choose ' + MAX_LIKES + '. Tap one to take it out.'); return; }
+  else S.hobbies = [...allowed, name];
+  save();
+  // Home opens with these videos, whichever way the child goes back.
+  topic = Math.max(0, topics().findIndex(t => t.likes));
+  query = topics()[topic].q;
+  places.home = 0;
+  markHobbies();
+}
+$('#ask-likes').addEventListener('click', askLikes);
+$('#likes-done').addEventListener('click', () => { $('#toast').hidden = true; history.back(); });
 
 function drawMoods() {
   const on = topic >= 0 && topics()[topic];
@@ -566,7 +684,7 @@ async function warmUp() {
   Object.keys(localStorage).filter(k => /^(list|feed:en):/.test(k)).forEach(k => localStorage.removeItem(k)); // lists from older versions
   startPlayer().catch(() => {});
   if (navigator.connection && navigator.connection.saveData) return;
-  for (const t of topics().filter(t => t.q && !t.mood).slice(0, 10)) {
+  for (const t of topics().filter(plain).slice(0, 10)) {
     try { await fetchList(t.q); } catch (e) { return; }
   }
 }
@@ -908,7 +1026,7 @@ setInterval(() => {
   lastTick = t;
   wasPlaying = playing;
   const over = timeIsUp();
-  if (over && (['home', 'find', 'breathe'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(lastOne && lastOne === now)))) endTime();
+  if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(lastOne && lastOne === now)))) endTime();
   if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
 }, 1000);
 
@@ -1073,7 +1191,7 @@ function pickCard(v) {
 
 // Ideas on the settings page: a few from each topic already on the phone, so they cost no search.
 async function drawSuggest() {
-  const sources = topics().filter(t => t.q && !t.mood);
+  const sources = topics().filter(plain);
   let lists = sources.map(t => savedFeed(t.q)).filter(Boolean);
   if (!lists.length) lists = [await fetchList(sources[0].q).catch(() => null)].filter(Boolean);
   const rows = lists.map(l => visible(l).filter(v => !isPicked(v.id)));
@@ -1086,7 +1204,7 @@ async function drawSuggest() {
 }
 
 function drawPickChips() {
-  $('#pick-chips').replaceChildren(...topics().filter(t => t.q && !t.mood).map(t => {
+  $('#pick-chips').replaceChildren(...topics().filter(plain).map(t => {
     const b = el('button', { textContent: t.icon + ' ' + t.name, onclick: () => pickSearch(t.q, false, true) });
     b.setAttribute('aria-current', String(t.q === pickQuery));
     return b;
@@ -1135,7 +1253,7 @@ async function pickSearch(q, more, fromTopic) {
 }
 $('#browse').addEventListener('click', () => {
   go('pick');
-  pickSearch(topics().find(t => t.q).q, false, true);
+  pickSearch(topics().find(plain).q, false, true);
 });
 $('#pick-start').addEventListener('submit', e => {
   e.preventDefault();
