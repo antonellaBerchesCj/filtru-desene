@@ -4,11 +4,12 @@
   --bad: #a82a2a; --good: #1c6b3f;
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink); background: var(--paper);
-  color-scheme: light dark; -webkit-text-size-adjust: 100%;
+  color-scheme: light; -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: #f2f2f6; --paper: #121217; --soft: #a8a8b6; --line: #33333e; --chip: #2a2a34; --act: #a9b6ff; --on-act: #16161d; --bad: #ffaaaa; --good: #6fce9a; }
+  :root:not([data-theme=light]) { --ink: #f4f4f7; --paper: #000; --soft: #a9a9b5; --line: #2e2e36; --chip: #26262d; --act: #a9b6ff; --on-act: #16161d; --bad: #ffaaaa; --good: #6fce9a; color-scheme: dark; }
 }
+:root[data-theme=dark] { --ink: #f4f4f7; --paper: #000; --soft: #a9a9b5; --line: #2e2e36; --chip: #26262d; --act: #a9b6ff; --on-act: #16161d; --bad: #ffaaaa; --good: #6fce9a; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 body { margin: 0; font-size: 16px; line-height: 1.45; }

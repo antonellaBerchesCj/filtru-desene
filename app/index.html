@@ -5,8 +5,11 @@
 <title>Shoo Monsters</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121217" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
+<script>
+// The chosen background is set before anything is drawn, so the page does not flash.
+try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem('settings')) || {}).theme || ''; } catch (e) { /* first start */ }
+</script>
 <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube.com">
@@ -16,10 +19,10 @@
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=7">
-<script src="../core.js?v=7" defer></script>
-<script src="config.js?v=7" defer></script>
-<script src="app.js?v=7" defer></script>
+<link rel="stylesheet" href="app.css?v=9">
+<script src="../core.js?v=9" defer></script>
+<script src="config.js?v=9" defer></script>
+<script src="app.js?v=9" defer></script>
 </head>
 <body>
 
@@ -119,6 +122,9 @@
         <button class="pill" data-extra>15 more minutes today</button>
         <button class="pill" id="stop-now">Stop for today</button>
       </div>
+    </details>
+    <details class="fold" id="theme-box"><summary>Background</summary>
+      <div id="themes" class="choices" role="group" aria-label="Background"></div>
     </details>
     <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
     <details class="fold"><summary>Hide a word</summary>

@@ -19,7 +19,9 @@ function renderCats() {
     const input = el('input', '', { type: 'checkbox', checked: S.cats[c.id] });
     input.dataset.cat = c.id;
     input.addEventListener('change', () => { S.cats[c.id] = input.checked; save(); tryTitle(); });
-    label.append(input, el('span', c.name));
+    const text = el('span', c.name);
+    if (c.note) text.append(el('small', c.note));
+    label.append(input, text);
     const d = el('details');
     d.append(el('summary', 'Show words'), el('span', c.words.join(', ')));
     wrap.append(label, d);

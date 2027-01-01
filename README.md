@@ -12,7 +12,7 @@ All three have been tested with sample data, not yet on real phones, a real TV o
 
 ## What it filters
 
-- Ready-made categories: monsters, horror, internet horror characters, violence, Halloween, scary clickbait, "brainrot" and odd videos. The last two are off by default.
+- Ready-made categories: monsters, horror, internet horror characters, violence, Halloween, scary clickbait, "brainrot", odd videos and videos made with AI. The last three are off by default.
 - Your own words, channels and exceptions.
 - In the phone app, parents can also search YouTube and pick videos for the kids' Home screen. Picked videos show even if the filter would hide them.
 - The phone app has a daily viewing limit. When the time is over, videos stop until the next day, unless a parent adds more time with the PIN.
@@ -72,6 +72,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 ## Limitations
 
 - It reads text, not images. A video with no hint in its title, description or tags gets through.
+- AI videos are found only when their title, description or tags say so. YouTube's own AI label isn't available to apps.
 - It sometimes hides good videos. On a computer or phone, allow them under **What was hidden**. On the TV, add an exception.
 - The official YouTube apps can't be filtered. Children need to use the browser with the extension, the phone app or the TV module.
 - The phone app can show ads, even with YouTube Premium.

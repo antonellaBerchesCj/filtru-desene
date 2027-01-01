@@ -22,7 +22,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, limit: 0 };
+const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, limit: 0, theme: '' };
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
@@ -553,6 +553,25 @@ function hideNow(change) {
 $('#hide-video').addEventListener('click', () => hideNow(v => S.hiddenIds.push({ id: v.id, title: v.title })));
 $('#hide-channel').addEventListener('click', () => hideNow(v => { if (!S.channels.includes(v.channel)) S.channels.push(v.channel); }));
 
+// ---------- background ----------
+
+const THEMES = [['light', 'White'], ['dark', 'Black'], ['', 'Same as the phone']];
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+  document.documentElement.dataset.theme = S.theme;
+  const black = S.theme ? S.theme === 'dark' : systemDark.matches;
+  $('meta[name=theme-color]').content = black ? '#000000' : '#ffffff';
+}
+function drawThemes() {
+  $('#theme-box summary').textContent = 'Background: ' + THEMES.find(t => t[0] === S.theme)[1].toLowerCase();
+  $('#themes').replaceChildren(...THEMES.map(([id, name]) => {
+    const b = el('button', { className: 'pill', textContent: name, onclick: () => { S.theme = id; save(); applyTheme(); drawThemes(); } });
+    b.setAttribute('aria-pressed', String(id === S.theme));
+    return b;
+  }));
+}
+systemDark.addEventListener('change', applyTheme);
+
 // ---------- viewing time ----------
 
 // Only minutes when a video is really playing count. Parents' previews don't.
@@ -564,7 +583,7 @@ function watched() {
 }
 const secondsLeft = () => { const w = watched(); return S.limit * 60 + w.extra - w.seconds; };
 const timeIsUp = () => !!S.limit && !unlocked && secondsLeft() <= 0;
-const minutes = s => { const m = Math.ceil(Math.max(0, s) / 60); return m + (m === 1 ? ' minute' : ' minutes'); };
+const minutes = s => { const m = Math.ceil(Math.max(0, Math.round(s * 10) / 10) / 60); return m + (m === 1 ? ' minute' : ' minutes'); };
 
 function drawTime() {
   const left = secondsLeft();
@@ -667,10 +686,11 @@ function drawPanel() {
 $('#to-settings').addEventListener('click', () => { go('settings'); drawSettings(); });
 
 function drawSettings() {
+  drawThemes();
   $('#cats').replaceChildren(...FD.CATEGORIES.map(c => {
     const i = el('input', { type: 'checkbox', checked: S.cats[c.id], onchange: () => { S.cats[c.id] = i.checked; save(); drawHidden(); } });
     i.setAttribute('role', 'switch');
-    return el('label', {}, el('span', { textContent: c.name }), i);
+    return el('label', {}, el('span', {}, c.name, ...(c.note ? [el('small', { textContent: c.note })] : [])), i);
   }));
   document.querySelectorAll('[data-set]').forEach(i => {
     i.checked = S[i.dataset.set];
@@ -892,6 +912,7 @@ const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfor
 let skipped = false;
 function step(name) { ['install', 'key', 'pin'].forEach(s => { $('#s-' + s).hidden = s !== name; }); }
 function start() {
+  applyTheme();
   if (youtubeKey() && S.pin) {
     history.replaceState({ v: 'home' }, '', location.pathname);
     show('home');
