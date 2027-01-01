@@ -1,6 +1,6 @@
-# Filtru Desene
+# Shoo Monsters
 
-Hides YouTube videos that aren't suitable for children. Parents choose what must not appear, such as monsters, horror or violence. Everything else stays. The name is Romanian for "Cartoon Filter".
+Hides YouTube videos that aren't suitable for children. Parents choose what must not appear, such as monsters, horror or violence. Everything else stays.
 
 | Where | What you use | Folder |
 |---|---|---|
@@ -34,7 +34,7 @@ Needs Chrome or Edge 114 or newer.
 Needs iOS 16.4 or newer on iPhone and iPad.
 
 1. In your public copy of this repository, open **Settings > Pages**, choose **Deploy from a branch**, your main branch and **/ (root)**.
-2. On the phone, open `https://your-github-name.github.io/filtru-desene/app/`.
+2. On the phone, open `https://your-github-name.github.io/your-repository/app/`.
 3. Add it to the Home Screen: from the Chrome menu on Android, or from **Share** in Safari on iPhone.
 4. Open it from its icon and follow the setup. You need a free YouTube Data API key; the app shows how to get one.
 
@@ -47,8 +47,8 @@ Needs a 2017 or newer TV, a computer on the same network and a public copy of th
 1. On the TV, open **Apps**, enter `12345`, turn on **Developer mode** and enter your computer's IP address as **Host PC IP**. Restart the TV.
 2. On the computer, run [TizenBrew Installer](https://github.com/reisxd/TizenBrewInstaller/releases/latest). Newer TVs ask for a Samsung account.
 3. On the TV, change **Host PC IP** to `127.0.0.1` and restart it again.
-4. In TizenBrew, press the green button, choose **Add GitHub module** and enter `your-github-name/filtru-desene`.
-5. Start **Filtru Desene**, then lock the official YouTube app with the TV's PIN.
+4. In TizenBrew, press the green button, choose **Add GitHub module** and enter `your-github-name/your-repository`.
+5. Start **Shoo Monsters**, then lock the official YouTube app with the TV's PIN.
 
 To change the TV filter, edit `SETTINGS` at the top of `tv/userScript.js`, increase `version` in `package.json` and push. The TV can take up to a day to update.
 

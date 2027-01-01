@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Filtru Desene",
+  "name": "Shoo Monsters",
   "version": "1.0.0",
   "description": "Hides YouTube videos that match topics, words or channels chosen by a parent.",
   "minimum_chrome_version": "114",
   "permissions": ["storage"],
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": {
-    "default_title": "Filtru Desene",
+    "default_title": "Shoo Monsters",
     "default_popup": "popup.html",
     "default_icon": { "16": "icons/16.png", "48": "icons/48.png" }
   },

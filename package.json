@@ -1,9 +1,9 @@
 {
-  "name": "filtru-desene",
+  "name": "shoo-monsters",
   "version": "1.0.0",
   "description": "Hides YouTube videos with monsters, horror, violence or any words a parent chooses. TizenBrew module for Samsung TVs.",
   "packageType": "mods",
-  "appName": "Filtru Desene",
+  "appName": "Shoo Monsters",
   "websiteURL": "https://www.youtube.com/tv",
   "main": "tv/userScript.js",
   "keys": []

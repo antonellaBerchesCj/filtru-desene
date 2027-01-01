@@ -1,5 +1,5 @@
 // Keeps the app's own files for when there is no internet. New versions are always tried first.
-const CACHE = 'filtru-desene';
+const CACHE = 'shoo-monsters';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'app.css', 'app.js', '../core.js', 'icons/192.png'])).then(() => self.skipWaiting()));
 });

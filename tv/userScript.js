@@ -1,4 +1,4 @@
-// Filtru Desene for Samsung TVs (TizenBrew module).
+// Shoo Monsters for Samsung TVs (TizenBrew module).
 // TizenBrew opens YouTube's own TV interface (youtube.com/tv) and runs this file inside it.
 //
 // ====================== SETTINGS - edit here ======================
@@ -36,8 +36,8 @@ var SETTINGS = {
 // Kept in old-style JavaScript on purpose: 2017 TVs run a 2015 browser engine.
 (function () {
   'use strict';
-  if (window.__filtruDesene) return;
-  window.__filtruDesene = true;
+  if (window.__shooMonsters) return;
+  window.__shooMonsters = true;
 
   var MESSAGE = "This video isn't available. Press Back and pick something else.";
   var cover = null;
@@ -233,7 +233,7 @@ var SETTINGS = {
           r.onResponseReceivedCommands || r.playerOverlays || r.entries) clean(r);
       guard();
     } catch (e) {
-      if (window.console) console.warn('Filtru Desene', e);
+      if (window.console) console.warn('Shoo Monsters', e);
     }
     return r;
   }
@@ -298,9 +298,9 @@ var SETTINGS = {
   // Shown at start, so a parent can see that the filter is running.
   (function hello() {
     if (!document.body) { setTimeout(hello, 200); return; }
-    var t = box('Filtru Desene is on', 'right:3vw;top:4vh;padding:1.6vh 2vw;border-radius:1vh;background:#14608f;color:#fff;font-size:2.6vh;');
+    var t = box('Shoo Monsters is on', 'right:3vw;top:4vh;padding:1.6vh 2vw;border-radius:1vh;background:#14608f;color:#fff;font-size:2.6vh;');
     setTimeout(function () { t.parentNode.removeChild(t); }, 6000);
   })();
 
-  window.__filtruDeseneTest = { match: match, blocked: blocked };
+  window.__shooMonstersTest = { match: match, blocked: blocked };
 })();
