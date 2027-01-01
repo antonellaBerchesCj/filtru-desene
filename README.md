@@ -73,7 +73,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 
 - It reads text, not images. A video with no hint in its title, description or tags gets through.
 - AI videos are found only when their title, description or tags say so. YouTube's own AI label isn't available to apps.
-- It sometimes hides good videos. On a computer or phone, allow them under **What was hidden**. On the TV, add an exception.
+- It sometimes hides good videos. In the extension, allow them under **What was hidden**; in the phone app, under **Hidden by the filter**. On the TV, add an exception.
 - The official YouTube apps can't be filtered. Children need to use the browser with the extension, the phone app or the TV module.
 - The phone app can show ads, even with YouTube Premium.
 - The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.

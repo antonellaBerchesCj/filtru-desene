@@ -174,6 +174,7 @@ function show(name) {
   if (['home', 'find', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') stop();
+  if (name === 'parent' || name === 'settings') $('#toast').hidden = true;
   $('#to-settings').hidden = !unlocked;
   $('#panel').hidden = !unlocked;
   $('#lock').hidden = unlocked;
@@ -193,6 +194,7 @@ addEventListener('popstate', e => {
     show(unlocked ? v : 'parent');
     if (unlocked && v === 'parent') drawPanel();
     if (unlocked && v === 'settings') drawSettings();
+    if (unlocked && v === 'pick') repaintPicks();
     scrollTo(0, unlocked && places[v] || 0);
     return;
   }
@@ -391,11 +393,12 @@ function busy(button, on) {
   button.textContent = on ? 'Loading…' : 'More videos';
 }
 let toastTimer = 0;
-function toast(text) {
+function toast(text, action, run) {
   $('#toast').textContent = text;
+  if (action) $('#toast').append(el('button', { textContent: action, onclick: () => { $('#toast').hidden = true; run(); } }));
   $('#toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 5000);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, action ? 10000 : 5000);
 }
 $('#more').addEventListener('click', addMore);
 new IntersectionObserver(e => { if (e[0].isIntersecting && auto && !$('#home').hidden) addMore(); }, { rootMargin: '900px' }).observe($('#more'));
@@ -495,7 +498,9 @@ function describe(v) {
   $('#now-info').textContent = info(v);
   $('#now-channel').textContent = v.channel;
   $('#now-ava').replaceChildren(avatar(v));
-  $('#hide-channel').textContent = 'Hide everything from ' + v.channel;
+  $('#hide-video').textContent = isHiddenVideo(v) ? 'Unhide this video' : 'Hide this video';
+  $('#hide-channel').textContent = (isHiddenChannel(v) ? 'Unhide everything from ' : 'Hide everything from ') + v.channel;
+  $('#hide-open').textContent = isHiddenVideo(v) || isHiddenChannel(v) ? 'Unhide' : 'Hide';
   $('#hide-box').hidden = true;
   $('#hide-open').setAttribute('aria-expanded', 'false');
 }
@@ -546,17 +551,46 @@ $('#hide-open').addEventListener('click', () => {
   box.hidden = !box.hidden;
   $('#hide-open').setAttribute('aria-expanded', String(!box.hidden));
 });
-function hideNow(change) {
+const isHiddenVideo = v => S.hiddenIds.some(h => h.id === v.id);
+const isHiddenChannel = v => S.channels.includes(v.channel);
+const unhideVideo = id => { S.hiddenIds = S.hiddenIds.filter(h => h.id !== id); };
+const unhideChannel = name => { S.channels = S.channels.filter(c => c !== name); };
+
+function hideNow(hide, unhide, text) {
   const v = now;
-  change(v);
+  const list = queue;
+  hide(v);
   save();
+  toast(text, 'Undo', () => {
+    unhide(v);
+    save();
+    if (!$('#watch').hidden) play(v, list);
+    else if (!$('#home').hidden) render();
+    repaintPicks();
+  });
   const rest = queue.filter(x => !why(x));
   rest.keepPlaying = queue.keepPlaying;
   const after = queue.slice(queue.indexOf(v) + 1).find(x => !why(x)) || rest[0];
   if (after) play(after, rest); else history.back();
 }
-$('#hide-video').addEventListener('click', () => hideNow(v => S.hiddenIds.push({ id: v.id, title: v.title })));
-$('#hide-channel').addEventListener('click', () => hideNow(v => { if (!S.channels.includes(v.channel)) S.channels.push(v.channel); }));
+// The same buttons say Unhide when a parent opens something that is hidden.
+function unhideNow(unhide, text) {
+  unhide(now);
+  save();
+  describe(now);
+  toast(text);
+}
+$('#hide-video').addEventListener('click', () => {
+  const unhide = v => unhideVideo(v.id);
+  if (isHiddenVideo(now)) unhideNow(unhide, 'Video is no longer hidden');
+  else hideNow(v => S.hiddenIds.push({ id: v.id, title: v.title }), unhide, 'Video hidden');
+});
+$('#hide-channel').addEventListener('click', () => {
+  const unhide = v => unhideChannel(v.channel);
+  if (isHiddenChannel(now)) unhideNow(unhide, 'Channel is no longer hidden');
+  else hideNow(v => S.channels.push(v.channel), unhide, 'Channel hidden');
+});
+const repaintPicks = () => document.querySelectorAll('.pc').forEach(e => e.repaint && e.repaint());
 
 // ---------- background ----------
 
@@ -748,19 +782,39 @@ function drawHidden() {
   Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => {
     ((store.get(k) || {}).videos || []).forEach(v => { if (v.ok && !seen.has(v.id)) { const r = why(v); if (r) seen.set(v.id, [v, r]); } });
   });
-  S.hiddenIds.forEach(h => { if (!seen.has(h.id)) seen.set(h.id, [h, 'hidden by you']); });
+  S.hiddenIds.forEach(h => seen.delete(h.id)); // these have their own list
+  drawMine();
   // Videos stopped by a word come first, they are the ones worth checking.
   const rows = [...seen.values()].sort((a, b) => a[1].startsWith('not marked') - b[1].startsWith('not marked'));
-  $('#hidden-box').firstElementChild.textContent = 'What was hidden (' + rows.length + ')';
+  $('#hidden-box').firstElementChild.textContent = 'Hidden by the filter (' + rows.length + ')';
   $('#hidden').replaceChildren(...rows.slice(0, 100).map(([v, r]) => el('li', {},
     el('div', {}, v.title, el('small', { textContent: 'Reason: ' + r })),
     el('button', { textContent: 'Allow', onclick: () => {
-      S.hiddenIds = S.hiddenIds.filter(h => h.id !== v.id);
       S.allowIds.push({ id: v.id, title: v.title });
       save();
       drawHidden();
     } }))));
 }
+
+// Videos and channels hidden with the Hide button.
+function drawMine() {
+  $('#mine-box').firstElementChild.textContent = 'Hidden by you (' + (S.hiddenIds.length + S.channels.length) + ')';
+  const row = (name, kind, unhide) => el('li', {}, el('div', {}, name, el('small', { textContent: kind })),
+    el('button', { textContent: 'Unhide', onclick: () => { unhide(); save(); drawHidden(); toast(kind + ' is no longer hidden'); } }));
+  $('#mine').replaceChildren(
+    ...S.hiddenIds.map(h => row(h.title || h.id, 'Video', () => unhideVideo(h.id))).reverse(),
+    ...S.channels.map(c => row(c, 'Channel', () => unhideChannel(c))).reverse());
+  $('#mine-none').hidden = !!(S.hiddenIds.length + S.channels.length);
+}
+$('#channel-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#channel-in').value.trim();
+  if (!FD.normalize(v)) return;
+  if (!S.channels.includes(v)) S.channels.push(v);
+  save();
+  $('#channel-in').value = '';
+  drawHidden();
+});
 
 // ---------- parents choose videos ----------
 
@@ -801,8 +855,10 @@ function pickCard(v) {
   paint();
   const look = el('button', { className: 'look', onclick: () => play(v, [v]) }, thumb(v));
   look.setAttribute('aria-label', 'Watch: ' + v.title);
-  return el('li', { className: 'pc' }, look, el('div', { className: 'meta' }, avatar(v),
+  const card = el('li', { className: 'pc' }, look, el('div', { className: 'meta' }, avatar(v),
     el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), reason), b));
+  card.repaint = paint;
+  return card;
 }
 
 // Ideas on the settings page: a few from each topic already on the phone, so they cost no search.

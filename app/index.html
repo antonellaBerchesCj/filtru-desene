@@ -15,20 +15,20 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=19">
-<link rel="icon" href="icons/192.png?v=19">
-<link rel="apple-touch-icon" href="icons/180.png?v=19">
+<link rel="manifest" href="manifest.webmanifest?v=20">
+<link rel="icon" href="icons/192.png?v=20">
+<link rel="apple-touch-icon" href="icons/180.png?v=20">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=19">
-<script src="../core.js?v=19" defer></script>
-<script src="config.js?v=19" defer></script>
-<script src="app.js?v=19" defer></script>
+<link rel="stylesheet" href="app.css?v=20">
+<script src="../core.js?v=20" defer></script>
+<script src="config.js?v=20" defer></script>
+<script src="app.js?v=20" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=19" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=20" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -146,11 +146,13 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <p>For example "monster truck", if you hide monsters but not trucks.</p>
       <div data-list="exceptions" data-hint="e.g. monster truck"></div>
     </details>
-    <details class="fold"><summary>Hidden channels</summary>
-      <p>Open a video and tap Hide, or type the channel's exact name.</p>
-      <div data-list="channels" data-hint="Channel name"></div>
+    <details class="fold" id="mine-box"><summary>Hidden by you</summary>
+      <p id="mine-none">Nothing yet. Open a video and tap Hide.</p>
+      <ul id="mine" class="log"></ul>
+      <p class="apart">To hide a channel from here, type its exact name.</p>
+      <form id="channel-form" class="row"><input id="channel-in" type="text" autocomplete="off" aria-label="Channel name" placeholder="Channel name"><button>Hide</button></form>
     </details>
-    <details class="fold" id="hidden-box"><summary>What was hidden</summary><ul id="hidden" class="log"></ul></details>
+    <details class="fold" id="hidden-box"><summary>Hidden by the filter</summary><ul id="hidden" class="log"></ul></details>
     </div>
     <div>
     <details class="fold"><summary>Topics</summary>

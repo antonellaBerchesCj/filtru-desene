@@ -105,6 +105,8 @@ p { margin: 0 0 12px; }
 #browse { width: 100%; max-width: none; margin: 18px 0 20px; }
 
 #toast { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 500; }
+#toast button { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; padding: 6px 4px 6px 18px; margin: -6px 0; }
+.apart { margin-top: 20px; }
 .wide:disabled { opacity: .6; cursor: default; }
 
 /* player */
