@@ -592,17 +592,18 @@ function drawTime() {
   $('.left-time').hidden = !S.limit;
   $('#time-now').hidden = !S.limit;
   $('#time-now span').textContent = text;
-  $('#time-state').textContent = S.limit ? text + '. Watched today: ' + minutes(watched().seconds) + '.' : 'There is no limit now.';
+  $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now.';
   $('#time-acts').hidden = !S.limit;
   $('#time-box summary').textContent = 'Viewing time: ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
   $('#limits').replaceChildren(...[...new Set([...LIMITS, S.limit])].sort((a, b) => a - b).map(m => {
-    const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => setLimit(m) });
+    const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => { setLimit(m); if (m) toast('Timer set: ' + minutes(m * 60) + ' from now'); } });
     b.setAttribute('aria-pressed', String(m === S.limit));
     return b;
   }));
 }
 function setLimit(m) {
   S.limit = m;
+  store.set('watched', { day: today(), seconds: 0, extra: 0 }); // the chosen time always counts from now
   save();
   $('#limit-in').value = $('#limit-msg').textContent = '';
   drawTime();
@@ -610,7 +611,7 @@ function setLimit(m) {
 $('#limit-form').addEventListener('submit', e => {
   e.preventDefault();
   const m = Number($('#limit-in').value.trim());
-  if (Number.isInteger(m) && m >= 1 && m <= 1440) { $('#limit-in').blur(); setLimit(m); }
+  if (Number.isInteger(m) && m >= 1 && m <= 1440) { $('#limit-in').blur(); setLimit(m); toast('Timer set: ' + minutes(m * 60) + ' from now'); }
   else $('#limit-msg').textContent = 'Type a whole number of minutes, from 1 to 1440.';
 });
 document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click', () => {
@@ -620,11 +621,9 @@ document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click
   store.set('watched', w);
   drawTime();
 }));
-// Back to the full daily limit, as if nothing was watched today.
-document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
-  store.set('watched', { day: today(), seconds: 0, extra: 0 });
-  drawTime();
-  toast('Timer reset: ' + minutes(S.limit * 60) + ' for today');
+document.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click', () => {
+  setLimit(0);
+  toast('Timer is off. Children can watch without a limit.');
 }));
 $('#stop-now').addEventListener('click', () => {
   const w = watched();
