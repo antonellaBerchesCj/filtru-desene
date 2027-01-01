@@ -1,0 +1,36 @@
+/* Un card rămâne invizibil până a fost verificat, ca să nu apară nici o clipă. */
+html:not([data-fd-off]) :is(
+  ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer,
+  ytd-playlist-renderer, ytd-radio-renderer, ytd-compact-radio-renderer, ytd-playlist-video-renderer,
+  ytd-playlist-panel-video-renderer, yt-lockup-view-model, ytm-shorts-lockup-view-model,
+  ytd-reel-item-renderer, ytd-movie-renderer, ytd-grid-movie-renderer, ytd-channel-renderer
+):not([data-fd]) { visibility: hidden !important; }
+
+html:not([data-fd-off]) [data-fd="no"] { display: none !important; }
+
+html[data-fd-noshorts]:not([data-fd-off]) :is(
+  ytd-reel-shelf-renderer,
+  ytd-rich-shelf-renderer[is-shorts],
+  grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+  ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+  ytd-guide-entry-renderer:has(a[title="Shorts"]),
+  ytd-mini-guide-entry-renderer:has(a[title="Shorts"])
+) { display: none !important; }
+
+#fd-overlay {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none;
+  margin: 0; padding: 24px; border: 0; box-sizing: border-box; z-index: 2147483647;
+  background: #eaf4fb; color: #17324a; text-align: center;
+  font: 400 20px/1.45 system-ui, "Segoe UI", Roboto, sans-serif;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+}
+#fd-overlay[data-state] { display: flex; }
+#fd-overlay h1 { font: 700 34px/1.2 system-ui, "Segoe UI", Roboto, sans-serif; margin: 0; color: inherit; }
+#fd-overlay p { margin: 0; max-width: 32ch; color: inherit; }
+#fd-overlay button {
+  font: 600 20px/1 system-ui, "Segoe UI", Roboto, sans-serif; cursor: pointer;
+  padding: 18px 28px; border: 0; border-radius: 12px; background: #14608f; color: #fff;
+}
+#fd-overlay button:hover { background: #0f4c72; }
+#fd-overlay button:focus-visible { outline: 3px solid #f2a516; outline-offset: 3px; }
+#fd-overlay .fd-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Filtru Desene</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+<h1>Filtru Desene</h1>
+<p class="soft" id="state"></p>
+<form class="add" id="word">
+  <input type="text" id="word-in" placeholder="Ascunde tot ce conține…" aria-label="Cuvânt de ascuns">
+  <button>Adaugă</button>
+</form>
+<p class="verdict ok" id="msg" role="status"></p>
+<button class="plain" id="channel" hidden></button>
+<button id="open">Setări</button>
+<script src="core.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

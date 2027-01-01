@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Filtru Desene – setări</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<section id="lock" hidden>
+  <h1>Codul părintelui</h1>
+  <form class="add" id="unlock">
+    <input type="password" id="pin-in" inputmode="numeric" autocomplete="off" aria-label="Cod">
+    <button>Intră</button>
+  </form>
+  <p class="verdict no" id="pin-msg" role="status"></p>
+</section>
+
+<main id="app" hidden>
+  <h1>Filtru Desene</h1>
+  <p class="soft">Ce alegi aici dispare de pe YouTube în acest browser. Modificările se salvează singure.</p>
+
+  <section>
+    <label class="opt"><input type="checkbox" id="enabled"><span><b>Filtrul e pornit</b></span></label>
+    <label class="opt"><input type="checkbox" id="deep"><span>Verifică și descrierea și etichetele
+      <small>La deschiderea unui videoclip. Prinde clipuri cu titlu nevinovat, dar poate opri și unele bune.</small></span></label>
+    <label class="opt"><input type="checkbox" id="hideShorts"><span>Ascunde complet Shorts
+      <small>Dacă e debifat, Shorts sunt filtrate la fel ca restul.</small></span></label>
+  </section>
+
+  <section>
+    <h2>Ce nu vreau să apară</h2>
+    <div id="cats"></div>
+  </section>
+
+  <section data-list="words">
+    <h2>Cuvintele mele</h2>
+    <p class="soft">„păianjen” prinde și „păianjeni”. Pune ghilimele pentru cuvântul exact: "arma". Merge și cu emoji.</p>
+    <form class="add"><input type="text" placeholder="ex.: dinozaur, păianjen" aria-label="Cuvânt nou"><button>Adaugă</button></form>
+    <ul class="chips"></ul>
+  </section>
+
+  <section data-list="channels">
+    <h2>Canale blocate</h2>
+    <p class="soft">Numele exact al canalului sau adresa lui (@nume).</p>
+    <form class="add"><input type="text" placeholder="ex.: @NumeCanal" aria-label="Canal nou"><button>Adaugă</button></form>
+    <ul class="chips"></ul>
+  </section>
+
+  <section data-list="exceptions">
+    <h2>Excepții</h2>
+    <p class="soft">Expresii permise, chiar dacă au în ele un cuvânt blocat.</p>
+    <form class="add"><input type="text" placeholder="ex.: monster truck" aria-label="Excepție nouă"><button>Adaugă</button></form>
+    <ul class="chips"></ul>
+  </section>
+
+  <section>
+    <h2>Încearcă un titlu</h2>
+    <form class="add" id="try"><input type="text" id="try-in" placeholder="Scrie titlul unui videoclip" aria-label="Titlu de încercat"></form>
+    <p class="verdict" id="try-out" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Ce s-a ascuns</h2>
+    <p class="soft" id="log-empty">Nimic deocamdată.</p>
+    <ul class="log" id="log"></ul>
+    <div class="bar"><button class="plain small" id="log-clear">Golește lista</button></div>
+  </section>
+
+  <section data-list="allowIds" id="allowed">
+    <h2>Videoclipuri permise de tine</h2>
+    <ul class="chips"></ul>
+  </section>
+
+  <section>
+    <h2>Codul părintelui</h2>
+    <p class="soft" id="pin-state"></p>
+    <form class="add" id="pin-form"><input type="password" id="pin-new" inputmode="numeric" autocomplete="off" placeholder="Cod nou, minimum 4 cifre" aria-label="Cod nou"><button>Salvează codul</button></form>
+    <p class="verdict" id="pin-out" role="status"></p>
+    <div class="bar"><button class="plain small" id="pin-off">Scoate codul</button></div>
+  </section>
+</main>
+<script src="core.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
