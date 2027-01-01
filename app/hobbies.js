@@ -156,6 +156,7 @@ window.SHOO_HOBBIES = `
 🏨 | Insect houses | hotel pentru insecte copii
 
 🌻 | Plants and animals | animale și plante cântece pentru copii
+🦖 | Dinosaurs | desene animate cu dinozauri pentru copii
 🥕 | Growing vegetables | grădinărit legume pentru copii
 🪴 | Caring for plants | îngrijirea plantelor pentru copii
 🌸 | Pressed flowers | flori presate pentru copii
@@ -212,4 +213,4 @@ window.SHOO_HOBBIES = `
   return { face: head[0], name: head[1], q: head[2], hobbies: rows.map(([face, name, q]) => ({ face, name, q, group: head[1] })) };
 });
 // Shown first: easy ones for small children, then a few for school age.
-window.SHOO_FIRST = ['Clay', 'LEGO', 'Modern dance', 'Puppet theater', 'Growing vegetables', 'Chess', 'Nature photos', 'Football', 'Piano', 'Robots'];
+window.SHOO_FIRST = ['Clay', 'Dinosaurs', 'LEGO', 'Modern dance', 'Puppet theater', 'Growing vegetables', 'Chess', 'Nature photos', 'Football', 'Piano', 'Robots'];

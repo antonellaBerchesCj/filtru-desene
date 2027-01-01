@@ -297,6 +297,7 @@ addEventListener('popstate', e => {
   }
   show(v === 'watch' ? 'home' : v);
   if ($('#home').hidden) return;
+  fixTopic();
   if (topic >= 0 && topics()[topic].directory) { // between the channel list and one channel
     const q = e.state && e.state.channel ? 'channel:' + e.state.channel : '';
     if (q !== query) {
@@ -363,7 +364,26 @@ function drawLikes() {
   };
   $('#my-likes').replaceChildren(...(chosen.length > 1 ? [pill('All', LIKES)] : []),
     ...chosen.map(h => pill(h.face + ' ' + h.name, chosen.length > 1 ? LIKES + h.name : LIKES)),
-    el('button', { className: 'pill change', textContent: '✏️ Change', onclick: askLikes }));
+    el('button', { className: 'pill change', textContent: '✏️ Change', onclick: askLikes }), el('button', { className: 'pill clear', textContent: 'Clear', onclick: clearLikes }));
+}
+// One button takes out every hobby; Undo brings them back.
+function clearLikes() {
+  const before = S.hobbies;
+  const set = list => {
+    S.hobbies = list;
+    save();
+    openLikes();
+    if ($('#likes').hidden) render();
+    else markHobbies();
+  };
+  set([]);
+  toast('Hobbies cleared.', 'Undo', () => set(before));
+}
+// Home opens with the chosen hobbies, or with the first topic when there are none.
+function openLikes() {
+  topic = Math.max(0, topics().findIndex(t => t.likes));
+  query = topics()[topic].q;
+  places.home = 0;
 }
 function askLikes() {
   go('likes');
@@ -390,6 +410,7 @@ function drawHobbies() {
 function markHobbies() {
   document.querySelectorAll('[data-hobby]').forEach(b => b.setAttribute('aria-pressed', String(S.hobbies.includes(b.dataset.hobby))));
   const n = likes().length;
+  $('#likes-clear').hidden = !n;
   $('#likes-done').disabled = !n;
   $('#likes-done').textContent = n ? 'Show my videos' : 'Choose something you like';
   $('#likes-mine').textContent = likes().map(h => h.face).join(' ');
@@ -400,13 +421,11 @@ function pickHobby(name) {
   else if (allowed.length >= MAX_LIKES) { toast('You can choose ' + MAX_LIKES + '. Tap one to take it out.'); return; }
   else S.hobbies = [...allowed, name];
   save();
-  // Home opens with these videos, whichever way the child goes back.
-  topic = Math.max(0, topics().findIndex(t => t.likes));
-  query = topics()[topic].q;
-  places.home = 0;
+  openLikes();
   markHobbies();
 }
 $('#ask-likes').addEventListener('click', askLikes);
+$('#likes-clear').addEventListener('click', clearLikes);
 $('#likes-done').addEventListener('click', () => { $('#toast').hidden = true; history.back(); });
 
 function drawMoods() {
@@ -593,7 +612,19 @@ function draw(list, append) {
   if (auto) setTimeout(() => { if (auto && !$('#home').hidden && $('#more').getBoundingClientRect().top < innerHeight + 900) addMore(); }, 250);
 }
 
+// A hidden word or a new setting can remove a topic, so the screen looks for its topic again.
+function fixTopic() {
+  if (topic < 0) return;
+  const all = topics();
+  const fits = t => !!t && (t.directory ? !query || !!channelOf(query) : t.likes ? !!chosenIn(query).length : t.q === query);
+  if (fits(all[topic])) return;
+  const i = all.findIndex(fits);
+  if (i < 0) restart();
+  else topic = i;
+}
+
 async function render() {
+  fixTopic();
   const mine = ++turn;
   drawn = '';
   auto = false;

@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=31">
-<link rel="icon" href="icons/192.png?v=31">
-<link rel="apple-touch-icon" href="icons/180.png?v=31">
+<link rel="manifest" href="manifest.webmanifest?v=32">
+<link rel="icon" href="icons/192.png?v=32">
+<link rel="apple-touch-icon" href="icons/180.png?v=32">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=31">
-<script src="../core.js?v=31" defer></script>
-<script src="config.js?v=31" defer></script>
-<script src="channels.js?v=31" defer></script>
-<script src="hobbies.js?v=31" defer></script>
-<script src="app.js?v=31" defer></script>
+<link rel="stylesheet" href="app.css?v=32">
+<script src="../core.js?v=32" defer></script>
+<script src="config.js?v=32" defer></script>
+<script src="channels.js?v=32" defer></script>
+<script src="hobbies.js?v=32" defer></script>
+<script src="app.js?v=32" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=31" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=32" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -87,7 +87,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <main id="likes" class="view" hidden>
   <header><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
   <h1>What do you like?</h1>
-  <p>Choose up to 5.</p>
+  <div class="likes-top"><p>Choose up to 5.</p><button id="likes-clear" class="pill" hidden>Clear all</button></div>
   <div id="groups"></div>
   <div class="foot"><span id="likes-mine" aria-hidden="true"></span><button id="likes-done" class="big"></button></div>
 </main>

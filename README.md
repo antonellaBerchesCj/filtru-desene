@@ -14,11 +14,73 @@ All three have been tested with sample data, not yet on real phones, a real TV o
 
 - Ready-made categories: monsters, horror, internet horror characters, violence, Halloween, scary clickbait, "brainrot", odd videos and videos made with AI. The last three are off by default.
 - Your own words, channels and exceptions.
-- In the phone app, parents can also search YouTube and pick videos for the kids' Home screen. Picked videos show even if the filter would hide them.
-- The phone app has a daily viewing limit. When the time is over, videos stop until the next day, unless a parent adds more time with the PIN.
 - Titles in every list, plus descriptions and tags. The extension and the TV module check descriptions and tags when a video is opened.
 
 The built-in words are mostly Romanian and English. Settings are separate on each device.
+
+## The phone app
+
+The extension and the TV module only filter. The phone app, which also runs in a computer's browser, has more.
+
+### For children
+
+- **Channels:** 37 hand-picked channels, 10 in Romanian and 27 in English, each with a short description and the age it suits. Opening one doesn't use up a search.
+- **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list.
+- **How are you feeling?** Five faces, each with fitting videos:
+
+| Face | What it shows |
+|---|---|
+| Full of energy | dance, movement and yoga |
+| Upset | one minute of slow breathing with a flower, then quiet songs |
+| Playful | drawing, crafts and songs |
+| Calm | stories, animals and science |
+| Sleepy | lullabies, one after another |
+
+- **Stars:** a green bar shows how much viewing time is left, without numbers. Stopping before it runs out wins a star.
+- When videos stop for the day, the screen suggests three things to do instead.
+
+### For parents
+
+Everything here is behind the PIN.
+
+- **Choose videos:** search YouTube and add videos to the kids' Home screen. Picked videos show even if the filter would hide them.
+- **Hide:** hide one video or a whole channel. Everything hidden can be shown again from a list.
+- **Viewing time:** a daily limit in minutes. When it runs out, videos stop until the next day, unless a parent adds more time. A last video that ends within 10 minutes may finish; this can be turned off.
+- **Background:** light, dark or the same as the phone.
+
+### Statistics
+
+Open **Parents** and tap the **Today** card.
+
+| What | Details |
+|---|---|
+| Today | time spent watching, time the app was open, and a bar showing how much of the limit is used |
+| Last 7 days | watching and open time for each day, next to the limit, with the daily average compared with the week before |
+| Time of day | the hours when videos are watched, with a note if more than 5 minutes were after 20:00 |
+| Day by day | a table of the last 30 days, with stars, breaks and days when the limit was reached |
+
+Only this app is counted, separately on each device. Time in the parents' pages is left out. Records are kept for 60 days on the device and are not sent anywhere.
+
+### Stars, prize and breaks
+
+The aim is less time on YouTube, so the prize is never more viewing time.
+
+- A day under the limit wins one star, also when the app was not opened at all. After a long absence, at most 7 stars are added.
+- **I'm done for today** wins the star at once and closes videos until the next day.
+- A day when the limit runs out wins no star. Without a limit there are no stars.
+- Parents choose the prize, such as a trip to the park, and how many stars it takes: 3, 5, 7 or 10.
+- **Break from videos** is for a grounded child: today, 3 days, a week or until a parent ends it. Those days win no star, and stars already won stay.
+
+### What this is based on
+
+These are suggestions, not medical advice.
+
+- [One minute of guided slow breathing](https://ed.stanford.edu/node/16428) lowered arousal in young children.
+- [Movement breaks](https://pmc.ncbi.nlm.nih.gov/articles/PMC7764645) helped preschoolers' self-regulation.
+- [Often using devices to calm children aged 3 to 5](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2799042) went together with stronger emotional reactions, so the app advises leaving videos for later when a child is crying.
+- [Evening screen use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3124101) went together with more sleep problems.
+- [Stopping at a natural end](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/) went more smoothly than a two-minute warning, so children see no countdown.
+- Channel ages come from Common Sense Media, or Care.com where it has none. The app says when an age is our own estimate.
 
 ## Install
 
@@ -80,12 +142,8 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The phone app can show ads, even with YouTube Premium.
 - The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.
 - The viewing limit counts only time in this app, separately on each device. App pinning on Android or Guided Access on iPhone keeps children from opening other apps.
-- **Time and stars** (Parents) shows how long videos were watched and the app was open, by day and by hour. It stays on that device for 60 days. A day under the limit wins a star, and a few stars win a prize chosen by the parent. A break (for a grounded child) stops videos; those days win no star and cost none.
-- **What do you like?** in the phone app lets a child choose up to 5 of 171 hobbies (`app/hobbies.js`). Home then opens with a mix of videos about them. A hobby hidden by one of your words is not offered. Each chosen hobby uses one or two searches every 3 days.
-- **How are you feeling?** in the phone app picks videos by mood: movement when full of energy, one minute of slow breathing and then quiet songs when upset, drawing and crafts when playful, stories and science when calm, lullabies when sleepy. The choices follow these findings, as suggestions and not as medical advice: [one minute of guided slow breathing lowers arousal in young children](https://ed.stanford.edu/node/16428), [movement breaks help preschoolers' self-regulation](https://pmc.ncbi.nlm.nih.gov/articles/PMC7764645), [using devices often to calm upset 3 to 5 year-olds goes together with stronger reactions later](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2799042), and [evening screens go together with sleep problems](https://pmc.ncbi.nlm.nih.gov/articles/PMC3124101).
-- When the viewing time is over, the last video may finish if it ends within 10 minutes, and children no longer see a countdown. [Stopping at a natural end goes more smoothly than a two-minute warning](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/). You can turn this off under Viewing time.
-- The **Channels** list in the phone app (`app/channels.js`) is a hand-picked selection, not every children's channel on YouTube. Ages come from Common Sense Media, or Care.com where it has none; the app says when an age is our own estimate. Videos from these channels still go through the filter. Opening a channel doesn't use up a search.
-- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and the rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
+- Few videos on some hobbies, such as chess or origami, are marked "made for kids" on YouTube. The app then adds videos from the same group of hobbies.
+- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, one a day for some of the faces, and one or two per chosen hobby every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
 
@@ -93,10 +151,10 @@ It does not replace adult supervision.
 
 ## Privacy
 
-There is no tracking or analytics, and nothing is sent to the author. Settings stay on the device. Videos and their details come directly from YouTube and Google.
+There is no tracking or analytics, and nothing is sent to the author. Settings, statistics and stars stay on the device. Videos and their details come directly from YouTube and Google.
 
 ## For developers
 
-Plain JavaScript, with no dependencies or build step. The word lists are in `CATEGORIES` in `core.js`, used by the extension and the phone app, and in `LISTS` in `tv/userScript.js`. Keep the two in step. After changing the phone app or `core.js`, raise the `v=` numbers in `app/index.html` so phones load the new files.
+Plain JavaScript, with no dependencies or build step. The word lists are in `CATEGORIES` in `core.js`, used by the extension and the phone app, and in `LISTS` in `tv/userScript.js`. Keep the two in step. The phone app's channels are in `app/channels.js`, its hobbies in `app/hobbies.js` and its moods in `MOODS` in `app/app.js`. After changing the phone app or `core.js`, raise the `v=` numbers in `app/index.html` so phones load the new files.
 
 Independent project, not affiliated with YouTube, Google or Samsung.
