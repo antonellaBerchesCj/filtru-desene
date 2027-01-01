@@ -1,0 +1,10 @@
+{
+  "name": "filtru-desene",
+  "version": "1.0.0",
+  "description": "Hides YouTube videos with monsters, horror, violence or any words a parent chooses. TizenBrew module for Samsung TVs.",
+  "packageType": "mods",
+  "appName": "Filtru Desene",
+  "websiteURL": "https://www.youtube.com/tv",
+  "main": "tv/userScript.js",
+  "keys": []
+}

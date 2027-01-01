@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Filtru Desene</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#f5c62c">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<meta name="apple-mobile-web-app-title" content="Desene">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main id="home" class="view" hidden>
+  <nav id="bars" aria-label="Topics"></nav>
+  <p id="note" class="note" role="status" hidden></p>
+  <div id="list" class="list"></div>
+  <button id="more" class="wide" hidden>More videos</button>
+  <div class="dock">
+    <button id="to-search" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Search</button>
+    <button id="to-parent" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Parents</button>
+  </div>
+</main>
+
+<main id="find" class="view" hidden>
+  <form id="find-form" class="row">
+    <input id="find-in" type="search" enterkeyhint="search" autocomplete="off" aria-label="What do you want to watch?" placeholder="What do you want to watch?">
+    <button class="big">Go</button>
+  </form>
+  <button class="wide plain" data-back>Back</button>
+</main>
+
+<main id="watch" class="view" hidden>
+  <div class="stage">
+    <button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <div class="frame"><div id="player"></div></div>
+  </div>
+  <div class="now">
+    <h1 id="now-title"></h1>
+    <details id="hide-box">
+      <summary>Hide</summary>
+      <button id="hide-video" class="wide plain">Hide this video</button>
+      <button id="hide-channel" class="wide plain"></button>
+    </details>
+  </div>
+  <div id="next" class="list"></div>
+</main>
+
+<main id="parent" class="view sheet" hidden>
+  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+
+  <form id="lock" class="narrow">
+    <h1>Parents only</h1>
+    <label for="pin">Enter your PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <p id="pin-msg" class="error" role="status"></p>
+    <button class="big">Open settings</button>
+  </form>
+
+  <div id="panel" hidden>
+    <h1>What to hide</h1>
+    <div id="cats" class="switches"></div>
+
+    <h2>Hide a word</h2>
+    <p>Videos with this word in the title, description or tags disappear.</p>
+    <div data-list="words" data-hint="e.g. spider"></div>
+
+    <h2>Kids' screen</h2>
+    <div class="switches">
+      <label><span>Only videos marked "made for kids"<small>The video's creator sets this mark on YouTube.</small></span><input type="checkbox" role="switch" data-set="onlyKids"></label>
+      <label><span>Children can search</span><input type="checkbox" role="switch" data-set="search"></label>
+      <label><span>Play the next video automatically</span><input type="checkbox" role="switch" data-set="autoNext"></label>
+    </div>
+
+    <details class="fold"><summary>Topics and language</summary>
+      <p>Topics are the colored bars on the kids' screen.</p>
+      <div data-list="topics" data-hint="e.g. Paw Patrol"></div>
+      <label class="pick">Show videos in
+        <select id="lang"><option value="ro">Romanian</option><option value="en">English</option></select>
+      </label>
+    </details>
+    <details class="fold"><summary>Hidden channels</summary>
+      <p>Open a video and tap Hide, or type the channel's exact name.</p>
+      <div data-list="channels" data-hint="Channel name"></div>
+    </details>
+    <details class="fold" id="hidden-box"><summary>What was hidden</summary><ul id="hidden" class="log"></ul></details>
+    <details class="fold"><summary>Always allowed phrases</summary>
+      <p>For example "monster truck", if you hide monsters but not trucks.</p>
+      <div data-list="exceptions" data-hint="e.g. monster truck"></div>
+    </details>
+    <details class="fold"><summary>Set up another phone</summary>
+      <p>The setup link copies these settings and your YouTube key. Send it only to your own phones.</p>
+      <button id="share" class="wide plain">Copy setup link</button>
+      <p id="share-msg" class="done" role="status"></p>
+    </details>
+    <details class="fold"><summary>PIN and YouTube key</summary>
+      <form id="pin-form" class="row"><input id="pin-new" type="password" inputmode="numeric" autocomplete="off" aria-label="New PIN" placeholder="New PIN, at least 4 digits"><button>Save PIN</button></form>
+      <p id="pin-done" class="done" role="status"></p>
+      <button id="rekey" class="wide plain">Change YouTube key</button>
+    </details>
+  </div>
+</main>
+
+<main id="setup" class="view sheet" hidden>
+  <section id="s-install" class="narrow" hidden>
+    <h1>Put the app on your Home Screen</h1>
+    <p>Do this before setup, because an iPhone keeps the installed app's settings separate from Safari.</p>
+    <ol>
+      <li>Open this page in Safari.</li>
+      <li>Tap the Share button.</li>
+      <li>Choose Add to Home Screen, then Add.</li>
+      <li>Open the app from its new icon.</li>
+    </ol>
+    <button id="skip-install" class="wide plain">Continue in the browser</button>
+  </section>
+
+  <form id="s-key" class="narrow" hidden>
+    <h1>Connect to YouTube</h1>
+    <p>The app needs a free YouTube key. You create it once, in about five minutes.</p>
+    <label for="key">YouTube key, or a setup link from another phone</label>
+    <input id="key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="key-msg" class="error" role="status"></p>
+    <button class="big">Connect</button>
+    <button type="button" id="key-back" class="wide plain" data-back hidden>Cancel</button>
+    <details class="fold" open><summary>How to get the key</summary>
+      <ol>
+        <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> in Google Cloud and sign in.</li>
+        <li>Create a project if it asks for one, then press Enable.</li>
+        <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, then Create credentials, then API key.</li>
+        <li>Restrict the key to websites and add <b id="origin"></b></li>
+        <li>Copy the key and paste it here.</li>
+      </ol>
+    </details>
+  </form>
+
+  <form id="s-pin" class="narrow" hidden>
+    <h1>Choose a PIN</h1>
+    <p>It keeps children out of the settings.</p>
+    <label for="pin1">PIN, at least 4 digits</label>
+    <input id="pin1" type="password" inputmode="numeric" autocomplete="off">
+    <p id="pin1-msg" class="error" role="status"></p>
+    <button class="big">Start watching</button>
+  </form>
+</main>
+
+<script src="../core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

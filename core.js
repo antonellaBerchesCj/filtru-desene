@@ -43,7 +43,7 @@
     },
     {
       id: 'clickbait', on: true, name: 'Pranks and scary clickbait ("at 3 AM", 😱)',
-      words: ['prank', '"farsa"', '"farse"', 'gone wrong', '3am', '3 am', 'la 3 dimineata', 'la 5 dimineata',
+      words: ['prank', '"farsa"', '"farse"', 'gone wrong', '3am', '"3 am"', 'la 3 dimineata', 'la 5 dimineata',
         'ora 3 noaptea', 'nu incerca asta', '😱', '🫣']
     },
     {
