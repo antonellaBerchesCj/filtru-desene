@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=33">
-<link rel="icon" href="icons/192.png?v=33">
-<link rel="apple-touch-icon" href="icons/180.png?v=33">
+<link rel="manifest" href="manifest.webmanifest?v=34">
+<link rel="icon" href="icons/192.png?v=34">
+<link rel="apple-touch-icon" href="icons/180.png?v=34">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=33">
-<script src="../core.js?v=33" defer></script>
-<script src="config.js?v=33" defer></script>
-<script src="channels.js?v=33" defer></script>
-<script src="hobbies.js?v=33" defer></script>
-<script src="app.js?v=33" defer></script>
+<link rel="stylesheet" href="app.css?v=34">
+<script src="../core.js?v=34" defer></script>
+<script src="config.js?v=34" defer></script>
+<script src="channels.js?v=34" defer></script>
+<script src="hobbies.js?v=34" defer></script>
+<script src="app.js?v=34" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=33" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=34" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -131,7 +131,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 
   <div id="panel" hidden>
     <div id="time-now" class="banner" hidden><span></span><div><button class="pill" data-extra>15 more minutes</button><button class="pill" data-off>Turn off timer</button></div></div>
-    <button id="to-stats"><span><b id="today-text"></b><span id="today-bar"></span><small>Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="to-stats" class="opener"><span><b id="today-text"></b><span id="today-bar"></span><small>Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="to-channels" class="opener"><span><b id="channels-text"></b><small id="channels-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <h1>Choose videos</h1>
     <p>Search YouTube and add what you like to the kids' Home screen.</p>
     <form id="pick-start" class="searchbox" role="search">
@@ -262,6 +263,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <div id="off-set" class="choices" role="group" aria-label="Grounded for how long"></div>
     </div>
   </div>
+</main>
+
+<main id="channels" class="view sheet" hidden>
+  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="icon theme" data-theme-switch></button></header>
+  <h1>Channels</h1>
+  <p>Checked channels appear in the kids' Channels list. Unchecked ones disappear, together with their videos.</p>
+  <label class="bigswitch"><span>🕊️ Christian channels<small>Turn off to remove all of them, their videos and the Bible hobbies with one tap.</small></span><input type="checkbox" role="switch" id="christian"></label>
+  <form id="channel-form2" role="search">
+    <input id="channel-find" type="text" enterkeyhint="search" autocomplete="off" aria-label="Find a channel" placeholder="Find, e.g. stories or Blippi">
+    <select id="channel-lang" aria-label="Language"></select>
+    <select id="channel-kind" aria-label="Kind"></select>
+    <select id="channel-age" aria-label="Age"></select>
+  </form>
+  <div class="tick-all"><p id="channel-count" role="status"></p><div><button class="pill" id="check-all">Check all shown</button><button class="pill" id="check-none">Uncheck all shown</button></div></div>
+  <div id="channel-list"></div>
+  <p class="apart">Ages are a guide, not an official rating. Videos from these channels still go through your filter.</p>
 </main>
 
 <main id="pick" class="view" hidden>

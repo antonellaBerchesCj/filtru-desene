@@ -24,7 +24,8 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 ### For children
 
-- **Channels:** 37 hand-picked channels, 10 in Romanian and 27 in English, each with a short description and the age it suits. Opening one doesn't use up a search.
+- **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
+- **Age next to videos:** a small yellow label shows the recommended age, when the video comes from a channel in the list.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list.
 - **How are you feeling?** Five faces, each with fitting videos:
 
@@ -45,6 +46,8 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 Everything here is behind the PIN.
 
+- **Channels:** 242 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not.
+- **Christian channels:** one switch turns all 40 of them on or off, together with their videos and the Bible hobbies. They are on at first.
 - **Choose videos:** search YouTube and add videos to the kids' Home screen. Picked videos show even if the filter would hide them.
 - **Hide:** hide one video or a whole channel. Everything hidden can be shown again from a list.
 - **Viewing time:** a daily limit in minutes. When it runs out, videos stop until the next day, unless a parent adds more time. A last video that ends within 10 minutes may finish; this can be turned off.
@@ -82,7 +85,7 @@ These are suggestions, not medical advice.
 - [Often using devices to calm children aged 3 to 5](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2799042) went together with stronger emotional reactions, so the app advises leaving videos for later when a child is crying.
 - [Evening screen use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3124101) went together with more sleep problems.
 - [Stopping at a natural end](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/) went more smoothly than a two-minute warning, so children see no countdown.
-- Channel ages come from Common Sense Media, or Care.com where it has none. The app says when an age is our own estimate.
+- Recommended ages for channels are a guide put together for this list, not an official rating.
 
 ## Install
 
@@ -144,6 +147,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The phone app can show ads, even with YouTube Premium.
 - The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.
 - The viewing limit counts only time in this app, separately on each device. App pinning on Android or Guided Access on iPhone keeps children from opening other apps.
+- Videos from channels that are not in the list show no age. Some listed channels are for a wider audience, and the filter may hide most of their videos.
 - Few videos on some hobbies, such as chess or origami, are marked "made for kids" on YouTube. The app then adds videos from the same group of hobbies.
 - The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, one a day for some of the faces, and one or two per chosen hobby every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.

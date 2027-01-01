@@ -53,6 +53,7 @@ p { margin: 0 0 12px; }
 .meta small { display: block; font-size: 13.5px; color: var(--soft); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ava { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; color: #16161d; font-weight: 700; }
 .ava img { width: 100%; height: 100%; display: block; }
+.age { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: #ffe48a; color: #16161d; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
 .card:active { opacity: .75; }
 .wait { pointer-events: none; }
 .wait i { display: block; height: 15px; border-radius: 5px; background: var(--chip); margin: 3px 0 8px; }
@@ -183,10 +184,30 @@ p { margin: 0 0 12px; }
 .steps i { flex: 1; max-width: 60px; height: 12px; border-radius: 6px; background: #ffffff2e; }
 .steps .past { background: #8fd3a8; }
 
+/* parents check the channels */
+.opener + .opener { margin-top: -10px; }
+.bigswitch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; margin: 4px 0 18px; border: 2px solid var(--act); border-radius: 14px; font-size: 18px; font-weight: 700; cursor: pointer; }
+.bigswitch small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); }
+#channel-form2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+#channel-form2 input { grid-column: 1 / -1; }
+#channel-form2 select, #channel-form2 input { width: 100%; margin: 0; }
+.tick-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 14px 0 6px; }
+.tick-all p { margin: 0; font-weight: 600; }
+.tick-all div { display: flex; flex-wrap: wrap; gap: 8px; }
+#channel-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 0 40px; }
+#channel-list .ch { border-bottom: 1px solid var(--line); cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 100px; }
+#channel-list .ch > span:nth-child(3) { flex: 1; min-width: 0; }
+#channel-list .ch > span:nth-child(3) > * { display: block; }
+#channel-list .ch > .ava { flex: none; display: grid; width: 44px; height: 44px; }
+#channel-list input { flex: none; width: 24px; height: 24px; margin: 10px 0 0; accent-color: var(--act); }
+#channel-list .why { color: var(--bad); }
+#channel-list .why:empty { display: none; }
+#directory .choices { margin: 12px 0 8px; }
+
 /* statistics */
-#to-stats { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: none; text-align: left; }
-#to-stats > span { flex: 1; min-width: 0; }
-#to-stats small { display: block; font-size: 15px; color: var(--soft); }
+.opener { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: none; text-align: left; }
+.opener > span { flex: 1; min-width: 0; }
+.opener small { display: block; font-size: 15px; color: var(--soft); }
 .meter { display: block; height: 12px; margin: 8px 0; border-radius: 6px; background: var(--chip); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 6px; background: var(--act); }
 .figures { display: flex; gap: 32px; margin: 10px 0 12px; }
@@ -326,7 +347,7 @@ input[role=switch]:checked::after { transform: translateX(22px); }
 
 @media (min-width: 620px) {
   /* parents' pages use the whole width; only the PIN and setup forms stay narrow */
-  #parent, #settings, #stats { max-width: none; padding-left: 24px; padding-right: 24px; }
+  #parent, #settings, #stats, #channels { max-width: none; padding-left: 24px; padding-right: 24px; }
   .duo { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 16px; }
   #pick-start, #browse { max-width: 720px; }
   #browse { margin: 24px auto; }
