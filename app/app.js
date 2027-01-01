@@ -2,14 +2,14 @@
 const $ = s => document.querySelector(s);
 const DAY = 864e5;
 const COLORS = ['#f5c62c', '#4cc5d8', '#73c864', '#e58ac9', '#f28a6b', '#8fa8f5', '#c3cf3e']; // channel initials
-const PREFIX = 'feed:';
+const PREFIX = 'feed:ro:';
 const TOPICS = [
-  { name: 'Cartoons', icon: '🎬', ro: 'desene animate pentru copii în română', en: 'cartoons for kids' },
-  { name: 'Songs', icon: '🎵', ro: 'cântece pentru copii', en: 'nursery rhymes for kids' },
-  { name: 'Stories', icon: '📖', ro: 'povești pentru copii în română', en: 'stories for kids' },
-  { name: 'Cars', icon: '🚗', ro: 'desene animate cu mașini pentru copii', en: 'cars and trucks cartoons for kids' },
-  { name: 'Animals', icon: '🐻', ro: 'animale pentru copii', en: 'animals for kids' },
-  { name: 'Learning', icon: '🔤', ro: 'învățăm culorile și cifrele copii', en: 'learn colors and numbers for kids' }
+  { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
+  { name: 'Songs', icon: '🎵', q: 'cântece pentru copii' },
+  { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
+  { name: 'Cars', icon: '🚗', q: 'desene animate cu mașini pentru copii' },
+  { name: 'Animals', icon: '🐻', q: 'animale pentru copii' },
+  { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii' }
 ];
 
 // ---------- storage ----------
@@ -22,7 +22,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, lang: 'ro' };
+const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, limit: 0 };
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
@@ -35,11 +35,14 @@ function save() {
 
 // ---------- YouTube ----------
 
+const BUILT_IN = String((window.SHOO || {}).youtubeKey || '').trim();
+const youtubeKey = () => S.key || BUILT_IN;
+
 class ApiError extends Error {}
 async function api(path, params, key) {
   let r;
   try {
-    r = await fetch('https://www.googleapis.com/youtube/v3/' + path + '?' + new URLSearchParams({ ...params, key: key || S.key }));
+    r = await fetch('https://www.googleapis.com/youtube/v3/' + path + '?' + new URLSearchParams({ ...params, key: key || youtubeKey() }));
   } catch (e) { throw new ApiError('offline'); }
   const j = await r.json().catch(() => ({}));
   if (r.ok) return j;
@@ -77,7 +80,7 @@ async function details(ids) {
   });
 }
 
-const feedKey = q => PREFIX + S.lang + ':' + FD.normalize(q);
+const feedKey = q => PREFIX + FD.normalize(q);
 const isFresh = list => !!list && Date.now() - list.at < DAY;
 const running = new Map();
 
@@ -88,18 +91,55 @@ function fetchList(q, more) {
   if (!running.has(id)) running.set(id, load1(k, q, more).finally(() => running.delete(id)));
   return running.get(id);
 }
-async function load1(k, q, more) {
-  const old = store.get(k);
-  if (more && !(old && old.next)) return old;
-  if (!more && isFresh(old)) return old;
-  const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q, relevanceLanguage: S.lang, regionCode: S.lang === 'ro' ? 'RO' : 'US', fields: 'nextPageToken,items/id/videoId' };
-  if (more) p.pageToken = old.next;
+// Lists stay in memory while the app is open; the start of each one is also saved on the phone.
+const feeds = new Map();
+function savedFeed(q) {
+  const k = feedKey(q);
+  if (!feeds.has(k)) { const l = store.get(k); if (l) feeds.set(k, l); }
+  return feeds.get(k) || null;
+}
+// Channels of the videos on screen whose other videos were not loaded yet.
+const channelsLeft = list => [...new Set(list.videos.filter(v => v.ok && !why(v)).map(v => v.channelId))]
+  .filter(c => /^UC/.test(c) && !(list.used || []).includes(c));
+const hasMore = list => !list.local && !!(list.next || channelsLeft(list).length);
+
+async function searchPage(q, token) {
+  const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q, relevanceLanguage: 'ro', regionCode: 'RO', fields: 'nextPageToken,items/id/videoId' };
+  if (token) p.pageToken = token;
   const r = await api('search', p);
-  const got = await details((r.items || []).map(i => i.id.videoId).filter(Boolean));
-  const before = more ? old.videos : [];
-  const have = new Set(before.map(v => v.id));
-  const list = { at: more ? old.at : Date.now(), pages: more ? (old.pages || 1) + 1 : 1, next: r.nextPageToken || '', videos: [...before, ...got.filter(v => !have.has(v.id))] };
-  store.set(k, list);
+  return { ids: (r.items || []).map(i => i.id.videoId).filter(Boolean), next: r.nextPageToken || '' };
+}
+// A channel's own videos don't count as a search.
+async function channelPage(channels) {
+  const rows = await Promise.all(channels.map(c => api('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.slice(2), maxResults: 25, fields: 'items/contentDetails/videoId' })
+    .then(r => (r.items || []).map(i => i.contentDetails.videoId), e => { if (e.message === 'offline') throw e; return []; })));
+  const ids = [];
+  for (let n = 0; n < 25; n++) rows.forEach(r => { if (r[n]) ids.push(r[n]); }); // mix the channels
+  return ids;
+}
+
+async function load1(k, q, more) {
+  const old = savedFeed(q);
+  if (more && !(old && hasMore(old))) return old;
+  if (!more && isFresh(old)) return old;
+  const list = more ? { ...old, used: [...(old.used || [])] } : { at: Date.now(), next: '', used: [], videos: [] };
+  const channels = more ? channelsLeft(old).slice(0, 4) : [];
+  let ids;
+  if (channels.length) {
+    ids = await channelPage(channels);
+    list.used.push(...channels);
+  } else {
+    const r = await searchPage(q, list.next);
+    ids = r.ids;
+    list.next = r.next;
+  }
+  const have = new Set(list.videos.map(v => v.id));
+  ids = [...new Set(ids)].filter(id => !have.has(id));
+  const parts = [];
+  for (let n = 0; n < ids.length; n += 50) parts.push(details(ids.slice(n, n + 50)));
+  list.videos = [...list.videos, ...(await Promise.all(parts)).flat()];
+  feeds.set(k, list);
+  store.set(k, { ...list, videos: list.videos.slice(0, 120) });
   return list;
 }
 
@@ -121,14 +161,17 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'watch', 'parent', 'pick', 'setup'];
+const VIEWS = ['home', 'find', 'watch', 'timeup', 'parent', 'settings', 'pick', 'setup'];
+const FOR_PARENTS = ['parent', 'settings', 'pick'];
 const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
+  if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
+  if (['home', 'find', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') stop();
-  if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
+  $('#to-settings').hidden = !unlocked;
   $('#panel').hidden = !unlocked;
   $('#lock').hidden = unlocked;
   $('#pin').value = $('#pin-msg').textContent = '';
@@ -142,11 +185,12 @@ function go(name) {
 }
 addEventListener('popstate', e => {
   const v = (e.state && e.state.v) || 'home';
-  if (!S.key || !S.pin) return;
-  if (v === 'pick' || v === 'parent') {
-    show(v === 'pick' && !unlocked ? 'parent' : v);
-    if (v === 'pick') scrollTo(0, places.pick);
-    else if (unlocked) { drawPanel(); scrollTo(0, places.parent); }
+  if (!youtubeKey() || !S.pin) return;
+  if (FOR_PARENTS.includes(v)) {
+    show(unlocked ? v : 'parent');
+    if (unlocked && v === 'parent') drawPanel();
+    if (unlocked && v === 'settings') drawSettings();
+    scrollTo(0, unlocked && places[v] || 0);
     return;
   }
   show(v === 'watch' ? 'home' : v);
@@ -171,7 +215,7 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify(S);
 
-const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', ro: '', en: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', ro: t, en: t }))];
+const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t }))];
 
 function drawChips() {
   const key = topics().map(t => t.name).join('|');
@@ -189,7 +233,7 @@ function drawChips() {
 
 function openTopic(i) {
   topic = i;
-  query = topics()[i][S.lang];
+  query = topics()[i].q;
   scrollTo(0, 0);
   render();
 }
@@ -200,7 +244,7 @@ function say(text) {
 }
 const MESSAGES = {
   offline: 'No internet. Check the connection and try again.',
-  quota: "Today's searches are used up. Topics you opened before still work.",
+  quota: "Today's searches are used up. New ones come tomorrow. Topics you opened before still work.",
   key: 'YouTube did not accept the key. A parent can change it in settings.'
 };
 
@@ -272,12 +316,14 @@ function draw(list, append) {
     current = videos;
     $('#list').replaceChildren(...current.map((v, i) => card(v, current, i < 3)));
   }
-  $('#more').hidden = !list.next;
-  $('#more').disabled = false;
-  auto = !!list.next && list.pages < 3; // further pages need a tap, to save searches
+  const more = hasMore(list);
+  $('#more').hidden = !more;
+  busy($('#more'), false);
+  auto = more;
   say(current.length ? '' : 'Nothing to show here. Try something else.');
   drawn = signature();
   loadAvatars(current);
+  if (auto) setTimeout(() => { if (auto && !$('#home').hidden && $('#more').getBoundingClientRect().top < innerHeight + 900) addMore(); }, 250);
 }
 
 async function render() {
@@ -285,21 +331,22 @@ async function render() {
   drawn = '';
   auto = false;
   drawChips();
+  drawTime();
   $('#more').hidden = true;
   if (topic < 0 && matcher.text(query)) { $('#list').replaceChildren(); say("Let's search for something else."); return; }
   say('');
   if (topic >= 0 && topics()[topic].picks) { // chosen by the parent, already on the phone
-    draw({ videos: S.picks, next: '', pages: 1 });
+    draw({ videos: S.picks, local: true });
     idle(warmUp);
     return;
   }
-  const old = store.get(feedKey(query));
+  const old = savedFeed(query);
   if (old) draw(old); // shown at once, even if a newer list is on the way
   else $('#list').replaceChildren(...Array.from({ length: 6 }, blank));
   if (!isFresh(old)) {
     try {
       let list = await fetchList(query);
-      if (visible(list).length < 6 && list.next) list = await fetchList(query, true).catch(() => list);
+      if (visible(list).length < 6 && hasMore(list)) list = await fetchList(query, true).catch(() => list);
       if (mine !== turn) return;
       // Don't move the list under a child who is already scrolling; the new one shows next time.
       if (!old || (scrollY < 80 && !$('#home').hidden)) draw(list);
@@ -317,13 +364,34 @@ let auto = false;
 async function addMore() {
   const mine = turn;
   auto = false;
-  $('#more').disabled = true;
+  busy($('#more'), true);
+  const before = current.length;
   try {
-    const list = await fetchList(query, true);
-    if (mine === turn) draw(list, true);
+    // A page can be hidden completely by the filter; then look a little further.
+    let list;
+    for (let n = 0; n < 3; n++) {
+      list = await fetchList(query, true);
+      if (mine !== turn) return;
+      if (visible(list).length > before || !hasMore(list)) break;
+    }
+    draw(list, true);
+    if (current.length === before) { auto = false; $('#more').hidden = true; toast('No more videos here. Try another topic.'); }
   } catch (e) {
-    $('#more').disabled = false;
+    if (mine !== turn) return;
+    busy($('#more'), false);
+    toast(MESSAGES[e.message] || MESSAGES.offline);
   }
+}
+function busy(button, on) {
+  button.disabled = on;
+  button.textContent = on ? 'Loading…' : 'More videos';
+}
+let toastTimer = 0;
+function toast(text) {
+  $('#toast').textContent = text;
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 5000);
 }
 $('#more').addEventListener('click', addMore);
 new IntersectionObserver(e => { if (e[0].isIntersecting && auto && !$('#home').hidden) addMore(); }, { rootMargin: '900px' }).observe($('#more'));
@@ -334,11 +402,11 @@ let warm = false;
 async function warmUp() {
   if (warm) return;
   warm = true;
-  Object.keys(localStorage).filter(k => k.startsWith('list:')).forEach(k => localStorage.removeItem(k)); // lists from the first version
+  Object.keys(localStorage).filter(k => /^(list|feed:en):/.test(k)).forEach(k => localStorage.removeItem(k)); // lists from older versions
   startPlayer().catch(() => {});
   if (navigator.connection && navigator.connection.saveData) return;
   for (const t of topics().filter(t => !t.picks).slice(0, 10)) {
-    try { await fetchList(t[S.lang]); } catch (e) { return; }
+    try { await fetchList(t.q); } catch (e) { return; }
   }
 }
 
@@ -429,6 +497,7 @@ function describe(v) {
 }
 
 function play(v, list) {
+  if (timeIsUp()) { show('timeup'); return; }
   const first = $('#watch').hidden;
   now = v;
   queue = list;
@@ -484,6 +553,83 @@ function hideNow(change) {
 $('#hide-video').addEventListener('click', () => hideNow(v => S.hiddenIds.push({ id: v.id, title: v.title })));
 $('#hide-channel').addEventListener('click', () => hideNow(v => { if (!S.channels.includes(v.channel)) S.channels.push(v.channel); }));
 
+// ---------- viewing time ----------
+
+// Only minutes when a video is really playing count. Parents' previews don't.
+const LIMITS = [0, 15, 30, 45, 60, 90, 120];
+const today = () => new Date().toLocaleDateString('sv');
+function watched() {
+  const w = store.get('watched');
+  return w && w.day === today() ? w : { day: today(), seconds: 0, extra: 0 };
+}
+const secondsLeft = () => { const w = watched(); return S.limit * 60 + w.extra - w.seconds; };
+const timeIsUp = () => !!S.limit && !unlocked && secondsLeft() <= 0;
+const minutes = s => { const m = Math.ceil(Math.max(0, s) / 60); return m + (m === 1 ? ' minute' : ' minutes'); };
+
+function drawTime() {
+  const left = secondsLeft();
+  const text = !S.limit ? '' : left > 0 ? minutes(left) + ' left today' : "Today's time is over";
+  $('.left-time').textContent = text;
+  $('.left-time').hidden = !S.limit;
+  $('#time-now').hidden = !S.limit;
+  $('#time-now span').textContent = text;
+  $('#time-state').textContent = S.limit ? text + '. Watched today: ' + minutes(watched().seconds) + '.' : 'There is no limit now.';
+  $('#time-acts').hidden = !S.limit;
+  $('#time-box summary').textContent = 'Viewing time: ' + (S.limit ? S.limit + ' minutes a day' : 'no limit');
+  $('#limits').replaceChildren(...LIMITS.map(m => {
+    const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => { S.limit = m; save(); drawTime(); } });
+    b.setAttribute('aria-pressed', String(m === S.limit));
+    return b;
+  }));
+}
+document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click', () => {
+  const w = watched();
+  // From now on, even if the time ran out a while ago.
+  w.extra += 15 * 60 - Math.min(0, secondsLeft());
+  store.set('watched', w);
+  drawTime();
+}));
+$('#stop-now').addEventListener('click', () => {
+  const w = watched();
+  w.extra -= Math.max(0, secondsLeft());
+  store.set('watched', w);
+  drawTime();
+});
+
+// Removing the player also closes a full-screen video.
+function endTime() {
+  now = null;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (player && player.destroy) player.destroy();
+  player = null;
+  playerReady = false;
+  starting = null;
+  $('.frame').replaceChildren(el('div', { id: 'player' }));
+  show('timeup');
+}
+
+let lastTick = 0;
+let wasPlaying = false;
+setInterval(() => {
+  const t = Date.now();
+  const playing = !!(now && playerReady && !unlocked && player.getPlayerState() === 1);
+  if (S.limit && playing && wasPlaying) {
+    const before = secondsLeft();
+    const w = watched();
+    w.seconds += Math.min(90, Math.max(0, (t - lastTick) / 1000));
+    store.set('watched', w);
+    const left = secondsLeft();
+    for (const m of [5, 1]) if (before > m * 60 && left <= m * 60 && left > 0) toast(m === 1 ? 'One more minute' : m + ' more minutes');
+    if (left <= 0) endTime();
+    else if (Math.ceil(before / 60) !== Math.ceil(left / 60)) drawTime();
+  }
+  lastTick = t;
+  wasPlaying = playing;
+  const over = timeIsUp();
+  if (over && ['home', 'find', 'watch'].some(v => !$('#' + v).hidden)) endTime();
+  if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
+}, 1000);
+
 // ---------- parents ----------
 
 $('#lock').addEventListener('submit', async e => {
@@ -504,6 +650,11 @@ function drawPanel() {
   $('#pick-first').value = '';
   drawPicks();
   drawSuggest();
+  drawTime();
+}
+$('#to-settings').addEventListener('click', () => { go('settings'); drawSettings(); });
+
+function drawSettings() {
   $('#cats').replaceChildren(...FD.CATEGORIES.map(c => {
     const i = el('input', { type: 'checkbox', checked: S.cats[c.id], onchange: () => { S.cats[c.id] = i.checked; save(); drawHidden(); } });
     i.setAttribute('role', 'switch');
@@ -513,13 +664,11 @@ function drawPanel() {
     i.checked = S[i.dataset.set];
     i.onchange = () => { S[i.dataset.set] = i.checked; save(); drawHidden(); };
   });
-  $('#lang').value = S.lang;
   $('#share-msg').textContent = $('#pin-done').textContent = '';
   document.querySelectorAll('[data-list]').forEach(drawList);
   drawHidden();
 }
-$('#lang').addEventListener('change', e => { S.lang = e.target.value; save(); restart(); });
-function restart() { topic = 0; query = topics()[0][S.lang]; }
+function restart() { topic = 0; query = topics()[0].q; }
 
 function drawList(box) {
   const key = box.dataset.list;
@@ -608,9 +757,9 @@ function pickCard(v) {
 
 // Ideas on the settings page: a few from each topic already on the phone, so they cost no search.
 async function drawSuggest() {
-  const feeds = topics().filter(t => !t.picks);
-  let lists = feeds.map(t => store.get(feedKey(t[S.lang]))).filter(Boolean);
-  if (!lists.length) lists = [await fetchList(feeds[0][S.lang]).catch(() => null)].filter(Boolean);
+  const sources = topics().filter(t => !t.picks);
+  let lists = sources.map(t => savedFeed(t.q)).filter(Boolean);
+  if (!lists.length) lists = [await fetchList(sources[0].q).catch(() => null)].filter(Boolean);
   const rows = lists.map(l => visible(l).filter(v => !isPicked(v.id)));
   const out = [];
   for (let i = 0; out.length < 6 && rows.some(r => r[i]); i++) {
@@ -621,8 +770,8 @@ async function drawSuggest() {
 
 function drawPickChips() {
   $('#pick-chips').replaceChildren(...topics().filter(t => !t.picks).map(t => {
-    const b = el('button', { textContent: t.icon + ' ' + t.name, onclick: () => pickSearch(t[S.lang], false, true) });
-    b.setAttribute('aria-current', String(t[S.lang] === pickQuery));
+    const b = el('button', { textContent: t.icon + ' ' + t.name, onclick: () => pickSearch(t.q, false, true) });
+    b.setAttribute('aria-current', String(t.q === pickQuery));
     return b;
   }));
 }
@@ -641,33 +790,35 @@ async function pickSearch(q, more, fromTopic) {
     $('#pick-more').hidden = $('#pick-topic').hidden = true;
     pickNote('');
   }
-  $('#pick-more').disabled = true;
+  busy($('#pick-more'), true);
   const link = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(q);
   try {
-    const list = link ? { videos: await details([link[1]]), next: '' } : await fetchList(q, more);
+    const list = link ? { videos: await details([link[1]]), local: true } : await fetchList(q, more);
     if (mine !== pickTurn) return;
     // A pasted link may be a Short; only videos that can't be played here are left out.
     const videos = link ? list.videos : list.videos.filter(v => v.ok);
     if (more) $('#pick-list').append(...videos.slice(pickCount).map(pickCard));
     else $('#pick-list').replaceChildren(...videos.map(pickCard));
+    if (more && videos.length === pickCount) toast('No more videos here. Try another search.');
+    $('#pick-more').hidden = !hasMore(list) || (more && videos.length === pickCount);
     pickCount = videos.length;
-    $('#pick-more').hidden = !list.next;
     const t = $('#pick-topic');
-    t.disabled = topics().some(x => x[S.lang] === q);
+    t.disabled = topics().some(x => x.q === q);
     t.hidden = !!link || !videos.length || t.disabled;
     t.textContent = 'Add "' + q + '" as a topic on Home';
     pickNote(videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
     loadAvatars(videos);
   } catch (e) {
     if (mine !== pickTurn) return;
-    if (!more) $('#pick-list').replaceChildren();
-    pickNote(MESSAGES[e.message] || MESSAGES.offline);
+    const text = MESSAGES[e.message] || MESSAGES.offline;
+    if (more) toast(text);
+    else { $('#pick-list').replaceChildren(); pickNote(text); }
   }
-  $('#pick-more').disabled = false;
+  busy($('#pick-more'), false);
 }
 $('#browse').addEventListener('click', () => {
   go('pick');
-  pickSearch(topics().find(t => !t.picks)[S.lang], false, true);
+  pickSearch(topics().find(t => !t.picks).q, false, true);
 });
 $('#pick-start').addEventListener('submit', e => {
   e.preventDefault();
@@ -697,6 +848,7 @@ const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 $('#share').addEventListener('click', async () => {
   const { pin, ...rest } = S;
+  rest.key = youtubeKey();
   rest.picks = S.picks.map(p => p.id); // ids only, to keep the link short
   const url = location.href.split('#')[0] + '#setup=' + encodeURIComponent(b64(JSON.stringify(rest)));
   try {
@@ -725,9 +877,10 @@ $('#rekey').addEventListener('click', () => { show('setup'); step('key'); $('#ke
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+let skipped = false;
 function step(name) { ['install', 'key', 'pin'].forEach(s => { $('#s-' + s).hidden = s !== name; }); }
 function start() {
-  if (S.key && S.pin) {
+  if (youtubeKey() && S.pin) {
     history.replaceState({ v: 'home' }, '', location.pathname);
     show('home');
     restart();
@@ -735,10 +888,10 @@ function start() {
     return;
   }
   show('setup');
-  step(!S.key && isIos && !standalone ? 'install' : !S.key ? 'key' : 'pin');
+  step(!S.pin && isIos && !standalone && !skipped ? 'install' : !youtubeKey() ? 'key' : 'pin');
 }
 $('#origin').textContent = location.origin + '/*';
-$('#skip-install').addEventListener('click', () => step('key'));
+$('#skip-install').addEventListener('click', () => { skipped = true; start(); });
 
 function readLink(text) {
   const m = /#setup=([^&\s]+)/.exec(text);
@@ -782,4 +935,8 @@ if (location.hash.startsWith('#setup=')) {
   history.replaceState(null, '', location.pathname);
 }
 start();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // A new version was just downloaded: show it now, unless someone is already watching or choosing.
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'updated' && !$('#home').hidden && scrollY < 200) location.reload(); });
+}

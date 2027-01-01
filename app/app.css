@@ -67,6 +67,14 @@ p { margin: 0 0 12px; }
 #recent button { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 50px; padding: 0 18px; border: 0; background: none; text-align: left; overflow-wrap: anywhere; }
 #recent svg { color: var(--soft); }
 
+/* viewing time */
+.left-time { margin: 0; padding: 0 16px 4px; font-size: 14px; font-weight: 500; color: var(--soft); }
+#timeup { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; text-align: center; padding: 24px; background: #1d2350; color: #fff; }
+#timeup span { font-size: 92px; line-height: 1.2; }
+#timeup h1 { font-size: 32px; margin: 8px 0; }
+#timeup p { font-size: 20px; margin-bottom: 48px; }
+#timeup button { width: 200px; color: #c9d1ff; border-color: #5660a8; }
+
 /* parents choose videos */
 #pick { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 #pick .topbar { padding-left: 4px; gap: 4px; }
@@ -92,6 +100,9 @@ p { margin: 0 0 12px; }
 .duo .pill { width: 100%; }
 #browse { width: 100%; max-width: none; margin: 18px 0 20px; }
 
+#toast { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 500; }
+.wide:disabled { opacity: .6; cursor: default; }
+
 /* player */
 #watch { min-height: 100vh; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 #watch .main { display: contents; }
@@ -110,9 +121,15 @@ p { margin: 0 0 12px; }
 
 /* parents and setup */
 .sheet { max-width: 620px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom)); }
-.top { margin-left: -14px; color: var(--act); }
+.top { margin: 0 -14px; color: var(--act); display: flex; justify-content: space-between; }
+.top .back + .back { padding: 0 14px; gap: 8px; }
+.banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 4px 0 20px; border-radius: 12px; background: var(--chip); font-weight: 500; }
+.banner .pill { flex: none; background: var(--act); color: var(--on-act); }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.choices .pill { min-height: 44px; }
+.choices .pill[aria-pressed=true] { background: var(--act); color: var(--on-act); font-weight: 600; }
 .narrow { max-width: 420px; margin: 0 auto; padding-top: 24px; }
-.narrow label, .pick { display: block; font-weight: 600; margin: 18px 0 6px; }
+.narrow label { display: block; font-weight: 600; margin: 18px 0 6px; }
 .sheet input[type=text], .sheet input[type=password], select {
   width: 100%; min-height: 54px; padding: 0 16px; font-size: 18px; border: 2px solid var(--soft); border-radius: 12px; background: var(--paper);
 }

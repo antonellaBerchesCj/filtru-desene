@@ -11,13 +11,15 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
+<!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css">
-<script src="../core.js" defer></script>
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="app.css?v=6">
+<script src="../core.js?v=6" defer></script>
+<script src="config.js?v=6" defer></script>
+<script src="app.js?v=6" defer></script>
 </head>
 <body>
 
@@ -30,6 +32,7 @@
     </form>
     <button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </header>
+  <p class="left-time" hidden></p>
   <nav id="chips" class="chipbar" aria-label="Topics"></nav>
   <p id="note" class="note" role="status" hidden></p>
   <div id="list" class="list"></div>
@@ -73,7 +76,8 @@
 </main>
 
 <main id="parent" class="view sheet" hidden>
-  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+    <button class="back" id="to-settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button></header>
 
   <form id="lock" class="narrow">
     <h1>Parents only</h1>
@@ -84,6 +88,7 @@
   </form>
 
   <div id="panel" hidden>
+    <div id="time-now" class="banner" hidden><span></span><button class="pill" data-extra>15 more minutes</button></div>
     <h1>Choose videos</h1>
     <p>Search YouTube and add what you like to the kids' Home screen.</p>
     <form id="pick-start" class="searchbox" role="search">
@@ -95,6 +100,21 @@
 
     <details class="fold first" id="picks-box"><summary>Videos you picked</summary><ul id="picks" class="log"></ul></details>
 
+  </div>
+</main>
+
+<main id="settings" class="view sheet" hidden>
+  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+  <h1>Settings</h1>
+    <details class="fold" id="time-box"><summary>Viewing time</summary>
+      <p>How long children can watch each day on this device. When the time is over, videos stop until the next day.</p>
+      <div id="limits" class="choices" role="group" aria-label="Minutes a day"></div>
+      <p id="time-state" role="status"></p>
+      <div class="choices" id="time-acts">
+        <button class="pill" data-extra>15 more minutes today</button>
+        <button class="pill" id="stop-now">Stop for today</button>
+      </div>
+    </details>
     <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
     <details class="fold"><summary>Hide a word</summary>
       <p>Videos with this word in the title, description or tags disappear.</p>
@@ -106,12 +126,9 @@
       <label><span>Play the next video automatically</span><input type="checkbox" role="switch" data-set="autoNext"></label>
     </div></details>
 
-    <details class="fold"><summary>Topics and language</summary>
+    <details class="fold"><summary>Topics</summary>
       <p>Topics are the buttons at the top of the kids' screen.</p>
       <div data-list="topics" data-hint="e.g. Paw Patrol"></div>
-      <label class="pick">Show videos in
-        <select id="lang"><option value="ro">Romanian</option><option value="en">English</option></select>
-      </label>
     </details>
     <details class="fold"><summary>Hidden channels</summary>
       <p>Open a video and tap Hide, or type the channel's exact name.</p>
@@ -132,6 +149,14 @@
       <p id="pin-done" class="done" role="status"></p>
       <button id="rekey" class="wide plain">Change YouTube key</button>
     </details>
+</main>
+
+<main id="timeup" class="view" hidden>
+  <div>
+    <span aria-hidden="true">🌙</span>
+    <h1>Time's up for today</h1>
+    <p>More videos tomorrow!</p>
+    <button class="wide plain" data-parent>Parents</button>
   </div>
 </main>
 
@@ -149,6 +174,8 @@
   <ul id="pick-list" class="list"></ul>
   <button id="pick-more" class="wide plain" hidden>More videos</button>
 </main>
+
+<p id="toast" role="status" hidden></p>
 
 <main id="setup" class="view sheet" hidden>
   <section id="s-install" class="narrow" hidden>
