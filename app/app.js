@@ -620,6 +620,12 @@ document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click
   store.set('watched', w);
   drawTime();
 }));
+// Back to the full daily limit, as if nothing was watched today.
+document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => {
+  store.set('watched', { day: today(), seconds: 0, extra: 0 });
+  drawTime();
+  toast('Timer reset: ' + minutes(S.limit * 60) + ' for today');
+}));
 $('#stop-now').addEventListener('click', () => {
   const w = watched();
   w.extra -= Math.max(0, secondsLeft());

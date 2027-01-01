@@ -125,7 +125,9 @@ p { margin: 0 0 12px; }
 .top { margin: 0 -14px; color: var(--act); display: flex; justify-content: space-between; }
 .top .back + .back { padding: 0 14px; gap: 8px; }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 4px 0 20px; border-radius: 12px; background: var(--chip); font-weight: 500; }
-.banner .pill { flex: none; background: var(--act); color: var(--on-act); }
+.banner { flex-wrap: wrap; }
+.banner div { display: flex; gap: 8px; }
+.banner .pill { background: var(--act); color: var(--on-act); }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
 .choices .pill { min-height: 44px; }
 .choices .pill[aria-pressed=true] { background: var(--act); color: var(--on-act); font-weight: 600; }
