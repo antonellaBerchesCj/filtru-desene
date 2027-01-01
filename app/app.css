@@ -115,6 +115,9 @@ p { margin: 0 0 12px; }
 .stage { position: sticky; top: 0; z-index: 2; background: #000; color: #fff; padding-top: env(safe-area-inset-top); }
 .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: inherit; font-weight: 600; min-height: 44px; padding: 0 18px 0 8px; }
 .stage .back:focus-visible { outline-color: #a9b6ff; outline-offset: -3px; }
+.stagebar { display: flex; justify-content: space-between; }
+#full-on { padding: 0 14px; gap: 8px; }
+#full-off { display: none; }
 .frame { aspect-ratio: 16/9; max-height: 76vh; margin: 0 auto; background: #000; }
 .frame iframe, .frame > div { width: 100%; height: 100%; display: block; border: 0; }
 .now { padding: 12px 12px 18px; }
@@ -210,7 +213,23 @@ input[role=switch]:checked::after { transform: translateX(22px); }
 @media (orientation: landscape) and (max-height: 500px) {
   #watch { display: block; padding: 0 0 24px; }
   .stage { display: flex; position: static; background: #000; color: #fff; }
-  .stage .back { align-self: flex-start; }
+  .stagebar { flex-direction: column; justify-content: flex-start; gap: 8px; }
   .frame { height: 100vh; max-height: 100vh; flex: 1; aspect-ratio: auto; border-radius: 0; }
+}
+/* Full screen: the same layout whether or not the browser has a real full screen (iPhones don't). */
+html.full, html.full body { overflow: hidden; }
+html.full .stage {
+  position: fixed; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100vw; width: 100dvw; height: 100vh; height: 100dvh;
+  display: flex; flex-direction: row-reverse; background: #000; color: #fff;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+html.full .stagebar { flex: none; width: 52px; display: block; }
+html.full .stagebar .back { display: none; }
+html.full #full-off { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; }
+html.full .frame { flex: 1; min-width: 0; height: 100%; max-height: none; aspect-ratio: auto; border-radius: 0; }
+html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
+/* a phone held upright: the video lies on its side, as in other video apps */
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  html.full .stage { width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

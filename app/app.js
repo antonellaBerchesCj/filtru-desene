@@ -173,7 +173,7 @@ function show(name) {
   if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
   if (['home', 'find', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
-  if (name !== 'watch') stop();
+  if (name !== 'watch') { stop(); setFull(false); }
   if (name === 'parent' || name === 'settings') $('#toast').hidden = true;
   $('#to-settings').hidden = !unlocked;
   $('#panel').hidden = !unlocked;
@@ -480,7 +480,7 @@ function startPlayer() {
     // The sandbox lets the player play, but not open YouTube or any other page.
     const frame = el('iframe', { id: 'player', title: 'Video player', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
     frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-    frame.src = 'https://www.youtube.com/embed/?' + new URLSearchParams({ enablejsapi: 1, autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin });
+    frame.src = 'https://www.youtube.com/embed/?' + new URLSearchParams({ enablejsapi: 1, autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, fs: 0, origin: location.origin }); // fs: 0, the app has its own full screen button
     $('#player').replaceWith(frame);
     player = new YT.Player(frame, {
       events: {
@@ -492,6 +492,31 @@ function startPlayer() {
   }).catch(e => { starting = null; throw e; }));
 }
 let playerReady = false;
+
+// ---------- full screen ----------
+
+// The page lays the video out over the whole screen by itself, and also asks the browser to hide its bars.
+// On iPhones the second part is not available, the first still works.
+const page = document.documentElement;
+const isFull = () => page.classList.contains('full');
+function setFull(on) {
+  if (on === isFull()) return;
+  page.classList.toggle('full', on);
+  if (on) {
+    const ask = page.requestFullscreen || page.webkitRequestFullscreen;
+    if (!ask) return;
+    Promise.resolve(ask.call(page)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+  } else if (document.fullscreenElement || document.webkitFullscreenElement) {
+    Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(() => {});
+  }
+}
+$('#full-on').addEventListener('click', () => { setFull(true); $('#full-off').focus({ preventScroll: true }); });
+$('#full-off').addEventListener('click', () => setFull(false));
+// Esc on a computer, or Back on Android
+['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) setFull(false);
+}));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setFull(false); });
 
 function describe(v) {
   $('#now-title').textContent = v.title;
@@ -681,7 +706,6 @@ $('#stop-now').addEventListener('click', () => {
 // Removing the player also closes a full-screen video.
 function endTime() {
   now = null;
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   if (player && player.destroy) player.destroy();
   player = null;
   playerReady = false;
