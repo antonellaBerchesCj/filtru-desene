@@ -15,20 +15,20 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=22">
-<link rel="icon" href="icons/192.png?v=22">
-<link rel="apple-touch-icon" href="icons/180.png?v=22">
+<link rel="manifest" href="manifest.webmanifest?v=23">
+<link rel="icon" href="icons/192.png?v=23">
+<link rel="apple-touch-icon" href="icons/180.png?v=23">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=22">
-<script src="../core.js?v=22" defer></script>
-<script src="config.js?v=22" defer></script>
-<script src="app.js?v=22" defer></script>
+<link rel="stylesheet" href="app.css?v=23">
+<script src="../core.js?v=23" defer></script>
+<script src="config.js?v=23" defer></script>
+<script src="app.js?v=23" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=22" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=23" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -69,8 +69,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </div>
     <div class="now">
       <div class="acts">
-        <button class="pill act" id="full-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button>
         <button class="pill act" id="hide-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.500 5.300A10 10 0 0 1 12 5c5 0 8.500 4 10 7a17 17 0 0 1-3 4M6 7.500A16 16 0 0 0 2 12c1.500 3 5 7 10 7a10 10 0 0 0 4.500-1M10 10a3 3 0 0 0 4 4"/></svg><span>Hide</span></button>
+        <button class="pill act" id="full-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button>
       </div>
       <div class="about">
         <h1 id="now-title"></h1>
