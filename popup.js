@@ -1,5 +1,5 @@
 'use strict';
-// De aici se poate doar înăspri filtrul. Orice relaxare se face din setări, cu codul părintelui.
+// The popup can only make the filter stricter. Loosening it is done in settings, behind the parent PIN.
 const $ = s => document.querySelector(s);
 
 async function add(key, values) {
@@ -14,16 +14,16 @@ async function add(key, values) {
   const s = FD.withDefaults(settings);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const st = tab && await chrome.tabs.sendMessage(tab.id, 'status').catch(() => null);
-  $('#state').textContent = !s.enabled ? 'Filtrul e oprit.'
-    : st ? 'Pornit. Ascunse pe pagina asta: ' + st.hidden
-      : 'Pornit. Deschide YouTube ca să vezi ce ascunde.';
+  $('#state').textContent = !s.enabled ? 'The filter is off.'
+    : st ? 'On. Hidden on this page: ' + st.hidden
+      : 'On. Open YouTube to see what it hides.';
   if (st && st.video && st.video.channel) {
     const b = $('#channel');
     b.hidden = false;
-    b.textContent = 'Blochează canalul „' + st.video.channel + '”';
+    b.textContent = 'Block the channel "' + st.video.channel + '"';
     b.addEventListener('click', async () => {
       await add('channels', [st.video.channel, st.video.handle]);
-      $('#msg').textContent = 'Canal blocat.';
+      $('#msg').textContent = 'Channel blocked.';
       b.hidden = true;
     });
   }
@@ -35,6 +35,6 @@ $('#word').addEventListener('submit', async e => {
   if (!v.length) return;
   await add('words', v);
   $('#word-in').value = '';
-  $('#msg').textContent = 'Adăugat: ' + v.join(', ');
+  $('#msg').textContent = 'Added: ' + v.join(', ');
 });
 $('#open').addEventListener('click', () => chrome.runtime.openOptionsPage());

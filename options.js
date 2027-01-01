@@ -21,7 +21,7 @@ function renderCats() {
     input.addEventListener('change', () => { S.cats[c.id] = input.checked; save(); tryTitle(); });
     label.append(input, el('span', c.name));
     const d = el('details');
-    d.append(el('summary', 'Vezi cuvintele'), el('span', c.words.join(', ')));
+    d.append(el('summary', 'Show words'), el('span', c.words.join(', ')));
     wrap.append(label, d);
     box.append(wrap);
   }
@@ -35,7 +35,7 @@ function renderList(sec) {
     const text = item.title || item.id || item;
     const li = el('li', text);
     const x = el('button', '×', { type: 'button' });
-    x.setAttribute('aria-label', 'Șterge ' + text);
+    x.setAttribute('aria-label', 'Remove ' + text);
     x.addEventListener('click', () => { S[key].splice(i, 1); save(); renderList(sec); tryTitle(); });
     li.append(x);
     ul.append(li);
@@ -48,7 +48,7 @@ function tryTitle() {
   const out = $('#try-out');
   if (!v) { out.textContent = ''; return; }
   const r = FD.createMatcher(S).text(v);
-  out.textContent = r ? 'Ar fi ascuns. Motiv: ' + r : 'Ar apărea în listă.';
+  out.textContent = r ? 'Would be hidden. Reason: ' + r : 'Would be shown.';
   out.className = 'verdict ' + (r ? 'no' : 'ok');
 }
 
@@ -62,11 +62,11 @@ async function renderLog() {
   for (const e of log) {
     const li = el('li');
     const d = el('div', e.title);
-    d.append(el('small', e.where + ' · motiv: ' + e.reason));
+    d.append(el('small', e.where + ' · reason: ' + e.reason));
     li.append(d);
-    if (e.id && ok.has(e.id)) li.append(el('small', 'Permis'));
+    if (e.id && ok.has(e.id)) li.append(el('small', 'Allowed'));
     else if (e.id) {
-      const b = el('button', 'Permite', { className: 'plain small' });
+      const b = el('button', 'Allow', { className: 'plain small' });
       b.addEventListener('click', () => {
         S.allowIds.push({ id: e.id, title: e.title });
         save();
@@ -81,8 +81,8 @@ async function renderLog() {
 
 function renderPin() {
   $('#pin-state').textContent = S.pin
-    ? 'Setările sunt protejate cu un cod.'
-    : 'Fără cod, oricine poate deschide pagina asta și opri filtrul.';
+    ? 'The settings are protected with a PIN.'
+    : 'Without a PIN, anyone can open this page and turn the filter off.';
   $('#pin-off').hidden = !S.pin;
 }
 
@@ -102,7 +102,7 @@ function start() {
       e.preventDefault();
       const input = form.querySelector('input');
       const key = sec.dataset.list;
-      // mai multe deodată, separate prin virgulă (numele de canale pot conține virgulă)
+      // several at once, separated by commas (channel names may contain commas)
       const items = key === 'channels' ? [input.value] : input.value.split(',');
       for (let v of items) {
         v = v.trim();
@@ -124,7 +124,7 @@ function start() {
     const v = $('#pin-new').value;
     const out = $('#pin-out');
     if (!/^\d{4,}$/.test(v)) {
-      out.textContent = 'Codul trebuie să aibă minimum 4 cifre.';
+      out.textContent = 'The PIN must have at least 4 digits.';
       out.className = 'verdict no';
       return;
     }
@@ -132,7 +132,7 @@ function start() {
     S.pin = { salt, hash: await FD.hashPin(v, salt) };
     await save();
     $('#pin-new').value = '';
-    out.textContent = 'Cod salvat.';
+    out.textContent = 'PIN saved.';
     out.className = 'verdict ok';
     renderPin();
   });
@@ -142,7 +142,7 @@ function start() {
 
   chrome.storage.onChanged.addListener(ch => {
     if (ch.log) renderLog();
-    // cuvinte sau canale adăugate între timp din fereastra extensiei
+    // words or channels added meanwhile from the popup
     if (ch.settings && JSON.stringify(ch.settings.newValue) !== JSON.stringify(S)) {
       S = FD.withDefaults(ch.settings.newValue);
       renderCats();
@@ -159,6 +159,6 @@ chrome.storage.local.get('settings').then(r => {
   $('#unlock').addEventListener('submit', async e => {
     e.preventDefault();
     if (await FD.hashPin($('#pin-in').value, S.pin.salt) === S.pin.hash) start();
-    else { $('#pin-msg').textContent = 'Cod greșit.'; $('#pin-in').value = ''; }
+    else { $('#pin-msg').textContent = 'Wrong PIN.'; $('#pin-in').value = ''; }
   });
 });

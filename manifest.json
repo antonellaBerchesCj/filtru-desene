@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Filtru Desene",
   "version": "1.0.0",
-  "description": "Ascunde de pe YouTube videoclipurile care conțin lucrurile alese de părinte.",
+  "description": "Hides YouTube videos that match topics, words or channels chosen by a parent.",
   "minimum_chrome_version": "114",
   "permissions": ["storage"],
   "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },

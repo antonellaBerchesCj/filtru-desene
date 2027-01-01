@@ -1,4 +1,4 @@
-/* Un card rămâne invizibil până a fost verificat, ca să nu apară nici o clipă. */
+/* A card stays invisible until it has been checked, so it never flashes on screen. */
 html:not([data-fd-off]) :is(
   ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer,
   ytd-playlist-renderer, ytd-radio-renderer, ytd-compact-radio-renderer, ytd-playlist-video-renderer,
