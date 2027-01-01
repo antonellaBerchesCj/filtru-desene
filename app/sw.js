@@ -24,6 +24,10 @@ async function refresh(key) {
   if (changed) (await self.clients.matchAll()).forEach(c => c.postMessage('updated'));
   return r;
 }
+// The installed app can stay open for days, so it also asks when it comes back on screen.
+self.addEventListener('message', e => {
+  if (e.data === 'check') e.waitUntil(refresh(new URL('./', location).href).catch(() => {}));
+});
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;

@@ -7,6 +7,7 @@ const TOPICS = [
   { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
   { name: 'Songs', icon: '🎵', q: 'cântece pentru copii' },
   { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
+  { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn' },
   { name: 'Cars', icon: '🚗', q: 'desene animate cu mașini pentru copii' },
   { name: 'Animals', icon: '🐻', q: 'animale pentru copii' },
   { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii' }
@@ -700,6 +701,7 @@ function drawPanel() {
 $('#to-settings').addEventListener('click', () => { go('settings'); drawSettings(); });
 
 function drawSettings() {
+  $('#version').textContent = 'Version ' + (/v=(\d+)/.exec($('script[src*="app.js"]').src) || [])[1];
   drawThemes();
   $('#cats').replaceChildren(...FD.CATEGORIES.map(c => {
     const i = el('input', { type: 'checkbox', checked: S.cats[c.id], onchange: () => { S.cats[c.id] = i.checked; save(); drawHidden(); } });
@@ -1011,6 +1013,15 @@ if (location.hash.startsWith('#setup=')) {
 start();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  // A new version was just downloaded: show it now, unless someone is already watching or choosing.
-  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'updated' && !$('#home').hidden && scrollY < 200) location.reload(); });
+  // A new version was just downloaded: show it at once, or as soon as nobody is watching or choosing.
+  let waiting = false;
+  const useNew = () => { if (waiting && !$('#home').hidden && scrollY < 200) location.reload(); };
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'updated') { waiting = true; useNew(); } });
+  setInterval(useNew, 3000);
+  let asked = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - asked < 60000) return;
+    asked = Date.now();
+    navigator.serviceWorker.ready.then(r => { r.update().catch(() => {}); if (r.active) r.active.postMessage('check'); });
+  });
 }
