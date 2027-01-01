@@ -173,7 +173,7 @@ function show(name) {
   if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
   if (['home', 'find', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
-  if (name !== 'watch') { stop(); setFull(false); }
+  if (name !== 'watch') { stop(); setFull(false); if ($('#hide-box').open) $('#hide-box').close(); }
   if (name === 'parent' || name === 'settings') $('#toast').hidden = true;
   $('#to-settings').hidden = !unlocked;
   $('#panel').hidden = !unlocked;
@@ -523,11 +523,8 @@ function describe(v) {
   $('#now-info').textContent = info(v);
   $('#now-channel').textContent = v.channel;
   $('#now-ava').replaceChildren(avatar(v));
-  $('#hide-video').textContent = isHiddenVideo(v) ? 'Unhide this video' : 'Hide this video';
-  $('#hide-channel').textContent = (isHiddenChannel(v) ? 'Unhide everything from ' : 'Hide everything from ') + v.channel;
-  $('#hide-open').textContent = isHiddenVideo(v) || isHiddenChannel(v) ? 'Unhide' : 'Hide';
-  $('#hide-box').hidden = true;
-  $('#hide-open').setAttribute('aria-expanded', 'false');
+  $('#hide-open span').textContent = isHiddenVideo(v) || isHiddenChannel(v) ? 'Unhide' : 'Hide';
+  if ($('#hide-box').open) $('#hide-box').close();
 }
 
 function play(v, list) {
@@ -571,11 +568,20 @@ setInterval(async () => {
   else player.loadVideoById(wanted.id);
 }, 700);
 
-$('#hide-open').addEventListener('click', () => {
-  const box = $('#hide-box');
-  box.hidden = !box.hidden;
-  $('#hide-open').setAttribute('aria-expanded', String(!box.hidden));
-});
+// One question, two clear answers: only this video, or everything from its channel.
+function askHide() {
+  const v = now;
+  const video = isHiddenVideo(v);
+  const channel = isHiddenChannel(v);
+  const say2 = (id, title, text) => { $(id + ' b').textContent = title; $(id + ' small').textContent = text; };
+  $('#hide-head').textContent = video || channel ? 'Hidden from kids' : 'What should disappear?';
+  say2('#hide-video', video ? 'Show this video again' : 'Only this video', v.title);
+  say2('#hide-channel', channel ? 'Show the channel again' : 'The whole channel', channel ? 'All videos from ' + v.channel + ' come back' : 'All videos from ' + v.channel);
+  $('#hide-box').showModal();
+}
+$('#hide-open').addEventListener('click', askHide);
+$('#hide-cancel').addEventListener('click', () => $('#hide-box').close());
+$('#hide-box').addEventListener('click', e => { if (e.target === $('#hide-box')) $('#hide-box').close(); }); // a tap outside
 const isHiddenVideo = v => S.hiddenIds.some(h => h.id === v.id);
 const isHiddenChannel = v => S.channels.includes(v.channel);
 const unhideVideo = id => { S.hiddenIds = S.hiddenIds.filter(h => h.id !== id); };
@@ -598,7 +604,7 @@ function hideNow(hide, unhide, text) {
   const after = queue.slice(queue.indexOf(v) + 1).find(x => !why(x)) || rest[0];
   if (after) play(after, rest); else history.back();
 }
-// The same buttons say Unhide when a parent opens something that is hidden.
+// The same answers bring it back when a parent opens something that is hidden.
 function unhideNow(unhide, text) {
   unhide(now);
   save();
@@ -755,6 +761,7 @@ $('#lock').addEventListener('submit', async e => {
 function drawPanel() {
   $('#pick-first').value = '';
   drawPicks();
+  drawMine();
   drawSuggest();
   drawTime();
 }
@@ -822,13 +829,14 @@ function drawHidden() {
 
 // Videos and channels hidden with the Hide button.
 function drawMine() {
-  $('#mine-box').firstElementChild.textContent = 'Hidden by you (' + (S.hiddenIds.length + S.channels.length) + ')';
-  const row = (name, kind, unhide) => el('li', {}, el('div', {}, name, el('small', { textContent: kind })),
-    el('button', { textContent: 'Unhide', onclick: () => { unhide(); save(); drawHidden(); toast(kind + ' is no longer hidden'); } }));
+  const count = S.hiddenIds.length + S.channels.length;
+  $('#mine-box').firstElementChild.textContent = 'Hidden videos and channels (' + count + ')';
+  const row = (img, name, kind, unhide) => el('li', {}, ...img, el('div', {}, name, el('small', { textContent: kind })),
+    el('button', { textContent: 'Unhide', onclick: () => { unhide(); save(); drawMine(); repaintPicks(); toast(kind + ' is no longer hidden'); } }));
   $('#mine').replaceChildren(
-    ...S.hiddenIds.map(h => row(h.title || h.id, 'Video', () => unhideVideo(h.id))).reverse(),
-    ...S.channels.map(c => row(c, 'Channel', () => unhideChannel(c))).reverse());
-  $('#mine-none').hidden = !!(S.hiddenIds.length + S.channels.length);
+    ...S.hiddenIds.map(h => row([small(h.id)], h.title || h.id, 'Video', () => unhideVideo(h.id))).reverse(),
+    ...S.channels.map(c => row([], c, 'Channel', () => unhideChannel(c))).reverse());
+  $('#mine-none').hidden = !!count;
 }
 $('#channel-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -837,7 +845,8 @@ $('#channel-form').addEventListener('submit', e => {
   if (!S.channels.includes(v)) S.channels.push(v);
   save();
   $('#channel-in').value = '';
-  drawHidden();
+  drawMine();
+  repaintPicks();
 });
 
 // ---------- parents choose videos ----------
@@ -852,10 +861,11 @@ function setPick(v, on) {
   save();
   restart();
 }
+const small = id => el('img', { src: 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg', alt: '', loading: 'lazy' });
 function drawPicks() {
   $('#picks-box').hidden = !S.picks.length;
   $('#picks-box').firstElementChild.textContent = 'Videos you picked (' + S.picks.length + ')';
-  $('#picks').replaceChildren(...S.picks.map(v => el('li', {},
+  $('#picks').replaceChildren(...S.picks.map(v => el('li', {}, small(v.id),
     el('div', {}, v.title, el('small', { textContent: v.channel })),
     el('button', { textContent: 'Remove', onclick: () => { setPick(v, false); drawPicks(); drawHidden(); } }))));
 }
