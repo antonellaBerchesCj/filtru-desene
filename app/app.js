@@ -556,7 +556,7 @@ $('#hide-channel').addEventListener('click', () => hideNow(v => { if (!S.channel
 // ---------- viewing time ----------
 
 // Only minutes when a video is really playing count. Parents' previews don't.
-const LIMITS = [0, 15, 30, 45, 60, 90, 120];
+const LIMITS = [0, 5, 15, 30, 45, 60, 90, 120];
 const today = () => new Date().toLocaleDateString('sv');
 function watched() {
   const w = store.get('watched');
@@ -575,13 +575,25 @@ function drawTime() {
   $('#time-now span').textContent = text;
   $('#time-state').textContent = S.limit ? text + '. Watched today: ' + minutes(watched().seconds) + '.' : 'There is no limit now.';
   $('#time-acts').hidden = !S.limit;
-  $('#time-box summary').textContent = 'Viewing time: ' + (S.limit ? S.limit + ' minutes a day' : 'no limit');
-  $('#limits').replaceChildren(...LIMITS.map(m => {
-    const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => { S.limit = m; save(); drawTime(); } });
+  $('#time-box summary').textContent = 'Viewing time: ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
+  $('#limits').replaceChildren(...[...new Set([...LIMITS, S.limit])].sort((a, b) => a - b).map(m => {
+    const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => setLimit(m) });
     b.setAttribute('aria-pressed', String(m === S.limit));
     return b;
   }));
 }
+function setLimit(m) {
+  S.limit = m;
+  save();
+  $('#limit-in').value = $('#limit-msg').textContent = '';
+  drawTime();
+}
+$('#limit-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const m = Number($('#limit-in').value.trim());
+  if (Number.isInteger(m) && m >= 1 && m <= 1440) { $('#limit-in').blur(); setLimit(m); }
+  else $('#limit-msg').textContent = 'Type a whole number of minutes, from 1 to 1440.';
+});
 document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click', () => {
   const w = watched();
   // From now on, even if the time ran out a while ago.

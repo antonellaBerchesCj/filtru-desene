@@ -16,10 +16,10 @@
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=6">
-<script src="../core.js?v=6" defer></script>
-<script src="config.js?v=6" defer></script>
-<script src="app.js?v=6" defer></script>
+<link rel="stylesheet" href="app.css?v=7">
+<script src="../core.js?v=7" defer></script>
+<script src="config.js?v=7" defer></script>
+<script src="app.js?v=7" defer></script>
 </head>
 <body>
 
@@ -109,6 +109,11 @@
     <details class="fold" id="time-box"><summary>Viewing time</summary>
       <p>How long children can watch each day on this device. When the time is over, videos stop until the next day.</p>
       <div id="limits" class="choices" role="group" aria-label="Minutes a day"></div>
+      <form id="limit-form" class="row">
+        <input id="limit-in" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Other number of minutes a day" placeholder="Other, in minutes">
+        <button>Set</button>
+      </form>
+      <p id="limit-msg" class="error" role="status"></p>
       <p id="time-state" role="status"></p>
       <div class="choices" id="time-acts">
         <button class="pill" data-extra>15 more minutes today</button>
