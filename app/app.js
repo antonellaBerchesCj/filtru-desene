@@ -7,7 +7,7 @@ const TOPICS = [
   { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
   { name: 'Songs', icon: '🎵', q: 'cântece pentru copii' },
   { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
-  { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn' },
+  { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn', keepPlaying: true },
   { name: 'Cars', icon: '🚗', q: 'desene animate cu mașini pentru copii' },
   { name: 'Animals', icon: '🐻', q: 'animale pentru copii' },
   { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii' }
@@ -317,6 +317,7 @@ function draw(list, append) {
     $('#list').append(...added.map(v => card(v, current)));
   } else {
     current = videos;
+    current.keepPlaying = topic >= 0 && !!topics()[topic].keepPlaying; // lullabies go on by themselves
     $('#list').replaceChildren(...current.map((v, i) => card(v, current, i < 3)));
   }
   const more = hasMore(list);
@@ -481,7 +482,7 @@ function startPlayer() {
     player = new YT.Player(frame, {
       events: {
         onReady: e => { playerReady = true; if (now) e.target.loadVideoById(now.id); },
-        onStateChange: e => { if (e.data === 0 && now && S.autoNext) skip(); },
+        onStateChange: e => { if (e.data === 0 && now && (S.autoNext || queue.keepPlaying)) skip(queue.keepPlaying); },
         onError: () => { if (now) skip(); }
       }
     });
@@ -512,9 +513,9 @@ function play(v, list) {
   $('#next').replaceChildren(...[...list.slice(i + 1), ...list.slice(0, Math.max(i, 0))].slice(0, 20).map(x => card(x, list)));
   if (!playerReady) startPlayer().catch(() => { if (now === v) $('#now-info').textContent = MESSAGES.offline; });
 }
-function skip() {
+function skip(around) {
   const i = queue.indexOf(now);
-  const n = queue[i + 1];
+  const n = queue[i + 1] || (around && queue[0]); // lullabies start over after the last one
   if (n) play(n, queue);
 }
 function stop() {
@@ -550,6 +551,7 @@ function hideNow(change) {
   change(v);
   save();
   const rest = queue.filter(x => !why(x));
+  rest.keepPlaying = queue.keepPlaying;
   const after = queue.slice(queue.indexOf(v) + 1).find(x => !why(x)) || rest[0];
   if (after) play(after, rest); else history.back();
 }
