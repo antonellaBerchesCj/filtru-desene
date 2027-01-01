@@ -27,8 +27,10 @@ const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
 const reasons = new Map(); // video id -> why it is hidden, so each video is checked once
+let savedText = localStorage.getItem('settings');
 function save() {
   store.set('settings', S);
+  savedText = localStorage.getItem('settings');
   matcher = FD.createMatcher(S);
   reasons.clear();
 }
@@ -213,7 +215,7 @@ let topic = 0;     // chosen topic, -1 for a search
 let current = [];  // videos on screen
 let turn = 0;
 let drawn = '';    // what the list was drawn from
-const signature = () => topic + '|' + query + '|' + JSON.stringify(S);
+const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
 const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t }))];
 
@@ -556,11 +558,18 @@ $('#hide-channel').addEventListener('click', () => hideNow(v => { if (!S.channel
 // ---------- background ----------
 
 const THEMES = [['light', 'White'], ['dark', 'Black'], ['', 'Same as the phone']];
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   document.documentElement.dataset.theme = S.theme;
   const black = S.theme ? S.theme === 'dark' : systemDark.matches;
   $('meta[name=theme-color]').content = black ? '#000000' : '#ffffff';
+  document.querySelectorAll('[data-theme-switch]').forEach(b => {
+    b.innerHTML = black ? SUN : MOON;
+    b.setAttribute('aria-label', black ? 'White background' : 'Black background');
+    b.onclick = () => { S.theme = black ? 'light' : 'dark'; save(); applyTheme(); drawThemes(); };
+  });
 }
 function drawThemes() {
   $('#theme-box summary').textContent = 'Background: ' + THEMES.find(t => t[0] === S.theme)[1].toLowerCase();
@@ -909,6 +918,32 @@ $('#pin-form').addEventListener('submit', async e => {
   if (ok) $('#pin-new').value = '';
 });
 $('#rekey').addEventListener('click', () => { show('setup'); step('key'); $('#key-back').hidden = false; });
+
+// ---------- the app open in two places ----------
+
+// The installed app and a browser tab share the same settings. Without this, the copy that was
+// opened first keeps old settings on screen and would write them back at its next change.
+function syncSettings() {
+  const text = localStorage.getItem('settings');
+  if (text !== savedText) {
+    savedText = text;
+    if (!text) { location.reload(); return; }
+    const names = topics().map(t => t.name).join('|');
+    S = load(JSON.parse(text));
+    matcher = FD.createMatcher(S);
+    reasons.clear();
+    applyTheme();
+    if (topics().map(t => t.name).join('|') !== names && topic >= 0) restart();
+    if (unlocked && !$('#parent').hidden) drawPanel();
+    if (unlocked && !$('#settings').hidden) drawSettings();
+    if (!$('#home').hidden && drawn !== signature()) render();
+  }
+  drawTime();
+}
+addEventListener('storage', e => { if (!e.key || e.key === 'settings' || e.key === 'watched') syncSettings(); });
+addEventListener('focus', syncSettings);
+addEventListener('pageshow', syncSettings);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSettings(); });
 
 // ---------- setup ----------
 

@@ -30,7 +30,8 @@ p { margin: 0 0 12px; }
 .searchbox input { flex: 1; min-width: 0; border: 0; background: none; padding: 0 4px 0 18px; font-size: 17px; border-radius: 21px 0 0 21px; }
 .searchbox button { border: 0; background: none; width: 52px; display: grid; place-items: center; border-radius: 0 21px 21px 0; }
 .topbar > .searchbox#bar-form { display: none; }
-#home > .topbar .icon { display: none; }
+#home > .topbar [data-parent] { display: none; } /* on a phone it is in the bar below */
+.corner { display: flex; align-items: center; }
 .chipbar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px; background: var(--paper); }
 .chipbar::-webkit-scrollbar { display: none; }
 .chipbar button { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--chip); font-weight: 500; white-space: nowrap; }
@@ -122,8 +123,8 @@ p { margin: 0 0 12px; }
 
 /* parents and setup */
 .sheet { max-width: 620px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom)); }
-.top { margin: 0 -14px; color: var(--act); display: flex; justify-content: space-between; }
-.top .back + .back { padding: 0 14px; gap: 8px; }
+.top { align-items: center; margin: 0 -14px; color: var(--act); display: flex; justify-content: space-between; }
+.top .corner .back { padding: 0 14px; gap: 8px; }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin: 4px 0 20px; border-radius: 12px; background: var(--chip); font-weight: 500; }
 .banner { flex-wrap: wrap; }
 .banner div { display: flex; gap: 8px; }
@@ -175,7 +176,7 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   .chipbar { padding: 8px 16px 12px; }
   #home { padding-bottom: 32px; }
   .topbar > .searchbox#bar-form { display: flex; }
-  #home > .topbar .icon { display: grid; }
+  #home > .topbar [data-parent] { display: grid; }
   .topbar { padding-left: 16px; padding-right: 16px; }
   .dock { display: none; }
 }

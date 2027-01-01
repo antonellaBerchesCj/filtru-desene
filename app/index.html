@@ -15,25 +15,25 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=14">
-<link rel="icon" href="icons/192.png?v=14">
-<link rel="apple-touch-icon" href="icons/180.png?v=14">
+<link rel="manifest" href="manifest.webmanifest?v=16">
+<link rel="icon" href="icons/192.png?v=16">
+<link rel="apple-touch-icon" href="icons/180.png?v=16">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=14">
-<script src="../core.js?v=14" defer></script>
-<script src="config.js?v=14" defer></script>
-<script src="app.js?v=14" defer></script>
+<link rel="stylesheet" href="app.css?v=16">
+<script src="../core.js?v=16" defer></script>
+<script src="config.js?v=16" defer></script>
+<script src="app.js?v=16" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=14" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=16" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
-    <button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <div class="corner"><button class="icon theme" data-theme-switch></button><button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
   </header>
   <p class="left-time" hidden></p>
   <nav id="chips" class="chipbar" aria-label="Topics"></nav>
@@ -80,7 +80,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 
 <main id="parent" class="view sheet" hidden>
   <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-    <button class="back" id="to-settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button></header>
+    <div class="corner"><button class="icon theme" data-theme-switch></button><button class="back" id="to-settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button></div></header>
 
   <form id="lock" class="narrow">
     <h1>Parents only</h1>
@@ -107,7 +107,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 </main>
 
 <main id="settings" class="view sheet" hidden>
-  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+  <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="icon theme" data-theme-switch></button></header>
   <h1>Settings</h1>
   <div class="columns">
     <div>
