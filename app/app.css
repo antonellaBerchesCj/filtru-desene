@@ -188,9 +188,19 @@ p { margin: 0 0 12px; }
 .opener + .opener { margin-top: -10px; }
 .bigswitch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; margin: 4px 0 18px; border: 2px solid var(--act); border-radius: 14px; font-size: 18px; font-weight: 700; cursor: pointer; }
 .bigswitch small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); }
-#channel-form2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
-#channel-form2 input { grid-column: 1 / -1; }
-#channel-form2 select, #channel-form2 input { width: 100%; margin: 0; }
+#add-say { margin: 10px 0 0; font-weight: 600; }
+#add-say:empty { display: none; }
+.found { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.found > span:nth-child(2) { flex: 1 1 180px; min-width: 0; }
+.found b, .found small { display: block; }
+.found small { color: var(--soft); }
+.found select { width: auto; flex: 1 1 130px; margin: 0; }
+.found .pill { background: var(--act); color: var(--on-act); font-weight: 600; min-height: 44px; }
+.found .pill:disabled { background: var(--chip); color: var(--soft); }
+#clear-filters { background: var(--ink); color: var(--paper); }
+#channel-form2 { display: flex; flex-wrap: wrap; gap: 10px; }
+#channel-form2 input { flex: 1 1 100%; margin: 0; }
+#channel-form2 select { flex: 1 1 165px; width: auto; min-width: 0; margin: 0; }
 .tick-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 14px 0 6px; }
 .tick-all p { margin: 0; font-weight: 600; }
 .tick-all div { display: flex; flex-wrap: wrap; gap: 8px; }

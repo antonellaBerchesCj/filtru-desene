@@ -46,8 +46,9 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 Everything here is behind the PIN.
 
-- **Channels:** 242 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not.
-- **Christian channels:** one switch turns all 40 of them on or off, together with their videos and the Bible hobbies. They are on at first.
+- **Channels:** 243 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
+- **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
+- **Christian channels:** one switch turns all 41 of them on or off, together with their videos and the Bible hobbies. They are on at first.
 - **Choose videos:** search YouTube and add videos to the kids' Home screen. Picked videos show even if the filter would hide them.
 - **Hide:** hide one video or a whole channel. Everything hidden can be shown again from a list.
 - **Viewing time:** a daily limit in minutes. When it runs out, videos stop until the next day, unless a parent adds more time. A last video that ends within 10 minutes may finish; this can be turned off.
@@ -148,6 +149,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.
 - The viewing limit counts only time in this app, separately on each device. App pinning on Android or Guided Access on iPhone keeps children from opening other apps.
 - Videos from channels that are not in the list show no age. Some listed channels are for a wider audience, and the filter may hide most of their videos.
+- Eldad Kids doesn't mark most of its videos "made for kids", so the app shows them without the mark. Hidden words still apply.
 - Few videos on some hobbies, such as chess or origami, are marked "made for kids" on YouTube. The app then adds videos from the same group of hobbies.
 - The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, one a day for some of the faces, and one or two per chosen hobby every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.

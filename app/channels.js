@@ -1,6 +1,7 @@
 'use strict';
 // Children's channels: shown under "Channels" and checked by parents under Parents > Channels.
 // One per line: YouTube id | name | exact name on YouTube, if it differs | language | kind | recommended age | what it has.
+// "unmarked" at the end: a children's channel that doesn't mark its videos "made for kids", so they are shown without the mark.
 // Ages are a guide, not an official rating. The kind "Christian" follows the Christian channels switch.
 window.SHOO_CHANNELS = `
 UCz74hdkIryFPBt2yuZmmI3w | Oița Mița |  | Romanian | Christian | 2–4 | Christian songs, carols and Bible themes for ages 2 to 4.
@@ -60,6 +61,7 @@ UCtiSEjnxRHUKWRP1lfx02aw | David și Goliat |  | Romanian | Christian | 2–6 | 
 UCG_HrSTe-IWbhTIXO_eHyAw | Cartea Cărților |  | Romanian | Christian | 6–12 | The Superbook series in Romanian, based on Bible stories.
 UCsbEVjvV99BwR596yt4cZxg | Sam & Eva – Aventuri din Biblie |  | Romanian | Christian | 4–10 | Adventures based on the Bible.
 UC0gGKrEN4Patva_rXv-whvQ | Lecții cu Obiecte |  | Romanian | Christian | 5–11 | Christian lessons shown with everyday objects.
+UC5ojmmx9pOVdl2RpTx0MU8w | Eldad Kids | Eldad KIDS | Romanian | Christian | 4–10 | Christian songs sung by children, animated songs and carols. | unmarked
 UCJoLtSwTSfVFsu-c87N8xGQ | Bucuria vine cântând |  | Romanian | Christian | 3–8 | Christian songs for children.
 UC9ZmP9buijyeCnsLSXay-hQ | Patrula Cățelușilor | PAW Patrol Romania | Romanian | Cartoons | 3+ | Rescue pups help their neighbors. Fast, with some tense moments.
 UC5XMF3Inoi8R9nSI8ChOsdQ | Art for Kids Hub |  | English | Arts and activities | 4–10 | Drawing step by step, with a dad and his children.
@@ -246,6 +248,6 @@ UC2mcPN2YDX31oaLnfZScx_g | Adam & Mishmish |  | Arabic | Songs | 2–7 | Songs f
 UCWIdqSQekeGmUWlSFeCiEnA | Osratouna TV |  | Arabic | Songs | 2–7 | Songs and stories in Arabic.
 UCFYikUxvZ2sxD_P8efgFFvw | Super Simple 日本語 |  | Japanese | Songs | 2–6 | Children's songs in Japanese.
 `.trim().split('\n').map(line => {
-  const [id, name, title, lang, cat, age, about] = line.split(' | ');
-  return { id, name, title, lang, cat, age, about };
+  const [id, name, title, lang, cat, age, about, note] = line.split(' | ');
+  return { id, name, title, lang, cat, age, about, unmarked: note === 'unmarked' };
 });
