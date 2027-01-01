@@ -60,8 +60,8 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], christian: true, hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
-const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
+const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], age: null, fitAge: true, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+const load = raw => ({ ...OWN, ...FD.withDefaults(raw), calmSet: { ...OWN.calmSet, ...(raw && raw.calmSet) } });
 let S = load(store.get('settings'));
 joinChannels();
 let matcher = FD.createMatcher(S);
@@ -162,9 +162,10 @@ async function uploadsPage(channel, token) {
   return { ids: (r.items || []).map(i => i.contentDetails.videoId), next: r.nextPageToken || '' };
 }
 // A mood mixes its search with the newest videos of its channels: two from the search, one from the channels.
-const moodOf = q => MOODS.find(m => 'mood:' + m.key === q);
+const QUIET = { key: 'quiet', calm: true }; // the calm channels
+const moodOf = q => q === 'mood:quiet' ? QUIET : MOODS.find(m => 'mood:' + m.key === q);
 async function moodPage(mood) {
-  const channels = CHANNELS.filter(c => (mood.channels || []).includes(c.name) && channelShown(c)).map(c => c.id);
+  const channels = CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c)).map(c => c.id);
   const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels)]);
   const ids = [];
   for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += 2), ...own.slice(b, b += 1));
@@ -271,8 +272,8 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'breathe', 'likes', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'pick', 'setup'];
-const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'pick'];
+const VIEWS = ['home', 'find', 'breathe', 'likes', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'setup'];
+const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'calm', 'pick'];
 const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
@@ -305,6 +306,7 @@ addEventListener('popstate', e => {
     if (unlocked && v === 'settings') drawSettings();
     if (unlocked && v === 'stats') drawStats();
     if (unlocked && v === 'channels') drawChannels();
+    if (unlocked && v === 'calm') drawCalm();
     if (unlocked && v === 'pick') repaintPicks();
     scrollTo(0, unlocked && places[v] || 0);
     return;
@@ -348,6 +350,7 @@ let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
 const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
+  ...(S.calm ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', quiet: true }] : []),
   ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
 
@@ -370,7 +373,7 @@ function drawChips() {
 
 // ---------- what the child likes ----------
 
-const plain = t => t.q && !t.mood && !t.likes; // topics that are an ordinary search
+const plain = t => t.q && !t.mood && !t.likes && !t.quiet; // topics that are an ordinary search
 function drawLikes() {
   const on = topic >= 0 && topics()[topic];
   const chosen = likes();
@@ -534,7 +537,9 @@ function noneChosen() {
   if (none === null) none = !CHANNELS.some(c => isChosen(c) && !switchedOff(c));
   return none;
 }
-const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
+const tooOld = c => S.age !== null && S.fitAge && !c.mine && !!c.age && +c.age.match(/\d+/)[0] > S.age; // for older children
+const tooFast = c => S.calm && S.calmSet.gentle && c.fast;
+const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooOld(c) ? 'for older children, ages ' + c.age : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
 // Channels are hidden by the name that YouTube shows, which can differ from the one in the list.
 const realNames = store.get('names') || {};
 const youtubeName = c => realNames[c.id] || c.title || c.name;
@@ -853,8 +858,14 @@ function startPlayer() {
     $('#player').replaceWith(frame);
     player = new YT.Player(frame, {
       events: {
-        onReady: e => { playerReady = true; if (now) e.target.loadVideoById(now.id); },
-        onStateChange: e => { if (e.data === 0 && lastOne && lastOne === now) endTime(); else if (e.data === 0 && now && (S.autoNext || queue.keepPlaying)) skip(queue.keepPlaying); },
+        onReady: e => { playerReady = true; calmPlayer(); if (now) e.target.loadVideoById(now.id); },
+        onStateChange: e => {
+          if (e.data === 1) calmPlayer();
+          if (e.data !== 0 || !now) return;
+          if (lastOne && lastOne === now) endTime();
+          else if ((S.autoNext && !S.calm) || queue.keepPlaying) skip(queue.keepPlaying);
+          else if (S.calm) theEnd(true);
+        },
         onError: () => { if (now) skip(); }
       }
     });
@@ -896,10 +907,40 @@ function describe(v) {
   if ($('#hide-box').open) $('#hide-box').close();
 }
 
+// ---------- calm mode ----------
+
+// The picture is softened by the browser, on top of YouTube's player. It can't see or change the video itself.
+function calmFilter() {
+  const c = S.calmSet, hour = new Date().getHours();
+  const light = !c.evening ? 1 : hour >= 20 || hour < 6 ? 0.75 : hour >= 18 ? 0.85 : 0.95;
+  return ['saturate(' + c.color / 100 + ')', ...(c.soft ? ['contrast(.9)'] : []), ...(c.warm ? ['sepia(.15)'] : []), 'brightness(' + light + ')'].join(' ');
+}
+function applyCalm() {
+  page.classList.toggle('calm', S.calm);
+  page.classList.toggle('calm-screen', S.calm && S.calmSet.screen);
+  page.style.setProperty('--calm', calmFilter());
+}
+let changedPlayer = false; // YouTube's own speed and sound are left alone until calm mode changes them
+function calmPlayer() {
+  applyCalm();
+  if (!playerReady || (!S.calm && !changedPlayer)) return;
+  if (player.setPlaybackRate) player.setPlaybackRate(S.calm ? S.calmSet.speed : 1);
+  if (player.setVolume) player.setVolume(S.calm ? S.calmSet.volume : 100);
+  changedPlayer = S.calm;
+}
+// Instead of YouTube's own suggestions after a video.
+function theEnd(on) {
+  $('#ended').hidden = !on;
+  $('.stage > .frame:not(#ended)').hidden = on;
+}
+$('#again').addEventListener('click', () => { if (now) play(now, queue); });
+$('#another').addEventListener('click', () => history.back());
+
 let kidsVideo = null; // the last video opened by the children, and where it stopped
 function play(v, list, at) {
   if (stopReason()) { show('timeup'); return; }
   const first = $('#watch').hidden;
+  theEnd(false);
   now = v;
   queue = list;
   if (!unlocked) kidsVideo = { v, list, at: at || 0 };
@@ -1006,6 +1047,7 @@ const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12"
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
+  applyCalm();
   document.documentElement.dataset.theme = S.theme;
   const black = S.theme ? S.theme === 'dark' : systemDark.matches;
   $('meta[name=theme-color]').content = black ? '#000000' : '#ffffff';
@@ -1038,7 +1080,22 @@ function watched() {
 const secondsLeft = () => { const w = watched(); return S.limit * 60 + w.extra - w.seconds; };
 const isOff = day => !!S.off && day >= S.off.from && day <= S.off.until; // a break set by the parent
 // Why children can't watch now: 'off' (break), 'done' (the child chose to stop), 'time' (limit), or '' if they can.
-const stopReason = () => unlocked ? '' : isOff(today()) ? 'off' : watched().done ? 'done' : S.limit && secondsLeft() <= 0 ? 'time' : '';
+// 'young' (under two), 'night' (an hour before bed), 'rest' (a break after one sitting) come from the calm mode page.
+const stopReason = () => unlocked ? '' : S.young && S.age !== null && S.age < 2 ? 'young' : isOff(today()) ? 'off' : watched().done ? 'done'
+  : S.limit && secondsLeft() <= 0 ? 'time' : isNight() ? 'night' : sitting().until > Date.now() ? 'rest' : '';
+const clockText = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const toMinutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
+function isNight() {
+  if (!S.bedtime || store.get('nightPass') === today()) return false;
+  const d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+  return m >= toMinutes(S.bedtime) - 60 || m < 360;
+}
+// One sitting: seconds of video since the last long pause, and when a break ends.
+const REST = 30 * 60000;
+function sitting() {
+  const s = store.get('sitting') || { used: 0, last: 0, until: 0 };
+  return s.until <= Date.now() && (s.until || Date.now() - s.last > REST) ? { used: 0, last: 0, until: 0 } : s;
+}
 const minutes = s => { const m = Math.ceil(Math.max(0, Math.round(s * 10) / 10) / 60); return m + (m === 1 ? ' minute' : ' minutes'); };
 
 function drawTime() {
@@ -1073,6 +1130,7 @@ $('#limit-form').addEventListener('submit', e => {
 document.querySelectorAll('[data-extra]').forEach(b => b.addEventListener('click', () => {
   const w = watched();
   w.done = false;
+  store.set('sitting', null);
   // From now on, even if the time ran out a while ago.
   w.extra += 15 * 60 - Math.min(0, secondsLeft());
   store.set('watched', w);
@@ -1098,7 +1156,8 @@ function endTime() {
   player = null;
   playerReady = false;
   starting = null;
-  $('.frame').replaceChildren(el('div', { id: 'player' }));
+  theEnd(false);
+  $('.stage > .frame:not(#ended)').replaceChildren(el('div', { id: 'player' }));
   show('timeup');
 }
 
@@ -1109,6 +1168,8 @@ const mayFinish = () => S.finish && now && now.time - player.getCurrentTime() <=
 
 let lastTick = 0;
 let wasPlaying = false;
+let lastReason = '';
+let lastSince = 0;
 setInterval(() => {
   const t = Date.now();
   const playing = !!(now && playerReady && !unlocked && player.getPlayerState() === 1);
@@ -1127,12 +1188,24 @@ setInterval(() => {
     if (left <= 0 && (lastOne !== now || left <= -FINISH)) endTime();
     else if (Math.ceil(before / 60) !== Math.ceil(left / 60)) drawTime();
   }
+  if (S.session && playing && wasPlaying) {
+    const s = sitting();
+    s.used += passed;
+    s.last = t;
+    if (!s.until && s.used >= S.session * 60) s.until = t + REST;
+    store.set('sitting', s);
+  }
   lastTick = t;
   wasPlaying = playing;
   const reason = stopReason();
+  if ((reason === 'rest' || reason === 'night') && reason !== lastReason && playing && mayFinish()) lastOne = now;
+  if (lastOne && !lastSince) lastSince = t;
+  if (!lastOne) lastSince = 0;
+  else if (t - lastSince > (FINISH + 300) * 1000) lastOne = null; // paused for too long
+  lastReason = reason;
   const over = !!reason;
   settle();
-  if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(reason === 'time' && lastOne && lastOne === now)))) endTime();
+  if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(['time', 'rest', 'night'].includes(reason) && lastOne && lastOne === now)))) endTime();
   if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
   else if (over && !$('#timeup').hidden && $('#timeup').dataset.reason !== reason) drawStop();
 }, 1000);
@@ -1290,6 +1363,9 @@ function drawStop() {
   box.dataset.reason = reason;
   const won = (allDays()[today()] || {}).star;
   const [face, title, text] = reason === 'off' ? ['🔒', "You're grounded", 'No videos for now. ' + backOn() + (rewards().stars ? ' Your stars are safe.' : '')]
+    : reason === 'young' ? ['🧸', 'Videos can wait', 'For now, playing, singing and stories together are better.']
+    : reason === 'rest' ? ['🍃', 'Time for a break', 'Videos come back at ' + clockText(sitting().until) + '. Move around, drink some water, look out of the window.']
+    : reason === 'night' ? ['🌜', 'Screens are sleeping', 'Videos come back tomorrow. Now it is time to get ready for bed.']
     : reason === 'done' ? ['🌟', 'Great choice!', won ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
     : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
   $('#stop-face').textContent = face;
@@ -1422,6 +1498,8 @@ $('#lock').addEventListener('submit', async e => {
 });
 
 function drawPanel() {
+  drawCalmCard();
+  drawPause();
   drawChosen();
   $('#pick-first').value = '';
   drawPicks();
@@ -1430,6 +1508,99 @@ function drawPanel() {
   drawTime();
 }
 $('#to-settings').addEventListener('click', () => { go('settings'); drawSettings(); });
+
+// ---------- calm mode and age, for parents ----------
+
+// Starting points by age. WHO: no screens before 2, at most 60 minutes a day from 2 to 4 and less is better.
+// It gives no number from 5 up, so those, and the length of one sitting, are our own choice.
+function adviceFor(age) {
+  if (age < 2) return null;
+  if (age === 2) return { limit: 30, session: 10, calm: true, color: 60, speed: 0.9 };
+  if (age === 3) return { limit: 45, session: 15, calm: true, color: 80, speed: 0.9 };
+  if (age === 4) return { limit: 60, session: 15, calm: true, color: 80, speed: 1 };
+  if (age <= 6) return { limit: 60, session: 20, calm: true, color: 80, speed: 1 };
+  return { limit: age <= 9 ? 90 : 120, session: 30, calm: false };
+}
+const years = a => a === 0 ? 'under 1' : String(a);
+function drawCalmCard() {
+  $('#calm-text').textContent = 'Calm mode ' + (S.calm ? 'on' : 'off') + (S.age === null ? '' : ', age ' + years(S.age));
+  $('#calm-more').textContent = S.age === null ? "Enter your child's age to get fitting settings." : 'Picture, breaks, bedtime and settings by age';
+}
+function drawPause() {
+  unlocked = false; // what the children would see now
+  const reason = stopReason();
+  unlocked = true;
+  const night = reason === 'night';
+  $('#pause-now').hidden = !night && reason !== 'rest';
+  $('#pause-now span').textContent = night ? 'Screens are off before bedtime' : 'On a break until ' + clockText(sitting().until);
+  $('#pause-end').textContent = night ? 'Allow tonight' : 'End the break';
+  $('#pause-end').onclick = () => { if (night) store.set('nightPass', today()); else store.set('sitting', null); drawPause(); };
+}
+function pills(box, items, value, set) {
+  $(box).replaceChildren(...items.map(([name, v]) => {
+    const b = el('button', { type: 'button', className: 'pill', textContent: name, onclick: () => { set(v); save(); drawCalm(); } });
+    b.setAttribute('aria-pressed', String(v === value));
+    return b;
+  }));
+}
+function drawCalm() {
+  const c = S.calmSet;
+  const ageBox = $('#child-age');
+  if (!ageBox.options.length) ageBox.append(new Option('Choose the age', ''), ...Array.from({ length: 13 }, (_, a) => new Option(a === 0 ? 'Under 1 year' : a === 1 ? '1 year' : a + ' years', a)));
+  ageBox.value = S.age === null ? '' : S.age;
+  drawAdvice();
+  $('#calm-on').checked = S.calm;
+  $('#calm-options').classList.toggle('dim', !S.calm);
+  pills('#calm-color', [['Normal', 100], ['Softer, −20%', 80], ['Very soft, −40%', 60]], c.color, v => { c.color = v; });
+  pills('#calm-speed', [['Normal', 1], ['0.9×', 0.9], ['0.8×', 0.8]], c.speed, v => { c.speed = v; });
+  pills('#calm-volume', [['Normal', 100], ['Softer', 70], ['Quiet', 50]], c.volume, v => { c.volume = v; });
+  document.querySelectorAll('[data-calm]').forEach(i => { i.checked = c[i.dataset.calm]; i.onchange = () => { c[i.dataset.calm] = i.checked; save(); drawCalm(); }; });
+  pills('#sessions', [['No breaks', 0], ['10 min', 10], ['15 min', 15], ['20 min', 20], ['30 min', 30]], S.session, v => { S.session = v; store.set('sitting', null); });
+  const bed = $('#bedtime');
+  if (!bed.options.length) bed.append(new Option('Not set', ''), ...Array.from({ length: 10 }, (_, i) => { const t = String(18 + (i + 1 >> 1)).padStart(2, '0') + (i % 2 ? ':00' : ':30'); return new Option(t, t); }));
+  bed.value = S.bedtime;
+  $('#bed-say').textContent = S.bedtime ? 'Videos stop at ' + clockText(new Date(2027, 0, 1, 0, toMinutes(S.bedtime) - 60)) + ' and come back at 06:00.' : 'Choose a time and videos stop an hour before it.';
+  applyCalm();
+  calmPlayer();
+  $('#sample').style.filter = S.calm ? calmFilter() : '';
+}
+function drawAdvice() {
+  const box = $('#advice');
+  box.hidden = S.age === null;
+  if (S.age === null) return;
+  const a = adviceFor(S.age);
+  const row = (name, want, have) => el('li', {}, el('b', { textContent: name + ': ' }), want, ...(have && have !== want ? [el('small', { textContent: 'Now: ' + have })] : []));
+  const use = el('button', { className: 'big', textContent: a ? 'Use these settings' : 'Turn videos off' });
+  const say = el('p', { className: 'done' });
+  say.setAttribute('role', 'status');
+  if (!a) {
+    use.textContent = S.young ? 'Allow videos anyway' : 'Turn videos off';
+    use.onclick = () => { S.young = !S.young; save(); drawCalm(); drawCalmCard(); };
+    box.replaceChildren(el('h3', { textContent: 'Before 2 years' }), el('p', { textContent: 'The World Health Organization advises no screen time before the age of 2. Video calls with family are fine.' }), ...(S.young ? [el('p', {}, el('b', { textContent: 'Videos are off for this age.' }))] : []), use);
+    return;
+  }
+  const time = m => m ? m + ' min' : 'none';
+  use.onclick = () => {
+    Object.assign(S, { session: a.session, calm: a.calm, autoNext: false, fitAge: true, young: false });
+    if (a.calm) Object.assign(S.calmSet, { ...OWN.calmSet, color: a.color, speed: a.speed });
+    store.set('sitting', null);
+    setLimit(a.limit);
+    drawCalm();
+    drawCalmCard();
+    $('#advice .done').textContent = 'Done. These settings are on, and the time for today starts now.';
+  };
+  box.replaceChildren(el('h3', { textContent: 'Suggested at ' + S.age + ' years' }), el('ul', {},
+    row('Viewing time a day', 'at most ' + time(a.limit), S.limit ? 'at most ' + time(S.limit) : 'no limit'),
+    row('One sitting', a.session + ' min, then a 30 min break', S.session ? S.session + ' min, then a 30 min break' : 'no breaks'),
+    row('Calm mode', a.calm ? 'on' : 'your choice', a.calm ? S.calm ? 'on' : 'off' : ''),
+    row('Next video', 'does not start by itself', S.autoNext && !S.calm ? 'starts by itself' : ''),
+    row('Channels', 'those for older children are left out', S.fitAge ? '' : 'all ages')),
+  el('p', { className: 'small', textContent: S.age < 5 ? 'The World Health Organization advises at most 60 minutes a day at this age, and less is better. The rest is our starting point.' : 'From 5 years up there is no official number of minutes. Keep enough time for sleep, movement and play. These values are our starting point.' }), use, say);
+}
+$('#child-age').addEventListener('change', () => { S.age = $('#child-age').value === '' ? null : +$('#child-age').value; if (S.age === null || S.age >= 2) S.young = false; save(); drawCalm(); drawCalmCard(); });
+$('#calm-on').addEventListener('change', () => { S.calm = $('#calm-on').checked; save(); drawCalm(); drawCalmCard(); });
+$('#bedtime').addEventListener('change', () => { S.bedtime = $('#bedtime').value; store.set('nightPass', null); save(); drawCalm(); });
+$('#to-calm').addEventListener('click', () => { go('calm'); drawCalm(); });
 
 // ---------- parents check the channels ----------
 
@@ -1461,7 +1632,7 @@ function paintChannels() {
     i.checked = isOn(c) && !off(c);
     i.disabled = off(c);
     const word = channelWord(c);
-    i.closest('label').querySelector('.why').textContent = off(c) ? 'Christian channels are off' : byHand(c) ? 'You hid this channel' : isOn(c) && word ? 'Hidden by your filter: ' + word : '';
+    i.closest('label').querySelector('.why').textContent = off(c) ? 'Christian channels are off' : byHand(c) ? 'You hid this channel' : isOn(c) && tooOld(c) ? 'Left out: for older children' : isOn(c) && tooFast(c) ? 'Left out: fast, and calm mode is on' : isOn(c) && word ? 'Hidden by your filter: ' + word : '';
   });
   $('#christian').checked = S.christian;
   const filtered = FILTERS.some(id => $(id).value);

@@ -2,6 +2,7 @@
 // Children's channels: shown under "Channels" and checked by parents under Parents > Channels.
 // One per line: YouTube id | name | exact name on YouTube, if it differs | language | kind | recommended age | what it has.
 // "unmarked" at the end: a children's channel that doesn't mark its videos "made for kids", so they are shown without the mark.
+// "calm" or "fast" at the end: how parents' guides describe its pace. Nobody measured it. Calm mode uses it.
 // Ages are a guide, not an official rating. The kind "Christian" follows the Christian channels switch.
 window.SHOO_CHANNELS = `
 UCz74hdkIryFPBt2yuZmmI3w | Oița Mița |  | Romanian | Christian | 2–4 | Christian songs, carols and Bible themes for ages 2 to 4.
@@ -48,11 +49,11 @@ UCQyttKgvPZtGz21vKrtzgYg | Școala Intuitext |  | Romanian | Lessons | 6–12 | 
 UCZBUlMeb0mTy8UlNrM_oajQ | HeyKids – Desene animate și povești | HeyKids - Desene animate si povesti pentru copii | Romanian | Stories | 4–9 | Animated fairy tales and stories.
 UC4KwU72lZTQdEqDeg0esPfQ | Povești Animate | Povesti Animate - Desene si povesti pentru copii | Romanian | Stories | 4–9 | Illustrated fairy tales. Some have a wolf or a witch.
 UCT4sh8illHBn32N7tU7J76Q | Vulpița cu Povești (Doamna Valentina) |  | Romanian | Stories | 4–9 | Stories read aloud.
-UCYxMufes1HI7H4kWHAd7ZQQ | Povești cu FLOvsDYA |  | Romanian | Stories | 4–9 | Audio stories for children.
+UCYxMufes1HI7H4kWHAd7ZQQ | Povești cu FLOvsDYA |  | Romanian | Stories | 4–9 | Audio stories for children. | calm
 UC1QxW1x9saamvmk5zjwD76A | Povești pentru copii |  | Romanian | Stories | 4–9 | Stories in Romanian.
 UC-l5z0UgZ5VAZFLDXSTY6pw | Povești pentru copii, cu Daria |  | Romanian | Stories | 4–9 | Stories in Romanian.
-UCdxSjYhpjP9zLE8SBj3mtSw | Povești și Basme Românești (Louie) |  | Romanian | Stories | 4–9 | Audio stories and fairy tales.
-UCZkdhBq67yG5Eo3ccghYLOQ | Poveștile Elenei |  | Romanian | Stories | 4–9 | Audio readings, including stories by Ion Creangă.
+UCdxSjYhpjP9zLE8SBj3mtSw | Povești și Basme Românești (Louie) |  | Romanian | Stories | 4–9 | Audio stories and fairy tales. | calm
+UCZkdhBq67yG5Eo3ccghYLOQ | Poveștile Elenei |  | Romanian | Stories | 4–9 | Audio readings, including stories by Ion Creangă. | calm
 UCxaTNzQMUuTWKmGKYdwVPXA | Romanian Fairy Tales |  | Romanian | Stories | 4–9 | Classic fairy tales in Romanian. Some have witches or villains.
 UCdaagaMXWFSnnF6s1RnbdYQ | TocToc Kids |  | Romanian | Stories | 4–9 | Stories in Romanian.
 UCheZsiA4fV1a8Wp13XrKf6g | Fixiki |  | Romanian | Science and nature | 5–12 | Cartoons about how objects and machines work.
@@ -63,21 +64,21 @@ UCsbEVjvV99BwR596yt4cZxg | Sam & Eva – Aventuri din Biblie |  | Romanian | Chr
 UC0gGKrEN4Patva_rXv-whvQ | Lecții cu Obiecte |  | Romanian | Christian | 5–11 | Christian lessons shown with everyday objects.
 UC5ojmmx9pOVdl2RpTx0MU8w | Eldad Kids | Eldad KIDS | Romanian | Christian | 4–10 | Christian songs sung by children, animated songs and carols. | unmarked
 UCJoLtSwTSfVFsu-c87N8xGQ | Bucuria vine cântând |  | Romanian | Christian | 3–8 | Christian songs for children.
-UC9ZmP9buijyeCnsLSXay-hQ | Patrula Cățelușilor | PAW Patrol Romania | Romanian | Cartoons | 3+ | Rescue pups help their neighbors. Fast, with some tense moments.
+UC9ZmP9buijyeCnsLSXay-hQ | Patrula Cățelușilor | PAW Patrol Romania | Romanian | Cartoons | 3+ | Rescue pups help their neighbors. Fast, with some tense moments. | fast
 UC5XMF3Inoi8R9nSI8ChOsdQ | Art for Kids Hub |  | English | Arts and activities | 4–10 | Drawing step by step, with a dad and his children.
 UC5uIZ2KOZZeQDQo_Gsi_qbQ | Cosmic Kids Yoga |  | English | Arts and activities | 4–10 | Movement and yoga told as stories.
 UC4ltLpkV8sP6nuu8mxcf7Aw | Super Simple Draw! |  | English | Arts and activities | 4–10 | Drawing lessons for children.
 UCxG6Tbopv4XcHfem65bgFeg | Super Simple Play |  | English | Arts and activities | 4–10 | Activities, songs and play with Caitie.
 UC56cowXhoqRWHeqfSJkIQaA | Bounce Patrol |  | English | Songs | 2–6 | Songs with gestures and dance.
 UCBnZ16ahKA2DZ_T5W0FPUXg | ChuChu TV |  | English | Songs | 2–6 | Animated songs and rhymes.
-UCbCmjCuTUZos6Inko4u57UQ | CoComelon | Cocomelon - Nursery Rhymes | English | Songs | 2–6 | Songs about routines, family and play. Bright and fast.
+UCbCmjCuTUZos6Inko4u57UQ | CoComelon | Cocomelon - Nursery Rhymes | English | Songs | 2–6 | Songs about routines, family and play. Bright and fast. | fast
 UC3wCAOfSB0W9iuKDDtNJeGw | Danny Go! |  | English | Songs | 2–6 | Dance, movement and games for preschoolers.
 UC6zhI71atP7YLoZyIyCIGNw | Dave and Ava |  | English | Songs | 2–6 | Animated rhymes for preschoolers.
 UC2YBT7HYqCbbvzu3kKZ3wnw | GoNoodle |  | English | Songs | 2–6 | Movement and dance breaks for kindergarten and school.
 UCQ2FzqIvWSE7ysvL1sLWQ5Q | Gracie’s Corner |  | English | Songs | 2–6 | Songs about numbers, letters and routines.
 UCVcQH8A634mauPrGbWs7QlQ | Jack Hartmann Kids Music Channel |  | English | Songs | 2–6 | Alphabet, counting and movement through songs.
 UCJfz4ZD1ADS08wFg70j0Niw | Koo Koo |  | English | Songs | 2–6 | Songs with easy dance moves.
-UCvksjnr7kInzcIjMpJpqF2A | Little Angel |  | English | Songs | 2–6 | Songs about family, friendship and routines.
+UCvksjnr7kInzcIjMpJpqF2A | Little Angel |  | English | Songs | 2–6 | Songs about family, friendship and routines. | fast
 UCKAqou7V9FAWXpZd9xtOg3Q | Little Baby Bum | Little Baby Bum - Nursery Rhymes & Kids Songs | English | Songs | 2–6 | Rhymes, songs and cartoon characters.
 UC4NALVCmcmL5ntpV0thoH6w | LooLoo Kids | LooLoo Kids - Nursery Rhymes and Children's Songs | English | Songs | 2–6 | Animated songs, made by a studio in Romania.
 UCG2CL6EUjG8TVT1Tpl9nJdg | Ms Rachel | Ms Rachel - Toddler Learning Videos | English | Songs | 1–4 | First words, songs and language games.
@@ -86,8 +87,11 @@ UCLsooMJoIpl_7ux2jvdPB-Q | Super Simple Songs | Super Simple Songs - Kids Songs 
 UC4Hdb26_xnPQsntwLazMqYw | The Learning Station |  | English | Songs | 2–6 | Musical games and movement.
 UCe1VpF4wS_kdcjyTRSXBcnQ | The Singing Walrus | The Singing Walrus - English Songs For Kids | English | Songs | 2–6 | Songs with numbers, shapes and English words.
 UCR_6C8MGPmasS-4QMKclRGw | Prodigies Music Lessons (Prodigies Bells) |  | English | Songs | 2–12 | Music lessons with colored bells, rhythm and reading notes.
-UC5PYHgAzJ1wLEidB58SK6Xw | Blippi | Blippi - Educational Videos for Kids | English | Cartoons | 3–8 | Visits to museums and machines. Loud and lively.
-UCVzLLZkDuFGAE2BGdBuBNBg | Bluey | Bluey - Official Channel | English | Cartoons | 3–8 | Pretend play and family life with a dog family.
+UC5PYHgAzJ1wLEidB58SK6Xw | Blippi | Blippi - Educational Videos for Kids | English | Cartoons | 3–8 | Visits to museums and machines. Loud and lively. | fast
+UCBx2mmZhRBkPC2MK4bqcSHQ | Puffin Rock |  | English | Cartoons | 2–5 | A young puffin and her brother explore their island. Gentle and slow. | calm
+UCncFzSeWqySvOXEbQoEJsZg | Little Bear | Little Bear - Official | English | Cartoons | 2–6 | Quiet stories about a little bear, his family and friends. | calm
+UC3OUMU3s7Oy6Ta0wnpZFBWw | Sarah and Duck | Sarah and Duck Official | English | Cartoons | 3–7 | A girl and her duck friend. Soft colors, one small story at a time. | calm
+UCVzLLZkDuFGAE2BGdBuBNBg | Bluey | Bluey - Official Channel | English | Cartoons | 3–8 | Pretend play and family life with a dog family. | calm
 UCRXbpll4gYlq3JIwjSDbfvQ | Carl’s Car Wash |  | English | Cartoons | 3–8 | Cartoons with vehicles and a car wash.
 UC0fXNmjDoC7ckPyT6qM8Urw | CBeebies |  | English | Cartoons | 3–8 | Programs and games for preschoolers.
 UC6aSP-ovnLX2W-tNiz1df4g | Disney Jr. |  | English | Cartoons | 3–8 | Clips and episodes from preschool series.
@@ -99,7 +103,7 @@ UCvH92FDs3M0W46i6s9BzarA | Milo’s World |  | English | Cartoons | 3–8 | Cart
 UCsYW9HsgBESDA5xBkYGvPqA | Mr. Monkey, Monkey Mechanic |  | English | Cartoons | 3–8 | Stories with vehicles and problems to solve.
 UCUe6ZpY6TJ0no8jI4l2iLxw | Nick Jr. |  | English | Cartoons | 3–8 | Clips from Nick Jr. series.
 UCXLLQkbYE-G9jYrra7R4Qsw | Octonauts |  | English | Cartoons | 3–8 | Adventures and facts about sea animals.
-UCSVSJ1OCSv5ClFgKFTHIDew | PAW Patrol |  | English | Cartoons | 3–8 | Adventures with rescue pups. Some moments are tense.
+UCSVSJ1OCSv5ClFgKFTHIDew | PAW Patrol |  | English | Cartoons | 3–8 | Adventures with rescue pups. Some moments are tense. | fast
 UCrNnk0wFBnCS1awGjq_ijGQ | PBS KIDS |  | English | Cartoons | 3–8 | Educational series and activities.
 UCAOtE1V7Ots4DjM8JLlrYgg | Peppa Pig |  | English | Cartoons | 3–8 | Cartoons about family and friends.
 UCr-rCvgg21KqfrnGopaQeGw | Robocar POLI TV |  | English | Cartoons | 3–8 | Adventures with vehicles and rescue teams.
@@ -126,7 +130,7 @@ UCPlwvN0w4qFSP1FllALB92w | Numberblocks |  | English | Letters and numbers | 3�
 UCWKuiktSh-V3E4ysPU0VC3Q | Numberjacks |  | English | Letters and numbers | 3–8 | Cartoon adventures with maths problems.
 UCp5Nhw2YMCMUemXC1oWTkkA | Super Simple ABCs |  | English | Letters and numbers | 3–8 | English sounds and letters.
 UC8mWYDxedkJmUReAiA3ze9w | English Fairy Tales |  | English | Stories | 4–9 | Animated fairy tales. Some have witches or villains.
-UCnBdzaRy-Ky9Vh54XJlFz1Q | Storyline Online | StorylineOnline | English | Stories | 4–9 | Picture books read by actors.
+UCnBdzaRy-Ky9Vh54XJlFz1Q | Storyline Online | StorylineOnline | English | Stories | 4–9 | Picture books read by actors. | calm
 UCNR06PEAvBj_siYZCBtk1hw | Super Simple Storytime |  | English | Stories | 4–9 | Stories in English for preschoolers.
 UChz5aEi3dfrDVC8-YJsMUDA | T-Series Kids Hut |  | English | Stories | 4–9 | Animated stories and rhymes.
 UCO_DaPp4ifhMAmiyybSLx9w | BBC Earth Kids |  | English | Science and nature | 6–12 | Clips about animals and where they live.
@@ -165,14 +169,14 @@ UCizr5gqjxUoz623B8B78VPQ | CantaJuego |  | Spanish | Songs | 2–7 | Songs with 
 UCNRD6I1Kzuw63yL35nAbWRQ | Canticuénticos |  | Spanish | Songs | 3–8 | Children's music with Latin American rhythms.
 UCekv56TJEQj3RvqX0hV2qZA | Cantoalegre |  | Spanish | Songs | 3–9 | Songs and performances for children.
 UCBbsyG0o_cWlyY46ZRSdYJg | ChuChu TV Español |  | Spanish | Songs | 2–6 | Animated songs in Spanish.
-UCu60hbJGH8nlCSFwfVe_wwA | CoComelon en Español |  | Spanish | Songs | 2–5 | Songs about play and routines.
+UCu60hbJGH8nlCSFwfVe_wwA | CoComelon en Español |  | Spanish | Songs | 2–5 | Songs about play and routines. | fast
 UCcgwWnYqAN7blOe7YwmplcQ | Cocotoons |  | Spanish | Songs | 2–7 | Songs and cartoons.
 UCkAgDByNHuxojjSADB9tJlA | Diego Topa |  | Spanish | Songs | 3–8 | Songs and shows for children.
 UCK1i2UviaXLUNrZlAFpw_jA | El Reino Infantil |  | Spanish | Songs | 2–6 | Songs and cartoon characters.
 UCKdEsgHiM0SulsFXm7QMJAg | Gallina Pintadita |  | Spanish | Songs | 2–6 | Rhymes and songs from the farm.
 UChQLE-Uo8oy4NAHgNsvJKgA | Hi-5 Latino |  | Spanish | Songs | 3–8 | Dance and songs in Spanish.
 UCwpcLKMwiuPg4aqImpGk6Ew | La Granja de Zenón |  | Spanish | Songs | 2–6 | Farm songs and cartoon characters.
-UCTdRly9T3iyCJFjmRoCaepQ | Little Angel Español |  | Spanish | Songs | 2–6 | Songs about family, friendship and routines.
+UCTdRly9T3iyCJFjmRoCaepQ | Little Angel Español |  | Spanish | Songs | 2–6 | Songs about family, friendship and routines. | fast
 UCHicabXz9rUMWLcdMqBtbxQ | Little Baby Bum en Español |  | Spanish | Songs | 2–5 | Animated rhymes for preschoolers.
 UC5WwPdvAHvdS1ZK_v6AE90A | LooLoo Kids en Español |  | Spanish | Songs | 2–6 | Animated rhymes and songs.
 UCCw5Xsx3WazdczGTKJdjwPQ | Luli Pampín |  | Spanish | Songs | 2–7 | Songs, dance and characters.
@@ -188,7 +192,7 @@ UCHv2eeVa_oz4IoeTfOHorPg | Piñón Fijo |  | Spanish | Songs | 3–8 | Songs and
 UCyY3Wd5x85o8AKXjYSoxFAQ | Super Simple Español |  | Spanish | Songs | 2–6 | The Super Simple songs in Spanish.
 UCK8CNubAy-JliGzKft-lV5w | Tikitiklip |  | Spanish | Songs | 4–9 | Music and cartoons inspired by art.
 UC2xjgvWb9cx5F637XjsUNxw | Toycantando |  | Spanish | Songs | 2–6 | Songs for preschoolers.
-UC4YImPQT-_0kCh5joATwyhw | Blippi en Español |  | Spanish | Curious facts | 3–7 | Visits and exploring for preschoolers.
+UC4YImPQT-_0kCh5joATwyhw | Blippi en Español |  | Spanish | Curious facts | 3–7 | Visits and exploring for preschoolers. | fast
 UCau4-kG-esaX6dc3X1g44vg | CNTV Infantil |  | Spanish | Curious facts | 5–12 | Educational programs from Chilean television.
 UCX16cLWl6dCjlZMgUBxgGkA | CuriosaMente |  | Spanish | Curious facts | 9+ | Illustrated science and general knowledge, for a wider audience.
 UC6JAB3NnDvupyvtswkZJxWg | Mi Señal |  | Spanish | Curious facts | 5–12 | Children's programs from Señal Colombia.
@@ -196,14 +200,14 @@ UCukBByJIAtuW-4BC_XXGfbg | Mundo Zamba |  | Spanish | Curious facts | 7–12 | H
 UC0zvIM2UXP8tgBzAlW2ffCQ | Once Niñas y Niños |  | Spanish | Curious facts | 5–12 | Children's programs from Mexican public television.
 UCVVNYxncuD4EfHpKDlPIYcQ | Pakapaka |  | Spanish | Curious facts | 5–12 | Children's programs from Argentinian public television.
 UCrVhY_d0L0qayRhMsRlPBOA | 31 minutos |  | Spanish | Cartoons | 7+ | Comedy and music in a puppet news show.
-UCYvpkMpzo1S_rmcj2Axmbig | Bluey Español |  | Spanish | Cartoons | 4–8 | Play and family adventures.
+UCYvpkMpzo1S_rmcj2Axmbig | Bluey Español |  | Spanish | Cartoons | 4–8 | Play and family adventures. | calm
 UCeyFLupSTP9JoeA4BJHwfyA | Clan RTVE |  | Spanish | Cartoons | 4–10 | Children's programs from Spanish public television.
 UChlTeveFUK6bvHrmCb8J99w | Cleo y Cuquín |  | Spanish | Cartoons | 3–7 | Family stories and songs.
 UC9PIfDp0yx6QRTMVMltMZyA | Discovery Kids Latinoamérica |  | Spanish | Cartoons | 4–10 | Clips and programs for children.
 UCclkOs8xPjjrV1t-NDwUXcQ | Hey Duggee Español |  | Spanish | Cartoons | 3–7 | Group activities and games in cartoons.
 UCda-Jq-zcuAUvm8vYakv-hw | Lala Kids |  | Spanish | Cartoons | 3–8 | Cartoons and animated stories.
 UC5C4WQDIeILRnT4hiHUfspg | Mundo Gaturro |  | Spanish | Cartoons | 6–11 | Characters and adventures from Gaturro's world.
-UCJNBZaQWMIHACqvHT_k2cWw | PAW Patrol en Español |  | Spanish | Cartoons | 3–8 | Adventures of the rescue pups.
+UCJNBZaQWMIHACqvHT_k2cWw | PAW Patrol en Español |  | Spanish | Cartoons | 3–8 | Adventures of the rescue pups. | fast
 UCrreHSUa5rnuCVDeO8dX4eA | Peppa Pig Español Latino |  | Spanish | Cartoons | 3–7 | Family stories in Latin American Spanish.
 UCYQo8CdhXD22qfwUBUw591Q | Plim Plim |  | Spanish | Cartoons | 2–6 | Songs and adventures with cartoon characters.
 UCnB5W_ZJgiDFnklejRGADxw | Pocoyó Español |  | Spanish | Cartoons | 2–6 | The preschool series in Spanish.
@@ -249,5 +253,5 @@ UCWIdqSQekeGmUWlSFeCiEnA | Osratouna TV |  | Arabic | Songs | 2–7 | Songs and 
 UCFYikUxvZ2sxD_P8efgFFvw | Super Simple 日本語 |  | Japanese | Songs | 2–6 | Children's songs in Japanese.
 `.trim().split('\n').map(line => {
   const [id, name, title, lang, cat, age, about, note] = line.split(' | ');
-  return { id, name, title, lang, cat, age, about, unmarked: note === 'unmarked' };
+  return { id, name, title, lang, cat, age, about, unmarked: note === 'unmarked', calm: note === 'calm', fast: note === 'fast' };
 });

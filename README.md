@@ -46,13 +46,40 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 Everything here is behind the PIN.
 
-- **Channels:** 243 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
+- **Channels:** 246 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
 - **Christian channels:** one switch turns all 41 of them on or off, together with their videos and the Bible hobbies. They are on at first.
 - **Choose videos:** search YouTube and add videos to the kids' Home screen. Picked videos show even if the filter would hide them.
 - **Hide:** hide one video or a whole channel. Everything hidden can be shown again from a list.
 - **Viewing time:** a daily limit in minutes. When it runs out, videos stop until the next day, unless a parent adds more time. A last video that ends within 10 minutes may finish; this can be turned off.
 - **Background:** light, dark or the same as the phone.
+
+### Calm mode and age
+
+Open **Parents** and tap **Calm mode**. Parents enter the child's age and get suggested settings, which are used only after they tap **Use these settings**.
+
+| Age | Viewing time a day | One sitting | Calm mode |
+|---|---|---|---|
+| under 2 | none, videos can be turned off | | |
+| 2 | at most 30 min | 10 min | on |
+| 3 | at most 45 min | 15 min | on |
+| 4 | at most 60 min | 15 min | on |
+| 5 to 6 | at most 60 min | 20 min | on |
+| 7 to 9 | at most 90 min | 30 min | your choice |
+| 10 and over | at most 120 min | 30 min | your choice |
+
+The age also leaves out listed channels meant for older children. After one sitting, videos pause for 30 minutes. With a bedtime set, videos stop an hour before it and come back at 06:00.
+
+Calm mode changes these, and each can be set separately:
+
+- softer and warmer colors, less contrast, and a dimmer picture in the evening
+- speed: normal, 0.9x or 0.8x
+- softer sound (not on iPhone and iPad, where only the side buttons work)
+- a dark screen without other videos beside the one that plays
+- no next video by itself, except for lullabies, and a simple "The end" screen instead of YouTube's suggestions
+- a **Calm cartoons** topic with channels that parents' guides describe as calm, and without the ones described as fast
+
+It can't change how often scenes cut, remove flashes, even out sudden sounds or remove ads, because YouTube's player doesn't allow it.
 
 ### Statistics
 
@@ -86,6 +113,9 @@ These are suggestions, not medical advice.
 - [Often using devices to calm children aged 3 to 5](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2799042) went together with stronger emotional reactions, so the app advises leaving videos for later when a child is crying.
 - [Evening screen use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3124101) went together with more sleep problems.
 - [Stopping at a natural end](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/) went more smoothly than a two-minute warning, so children see no countdown.
+- The World Health Organization advises [no screen time before 2, and at most 60 minutes a day from 2 to 4](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more). It gives no number from 5 up. The other values in the age table, and all the picture settings, are our starting points.
+- Studies of [fast-paced shows](https://pmc.ncbi.nlm.nih.gov/articles/PMC11044375) have mixed results, so calm mode is a careful choice, not a proven treatment. Which channels are calm or fast comes from parents' guides; nobody measured them for this app.
+- The American Academy of Ophthalmology advises [against using screens in a dark room](https://aao.org/newsroom/news-releases/detail/ophthalmologists-anticipate-eye-strain-complaints).
 - Recommended ages for channels are a guide put together for this list, not an official rating.
 
 ## Install

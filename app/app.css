@@ -184,6 +184,36 @@ p { margin: 0 0 12px; }
 .steps i { flex: 1; max-width: 60px; height: 12px; border-radius: 6px; background: #ffffff2e; }
 .steps .past { background: #8fd3a8; }
 
+/* calm mode */
+html.calm .frame iframe { filter: var(--calm); }
+html.calm-screen #watch { background: #17191c; color: #c9ccd1; }
+html.calm-screen #watch .stage { background: #17191c; color: #e4e6e9; }
+html.calm-screen #watch .stagebar .back, html.calm-screen #watch .stagebar .icon { color: #e4e6e9; }
+html.calm-screen #next { display: none; }
+html.calm-screen #watch .act { background: #2a2d31; color: #e4e6e9; }
+html.calm-screen #watch small { color: #a3a8b0; }
+#ended { background: #22302a; color: #fff; }
+#ended > div { display: grid; place-content: center; text-align: center; }
+#ended p { font-size: 26px; font-weight: 700; margin: 0 0 6px; }
+#ended .wide { width: 220px; background: #fff; color: #17191c; margin: 8px auto 0; }
+#ended .plain { background: none; color: #fff; border-color: #ffffff66; }
+#calm h3 { font-size: 17px; margin: 22px 0 4px; }
+#calm .small { font-size: 15px; color: var(--soft); }
+#advice { margin: 12px 0 0; padding: 4px 16px 16px; border-radius: 14px; background: var(--chip); }
+#advice h3 { margin: 12px 0 6px; }
+#advice ul { margin: 0 0 10px; padding: 0; list-style: none; }
+#advice li { margin: 0; padding: 7px 0; }
+#advice li small { display: block; color: var(--soft); font-size: 14.5px; }
+#advice .done:empty { display: none; }
+#advice .done { margin: 12px 0 0; }
+#calm-options.dim { opacity: .55; }
+#sample { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; stroke: none; }
+.tips { margin: 0 0 14px; padding-left: 20px; }
+.tips li { margin-bottom: 7px; }
+.pace { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
+.pace th, .pace td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); }
+.pace th { font-weight: 500; color: var(--soft); }
+
 /* parents check the channels */
 .opener + .opener { margin-top: -10px; }
 .bigswitch { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; margin: 4px 0 18px; border: 2px solid var(--act); border-radius: 14px; font-size: 18px; font-weight: 700; cursor: pointer; }
@@ -357,7 +387,7 @@ input[role=switch]:checked::after { transform: translateX(22px); }
 
 @media (min-width: 620px) {
   /* parents' pages use the whole width; only the PIN and setup forms stay narrow */
-  #parent, #settings, #stats, #channels { max-width: none; padding-left: 24px; padding-right: 24px; }
+  #parent, #settings, #stats, #channels, #calm { max-width: none; padding-left: 24px; padding-right: 24px; }
   .duo { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 16px; }
   #pick-start, #browse { max-width: 720px; }
   #browse { margin: 24px auto; }
