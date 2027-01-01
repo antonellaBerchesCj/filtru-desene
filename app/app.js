@@ -22,7 +22,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, lang: 'ro' };
+const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, lang: 'ro' };
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
@@ -109,22 +109,28 @@ function why(v) {
   return reasons.get(v.id);
 }
 function reasonFor(v) {
-  if (matcher.allowed(v.id)) return '';
   if (S.hiddenIds.some(h => h.id === v.id)) return 'hidden by you';
+  if (matcher.allowed(v.id) || isPicked(v.id)) return '';
   const r = matcher.video({ ...v, handle: '' });
   if (r) return r;
   if (S.onlyKids && !v.kids) return 'not marked "made for kids"';
   return '';
 }
+const isPicked = id => S.picks.some(p => p.id === id);
 const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'watch', 'parent', 'setup'];
+const VIEWS = ['home', 'find', 'watch', 'parent', 'pick', 'setup'];
+const places = { home: 0, pick: 0 }; // scroll positions before a video was opened
+let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') stop();
-  if (name !== 'parent') { $('#panel').hidden = true; $('#lock').hidden = false; $('#pin').value = ''; $('#pin-msg').textContent = ''; }
+  if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
+  $('#panel').hidden = !unlocked;
+  $('#lock').hidden = unlocked;
+  $('#pin').value = $('#pin-msg').textContent = '';
 }
 function go(name) {
   history.pushState({ v: name }, '');
@@ -134,9 +140,15 @@ function go(name) {
 addEventListener('popstate', e => {
   const v = (e.state && e.state.v) || 'home';
   if (!S.key || !S.pin) return;
+  if (v === 'pick' || v === 'parent') {
+    show(v === 'pick' && !unlocked ? 'parent' : v);
+    if (v === 'pick') scrollTo(0, places.pick);
+    else if (unlocked) { drawPanel(); scrollTo(0, 0); }
+    return;
+  }
   show(v === 'watch' ? 'home' : v);
   if ($('#home').hidden) return;
-  if (drawn === signature()) scrollTo(0, place); // same list as before, back to the same spot
+  if (drawn === signature()) scrollTo(0, places.home); // same list as before, back to the same spot
   else { scrollTo(0, 0); render(); }
 });
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => history.back()));
@@ -154,10 +166,9 @@ let topic = 0;     // chosen topic, -1 for a search
 let current = [];  // videos on screen
 let turn = 0;
 let drawn = '';    // what the list was drawn from
-let place = 0;     // scroll position before a video was opened
 const signature = () => topic + '|' + query + '|' + JSON.stringify(S);
 
-const topics = () => [...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', ro: t, en: t }))];
+const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', ro: '', en: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', ro: t, en: t }))];
 
 function drawChips() {
   const key = topics().map(t => t.name).join('|');
@@ -165,6 +176,7 @@ function drawChips() {
   if (box.dataset.key !== key) {
     box.dataset.key = key;
     box.replaceChildren(...topics().map((t, i) => el('button', { textContent: t.icon + ' ' + t.name, onclick: () => openTopic(i) })));
+    box.scrollLeft = 0;
   }
   [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
   $('#to-search').hidden = !S.search;
@@ -272,8 +284,13 @@ async function render() {
   drawChips();
   $('#more').hidden = true;
   if (topic < 0 && matcher.text(query)) { $('#list').replaceChildren(); say("Let's search for something else."); return; }
-  const old = store.get(feedKey(query));
   say('');
+  if (topic >= 0 && topics()[topic].picks) { // chosen by the parent, already on the phone
+    draw({ videos: S.picks, next: '', pages: 1 });
+    idle(warmUp);
+    return;
+  }
+  const old = store.get(feedKey(query));
   if (old) draw(old); // shown at once, even if a newer list is on the way
   else $('#list').replaceChildren(...Array.from({ length: 6 }, blank));
   if (!isFresh(old)) {
@@ -317,7 +334,7 @@ async function warmUp() {
   Object.keys(localStorage).filter(k => k.startsWith('list:')).forEach(k => localStorage.removeItem(k)); // lists from the first version
   startPlayer().catch(() => {});
   if (navigator.connection && navigator.connection.saveData) return;
-  for (const t of topics().slice(0, 10)) {
+  for (const t of topics().filter(t => !t.picks).slice(0, 10)) {
     try { await fetchList(t[S.lang]); } catch (e) { return; }
   }
 }
@@ -333,7 +350,7 @@ function search(q) {
   topic = -1;
   query = q;
   if (!matcher.text(q)) remember(q);
-  place = 0;
+  places.home = 0;
 }
 $('#bar-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -382,9 +399,12 @@ function loadApi() {
 let starting = null;
 function startPlayer() {
   return starting || (starting = loadApi().then(() => {
-    player = new YT.Player('player', {
-      width: '100%', height: '100%',
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin },
+    // The sandbox lets the player play, but not open YouTube or any other page.
+    const frame = el('iframe', { id: 'player', title: 'Video player', allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin' });
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+    frame.src = 'https://www.youtube.com/embed/?' + new URLSearchParams({ enablejsapi: 1, autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin });
+    $('#player').replaceWith(frame);
+    player = new YT.Player(frame, {
       events: {
         onReady: e => { playerReady = true; if (now) e.target.loadVideoById(now.id); },
         onStateChange: e => { if (e.data === 0 && now && S.autoNext) skip(); },
@@ -410,7 +430,7 @@ function play(v, list) {
   now = v;
   queue = list;
   if (playerReady) player.loadVideoById(v.id); // first, so the video starts while the page is drawn
-  if (first) { place = scrollY; go('watch'); }
+  if (first) { places[$('#pick').hidden ? 'home' : 'pick'] = scrollY; go('watch'); }
   scrollTo(0, 0);
   describe(v);
   const i = list.indexOf(v);
@@ -471,13 +491,15 @@ $('#lock').addEventListener('submit', async e => {
     return;
   }
   $('#pin').blur();
-  $('#lock').hidden = true;
-  $('#panel').hidden = false;
+  unlocked = true;
+  show('parent');
   drawPanel();
   scrollTo(0, 0);
 });
 
 function drawPanel() {
+  $('#pick-first').value = '';
+  drawPicks();
   $('#cats').replaceChildren(...FD.CATEGORIES.map(c => {
     const i = el('input', { type: 'checkbox', checked: S.cats[c.id], onchange: () => { S.cats[c.id] = i.checked; save(); drawHidden(); } });
     i.setAttribute('role', 'switch');
@@ -537,10 +559,105 @@ function drawHidden() {
     } }))));
 }
 
+// ---------- parents choose videos ----------
+
+const slim = v => ({ id: v.id, title: v.title, channel: v.channel, channelId: v.channelId, time: v.time, views: v.views, date: v.date, keywords: [], description: '', kids: v.kids, ok: true });
+function setPick(v, on) {
+  S.picks = S.picks.filter(p => p.id !== v.id);
+  if (on) {
+    S.picks.unshift(slim(v));
+    S.hiddenIds = S.hiddenIds.filter(h => h.id !== v.id);
+  }
+  save();
+  restart();
+}
+function drawPicks() {
+  $('#picks-box').hidden = !S.picks.length;
+  $('#picks-box').firstElementChild.textContent = 'Videos you picked (' + S.picks.length + ')';
+  $('#picks').replaceChildren(...S.picks.map(v => el('li', {},
+    el('div', {}, v.title, el('small', { textContent: v.channel })),
+    el('button', { textContent: 'Remove', onclick: () => { setPick(v, false); drawPicks(); drawHidden(); } }))));
+}
+
+let pickQuery = '';
+let pickTurn = 0;
+function pickNote(text) { $('#pick-note').textContent = text; $('#pick-note').hidden = !text; }
+
+function pickRow(v) {
+  const reason = el('small', { className: 'why' });
+  const b = el('button', { className: 'pill' });
+  const paint = () => {
+    const on = isPicked(v.id);
+    b.textContent = on ? 'Added' : 'Add';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', (on ? 'Added, tap to remove: ' : 'Add: ') + v.title);
+    const r = why(v);
+    reason.textContent = r ? 'Hidden from kids: ' + r + '. Add it to show it.' : '';
+  };
+  b.onclick = () => { setPick(v, !isPicked(v.id)); paint(); };
+  paint();
+  const look = el('button', { className: 'look', onclick: () => play(v, [v]) }, thumb(v));
+  look.setAttribute('aria-label', 'Watch: ' + v.title);
+  return el('li', {}, look, el('div', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), reason, b));
+}
+
+async function pickSearch(q, more) {
+  const mine = ++pickTurn;
+  pickQuery = q;
+  $('#pick-in').value = q;
+  $('#pick-more').disabled = true;
+  if (!more) {
+    scrollTo(0, 0);
+    $('#pick-list').replaceChildren();
+    $('#pick-more').hidden = $('#pick-topic').hidden = true;
+    pickNote('Searching…');
+  }
+  const link = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(q);
+  try {
+    const list = link ? { videos: await details([link[1]]), next: '' } : await fetchList(q, more);
+    if (mine !== pickTurn) return;
+    // A pasted link may be a Short; only videos that can't be played here are left out.
+    const videos = link ? list.videos : list.videos.filter(v => v.ok);
+    $('#pick-list').replaceChildren(...videos.map(pickRow));
+    $('#pick-more').hidden = !list.next;
+    const t = $('#pick-topic');
+    t.hidden = !!link || !videos.length;
+    t.disabled = S.topics.includes(q);
+    t.textContent = t.disabled ? '"' + q + '" is on the Home screen' : 'Add "' + q + '" as a topic on Home';
+    pickNote(videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
+  } catch (e) {
+    if (mine === pickTurn) pickNote(MESSAGES[e.message] || MESSAGES.offline);
+  }
+  $('#pick-more').disabled = false;
+}
+$('#pick-start').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#pick-first').value.trim();
+  if (!q) return;
+  $('#pick-first').blur();
+  go('pick');
+  pickSearch(q);
+});
+$('#pick-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#pick-in').value.trim();
+  if (!q) return;
+  $('#pick-in').blur();
+  pickSearch(q);
+});
+$('#pick-more').addEventListener('click', () => pickSearch(pickQuery, true));
+$('#pick-topic').addEventListener('click', () => {
+  if (!S.topics.includes(pickQuery)) S.topics.push(pickQuery);
+  save();
+  $('#pick-topic').disabled = true;
+  $('#pick-topic').textContent = '"' + pickQuery + '" is on the Home screen';
+});
+
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 $('#share').addEventListener('click', async () => {
   const { pin, ...rest } = S;
+  rest.picks = S.picks.map(p => p.id); // ids only, to keep the link short
   const url = location.href.split('#')[0] + '#setup=' + encodeURIComponent(b64(JSON.stringify(rest)));
   try {
     await navigator.clipboard.writeText(url);
@@ -602,6 +719,12 @@ $('#s-key').addEventListener('submit', async e => {
     if (err.message !== 'quota') { msg.textContent = err.message === 'offline' ? MESSAGES.offline : 'YouTube did not accept this key. Check that the API is enabled and the website is allowed.'; return; }
   }
   const pin = S.pin;
+  if (linked && linked.picks && linked.picks.length) {
+    S.key = key;
+    const found = [];
+    for (let i = 0; i < linked.picks.length; i += 50) found.push(...await details(linked.picks.slice(i, i + 50)).catch(() => []));
+    linked.picks = found.map(slim);
+  }
   S = linked ? load({ ...linked, pin }) : { ...S, key };
   save();
   msg.textContent = '';

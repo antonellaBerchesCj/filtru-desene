@@ -14,6 +14,7 @@ All three have been tested with sample data, not yet on real phones, a real TV o
 
 - Ready-made categories: monsters, horror, internet horror characters, violence, Halloween, scary clickbait, "brainrot" and odd videos. The last two are off by default.
 - Your own words, channels and exceptions.
+- In the phone app, parents can also search YouTube and pick videos for the kids' Home screen. Picked videos show even if the filter would hide them.
 - Titles in every list, plus descriptions and tags. The extension and the TV module check descriptions and tags when a video is opened.
 
 The built-in words are mostly Romanian and English. Settings are separate on each device.
@@ -70,7 +71,9 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - It reads text, not images. A video with no hint in its title, description or tags gets through.
 - It sometimes hides good videos. On a computer or phone, allow them under **What was hidden**. On the TV, add an exception.
 - The official YouTube apps can't be filtered. Children need to use the browser with the extension, the phone app or the TV module.
-- The phone app can show ads, even with YouTube Premium, and its player links to YouTube. App pinning on Android or Guided Access on iPhone keeps children inside the app.
+- The phone app can show ads, even with YouTube Premium.
+- The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.
+- App pinning on Android or Guided Access on iPhone keeps children inside the app itself.
 - The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and the rest are for searching and scrolling. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
