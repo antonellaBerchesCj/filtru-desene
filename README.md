@@ -71,7 +71,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - It sometimes hides good videos. On a computer or phone, allow them under **What was hidden**. On the TV, add an exception.
 - The official YouTube apps can't be filtered. Children need to use the browser with the extension, the phone app or the TV module.
 - The phone app can show ads, even with YouTube Premium, and its player links to YouTube. App pinning on Android or Guided Access on iPhone keeps children inside the app.
-- The phone app is limited to 100 searches a day per key. It leaves out Shorts and live streams.
+- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and the rest are for searching and scrolling. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
 

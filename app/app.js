@@ -1,7 +1,8 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const DAY = 864e5;
-const COLORS = ['#f5c62c', '#4cc5d8', '#73c864', '#e58ac9', '#f28a6b', '#8fa8f5', '#c3cf3e'];
+const COLORS = ['#f5c62c', '#4cc5d8', '#73c864', '#e58ac9', '#f28a6b', '#8fa8f5', '#c3cf3e']; // channel initials
+const PREFIX = 'feed:';
 const TOPICS = [
   { name: 'Cartoons', icon: '🎬', ro: 'desene animate pentru copii în română', en: 'cartoons for kids' },
   { name: 'Songs', icon: '🎵', ro: 'cântece pentru copii', en: 'nursery rhymes for kids' },
@@ -17,7 +18,7 @@ const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { /* full */ }
-    Object.keys(localStorage).filter(x => x.startsWith('list:')).forEach(x => localStorage.removeItem(x));
+    Object.keys(localStorage).filter(x => x.startsWith(PREFIX)).forEach(x => localStorage.removeItem(x));
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
@@ -25,9 +26,11 @@ const OWN = { key: '', topics: [], hiddenIds: [], onlyKids: true, search: true, 
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
+const reasons = new Map(); // video id -> why it is hidden, so each video is checked once
 function save() {
   store.set('settings', S);
   matcher = FD.createMatcher(S);
+  reasons.clear();
 }
 
 // ---------- YouTube ----------
@@ -49,46 +52,63 @@ const seconds = iso => {
   return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
 };
 
+// "fields" asks YouTube only for what the app uses, which makes the answer much smaller.
+const FIELDS = 'items(id,snippet(title,channelTitle,channelId,tags,description,liveBroadcastContent,publishedAt),contentDetails/duration,status(madeForKids,embeddable),statistics/viewCount)';
 async function details(ids) {
   if (!ids.length) return [];
-  const j = await api('videos', { part: 'snippet,contentDetails,status', id: ids.join(','), maxResults: 50 });
+  const j = await api('videos', { part: 'snippet,contentDetails,status,statistics', id: ids.join(','), maxResults: 50, fields: FIELDS });
   const byId = new Map((j.items || []).map(v => [v.id, v]));
-  return ids.map(id => byId.get(id)).filter(Boolean).map(v => ({
-    id: v.id,
-    title: v.snippet.title,
-    channel: v.snippet.channelTitle,
-    keywords: v.snippet.tags || [],
-    description: (v.snippet.description || '').slice(0, 2000),
-    kids: !!v.status.madeForKids,
-    // Shorts and live streams are left out.
-    ok: v.status.embeddable !== false && v.snippet.liveBroadcastContent === 'none' && seconds(v.contentDetails.duration) > 60
-  }));
+  return ids.map(id => byId.get(id)).filter(Boolean).map(v => {
+    const time = seconds(v.contentDetails.duration);
+    return {
+      id: v.id,
+      title: v.snippet.title,
+      channel: v.snippet.channelTitle,
+      channelId: v.snippet.channelId || '',
+      keywords: v.snippet.tags || [],
+      description: (v.snippet.description || '').slice(0, 1500),
+      kids: !!v.status.madeForKids,
+      time,
+      views: +((v.statistics || {}).viewCount || 0),
+      date: v.snippet.publishedAt || '',
+      // Shorts and live streams are left out.
+      ok: v.status.embeddable !== false && v.snippet.liveBroadcastContent === 'none' && time > 60
+    };
+  });
 }
 
-// One search costs one of the 100 free daily searches, so results are kept for a while.
-async function fetchList(q, more) {
-  const k = 'list:' + S.lang + ':' + FD.normalize(q);
+const feedKey = q => PREFIX + S.lang + ':' + FD.normalize(q);
+const isFresh = list => !!list && Date.now() - list.at < DAY;
+const running = new Map();
+
+// One search costs one of the 100 free daily searches, so results are kept for a day.
+function fetchList(q, more) {
+  const k = feedKey(q);
+  const id = k + (more ? '+' : '');
+  if (!running.has(id)) running.set(id, load1(k, q, more).finally(() => running.delete(id)));
+  return running.get(id);
+}
+async function load1(k, q, more) {
   const old = store.get(k);
-  if (old && !more && Date.now() - old.at < DAY) return old;
   if (more && !(old && old.next)) return old;
-  try {
-    const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q, relevanceLanguage: S.lang, regionCode: S.lang === 'ro' ? 'RO' : 'US' };
-    if (more) p.pageToken = old.next;
-    const r = await api('search', p);
-    const got = await details((r.items || []).map(i => i.id.videoId).filter(Boolean));
-    const before = more ? old.videos : [];
-    const have = new Set(before.map(v => v.id));
-    const list = { at: more ? old.at : Date.now(), next: r.nextPageToken || '', videos: [...before, ...got.filter(v => !have.has(v.id))] };
-    store.set(k, list);
-    return list;
-  } catch (e) {
-    if (old && !more) return old; // an older list is better than none
-    throw e;
-  }
+  if (!more && isFresh(old)) return old;
+  const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q, relevanceLanguage: S.lang, regionCode: S.lang === 'ro' ? 'RO' : 'US', fields: 'nextPageToken,items/id/videoId' };
+  if (more) p.pageToken = old.next;
+  const r = await api('search', p);
+  const got = await details((r.items || []).map(i => i.id.videoId).filter(Boolean));
+  const before = more ? old.videos : [];
+  const have = new Set(before.map(v => v.id));
+  const list = { at: more ? old.at : Date.now(), pages: more ? (old.pages || 1) + 1 : 1, next: r.nextPageToken || '', videos: [...before, ...got.filter(v => !have.has(v.id))] };
+  store.set(k, list);
+  return list;
 }
 
 // Why a video is hidden, or '' if it may be shown.
 function why(v) {
+  if (!reasons.has(v.id)) reasons.set(v.id, reasonFor(v));
+  return reasons.get(v.id);
+}
+function reasonFor(v) {
   if (matcher.allowed(v.id)) return '';
   if (S.hiddenIds.some(h => h.id === v.id)) return 'hidden by you';
   const r = matcher.video({ ...v, handle: '' });
@@ -117,7 +137,7 @@ addEventListener('popstate', e => {
   show(v === 'watch' ? 'home' : v);
   if ($('#home').hidden) return;
   if (drawn === signature()) scrollTo(0, place); // same list as before, back to the same spot
-  else render();
+  else { scrollTo(0, 0); render(); }
 });
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => history.back()));
 
@@ -130,7 +150,7 @@ function el(tag, props, ...kids) {
 // ---------- home ----------
 
 let query = '';    // what is on screen
-let topic = 0;     // chosen bar, -1 for a search
+let topic = 0;     // chosen topic, -1 for a search
 let current = [];  // videos on screen
 let turn = 0;
 let drawn = '';    // what the list was drawn from
@@ -139,17 +159,17 @@ const signature = () => topic + '|' + query + '|' + JSON.stringify(S);
 
 const topics = () => [...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', ro: t, en: t }))];
 
-function drawBars() {
-  $('#bars').replaceChildren(...topics().map((t, i) => {
-    const b = el('button', { onclick: () => openTopic(i) }, el('span', { textContent: t.icon, ariaHidden: 'true' }), t.name);
-    b.style.setProperty('--bar', COLORS[i % COLORS.length]);
-    b.setAttribute('aria-current', String(i === topic));
-    return b;
-  }));
-  const c = topic < 0 ? '#dfe3f5' : COLORS[topic % COLORS.length];
-  document.documentElement.style.setProperty('--c', c);
-  $('meta[name=theme-color]').content = c;
+function drawChips() {
+  const key = topics().map(t => t.name).join('|');
+  const box = $('#chips');
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.replaceChildren(...topics().map((t, i) => el('button', { textContent: t.icon + ' ' + t.name, onclick: () => openTopic(i) })));
+  }
+  [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
   $('#to-search').hidden = !S.search;
+  $('#bar-form').style.visibility = S.search ? '' : 'hidden';
+  $('#bar-in').value = topic < 0 ? query : '';
 }
 
 function openTopic(i) {
@@ -169,45 +189,179 @@ const MESSAGES = {
   key: 'YouTube did not accept the key. A parent can change it in settings.'
 };
 
-function card(v, list) {
-  return el('button', { className: 'card', onclick: () => play(v, list) },
-    el('img', { src: 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg', alt: '', loading: 'lazy' }),
-    el('b', { textContent: v.title }));
+// ---------- cards ----------
+
+const clock = t => {
+  const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0');
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s;
+};
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+function age(date) {
+  const d = (Date.now() - Date.parse(date)) / DAY;
+  if (!(d >= 0)) return '';
+  const [n, unit] = d < 1 ? [0, ''] : d < 30 ? [d, 'day'] : d < 365 ? [d / 30.4, 'month'] : [d / 365, 'year'];
+  const k = Math.floor(n);
+  return k ? k + ' ' + unit + (k > 1 ? 's' : '') + ' ago' : 'Today';
+}
+const info = v => [v.views ? compact.format(v.views) + ' views' : '', age(v.date)].filter(Boolean).join(' · ');
+
+const avatars = store.get('avatars') || {};
+function avatar(v) {
+  const e = el('span', { className: 'ava' });
+  e.dataset.channel = v.channelId;
+  if (avatars[v.channelId]) e.append(el('img', { src: avatars[v.channelId], alt: '', loading: 'lazy' }));
+  else {
+    e.textContent = (v.channel.trim()[0] || '').toUpperCase();
+    e.style.background = COLORS[[...v.channel].reduce((n, c) => n + c.codePointAt(0), 0) % COLORS.length];
+  }
+  return e;
+}
+// Channel pictures arrive after the videos are already on screen.
+async function loadAvatars(videos) {
+  const ids = [...new Set(videos.map(v => v.channelId))].filter(id => id && !avatars[id]).slice(0, 50);
+  if (!ids.length) return;
+  const j = await api('channels', { part: 'snippet', id: ids.join(','), maxResults: 50, fields: 'items(id,snippet/thumbnails/default/url)' }).catch(() => ({}));
+  (j.items || []).forEach(c => { const t = c.snippet.thumbnails; if (t && t.default) avatars[c.id] = t.default.url; });
+  store.set('avatars', avatars);
+  document.querySelectorAll('.ava[data-channel]').forEach(e => {
+    const src = avatars[e.dataset.channel];
+    if (src && !e.querySelector('img')) e.replaceChildren(el('img', { src, alt: '' }));
+  });
 }
 
-async function render(more) {
+// WebP pictures are smaller; the few videos without one fall back to JPG.
+function thumb(v, first) {
+  const img = el('img', { alt: '', decoding: 'async', loading: first ? 'eager' : 'lazy' });
+  if (first) img.fetchPriority = 'high';
+  img.onerror = () => { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; };
+  img.src = 'https://i.ytimg.com/vi_webp/' + v.id + '/hqdefault.webp';
+  return el('span', { className: 'thumb' }, img, el('span', { className: 'dur', textContent: clock(v.time) }));
+}
+function card(v, list, first) {
+  return el('button', { className: 'card', onclick: () => play(v, list) }, thumb(v, first),
+    el('span', { className: 'meta' }, avatar(v),
+      el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }))));
+}
+const blank = () => el('div', { className: 'card wait' }, el('span', { className: 'thumb' }),
+  el('span', { className: 'meta' }, el('span', { className: 'ava' }), el('span', {}, el('i'), el('i'))));
+
+function draw(list, append) {
+  const videos = visible(list);
+  const have = append ? current.length : 0;
+  const same = append && videos.slice(0, have).every((v, i) => v.id === current[i].id);
+  if (same) {
+    const added = videos.slice(have);
+    current.push(...added);
+    $('#list').append(...added.map(v => card(v, current)));
+  } else {
+    current = videos;
+    $('#list').replaceChildren(...current.map((v, i) => card(v, current, i < 3)));
+  }
+  $('#more').hidden = !list.next;
+  $('#more').disabled = false;
+  auto = !!list.next && list.pages < 3; // further pages need a tap, to save searches
+  say(current.length ? '' : 'Nothing to show here. Try something else.');
+  drawn = signature();
+  loadAvatars(current);
+}
+
+async function render() {
   const mine = ++turn;
   drawn = '';
-  drawBars();
-  if (!more) { $('#list').replaceChildren(); $('#more').hidden = true; }
-  if (topic < 0 && matcher.text(query)) { say("Let's search for something else."); return; }
-  $('#more').disabled = true;
-  if (!more) say('Getting videos…');
-  try {
-    let list = await fetchList(query, more);
-    if (!more && visible(list).length < 6 && list.next) list = await fetchList(query, true).catch(() => list);
-    if (mine !== turn) return;
-    current = visible(list);
-    $('#list').replaceChildren(...current.map(v => card(v, current)));
-    $('#more').hidden = !list.next;
-    say(current.length ? '' : 'Nothing to show here. Try something else.');
-    drawn = signature();
-  } catch (e) {
-    if (mine === turn) say(MESSAGES[e.message] || MESSAGES.offline);
+  auto = false;
+  drawChips();
+  $('#more').hidden = true;
+  if (topic < 0 && matcher.text(query)) { $('#list').replaceChildren(); say("Let's search for something else."); return; }
+  const old = store.get(feedKey(query));
+  say('');
+  if (old) draw(old); // shown at once, even if a newer list is on the way
+  else $('#list').replaceChildren(...Array.from({ length: 6 }, blank));
+  if (!isFresh(old)) {
+    try {
+      let list = await fetchList(query);
+      if (visible(list).length < 6 && list.next) list = await fetchList(query, true).catch(() => list);
+      if (mine !== turn) return;
+      // Don't move the list under a child who is already scrolling; the new one shows next time.
+      if (!old || (scrollY < 80 && !$('#home').hidden)) draw(list);
+    } catch (e) {
+      if (mine !== turn || old) return;
+      $('#list').replaceChildren();
+      say(MESSAGES[e.message] || MESSAGES.offline);
+      return;
+    }
   }
-  $('#more').disabled = false;
+  idle(warmUp);
 }
-$('#more').addEventListener('click', () => render(true));
 
-$('#to-search').addEventListener('click', () => { go('find'); $('#find-in').value = ''; $('#find-in').focus(); });
+let auto = false;
+async function addMore() {
+  const mine = turn;
+  auto = false;
+  $('#more').disabled = true;
+  try {
+    const list = await fetchList(query, true);
+    if (mine === turn) draw(list, true);
+  } catch (e) {
+    $('#more').disabled = false;
+  }
+}
+$('#more').addEventListener('click', addMore);
+new IntersectionObserver(e => { if (e[0].isIntersecting && auto && !$('#home').hidden) addMore(); }, { rootMargin: '900px' }).observe($('#more'));
+
+// Once the first list is up, get the player and the other topics ready in the background.
+const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 400));
+let warm = false;
+async function warmUp() {
+  if (warm) return;
+  warm = true;
+  Object.keys(localStorage).filter(k => k.startsWith('list:')).forEach(k => localStorage.removeItem(k)); // lists from the first version
+  startPlayer().catch(() => {});
+  if (navigator.connection && navigator.connection.saveData) return;
+  for (const t of topics().slice(0, 10)) {
+    try { await fetchList(t[S.lang]); } catch (e) { return; }
+  }
+}
+
+document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => openTopic(0)));
+document.querySelectorAll('[data-parent]').forEach(b => b.addEventListener('click', () => { go('parent'); $('#pin').focus(); }));
+
+// ---------- search ----------
+
+const recent = () => store.get('recent') || [];
+function remember(q) { store.set('recent', [q, ...recent().filter(x => x !== q)].slice(0, 8)); }
+function search(q) {
+  topic = -1;
+  query = q;
+  if (!matcher.text(q)) remember(q);
+  place = 0;
+}
+$('#bar-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('#bar-in').value.trim();
+  if (!q) return;
+  $('#bar-in').blur();
+  search(q);
+  scrollTo(0, 0);
+  render();
+});
+function leaveFind(q) {
+  search(q);
+  $('#find-in').blur();
+  history.back(); // returns to home, which draws the results
+}
+$('#to-search').addEventListener('click', () => {
+  go('find');
+  $('#recent').replaceChildren(...recent().filter(q => !matcher.text(q)).map(q => {
+    const b = el('button', { onclick: () => leaveFind(q) }, $('#to-search svg').cloneNode(true), q);
+    return el('li', {}, b);
+  }));
+  $('#find-in').value = '';
+  $('#find-in').focus();
+});
 $('#find-form').addEventListener('submit', e => {
   e.preventDefault();
   const q = $('#find-in').value.trim();
-  if (!q) return;
-  topic = -1;
-  query = q;
-  $('#find-in').blur();
-  history.back(); // returns to home, which draws the results
+  if (q) leaveFind(q);
 });
 
 // ---------- player ----------
@@ -224,30 +378,44 @@ function loadApi() {
   }));
 }
 
-async function play(v, list) {
+// The player is created once, ahead of time, and then only switches videos.
+let starting = null;
+function startPlayer() {
+  return starting || (starting = loadApi().then(() => {
+    player = new YT.Player('player', {
+      width: '100%', height: '100%',
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin },
+      events: {
+        onReady: e => { playerReady = true; if (now) e.target.loadVideoById(now.id); },
+        onStateChange: e => { if (e.data === 0 && now && S.autoNext) skip(); },
+        onError: () => { if (now) skip(); }
+      }
+    });
+  }).catch(e => { starting = null; throw e; }));
+}
+let playerReady = false;
+
+function describe(v) {
+  $('#now-title').textContent = v.title;
+  $('#now-info').textContent = info(v);
+  $('#now-channel').textContent = v.channel;
+  $('#now-ava').replaceChildren(avatar(v));
+  $('#hide-channel').textContent = 'Hide everything from ' + v.channel;
+  $('#hide-box').hidden = true;
+  $('#hide-open').setAttribute('aria-expanded', 'false');
+}
+
+function play(v, list) {
   const first = $('#watch').hidden;
   now = v;
   queue = list;
+  if (playerReady) player.loadVideoById(v.id); // first, so the video starts while the page is drawn
   if (first) { place = scrollY; go('watch'); }
   scrollTo(0, 0);
-  $('#now-title').textContent = v.title;
-  $('#hide-box').open = false;
-  $('#hide-channel').textContent = 'Hide everything from ' + v.channel;
+  describe(v);
   const i = list.indexOf(v);
   $('#next').replaceChildren(...[...list.slice(i + 1), ...list.slice(0, Math.max(i, 0))].slice(0, 20).map(x => card(x, list)));
-  if (player && player.loadVideoById) { player.loadVideoById(v.id); return; }
-  if (player) return; // still starting; onReady loads the latest choice
-  try { await loadApi(); } catch (e) { $('#now-title').textContent = MESSAGES.offline; return; }
-  if (!now || player) return;
-  player = new YT.Player('player', {
-    width: '100%', height: '100%', videoId: now.id,
-    playerVars: { autoplay: 1, playsinline: 1, rel: 0, iv_load_policy: 3, origin: location.origin },
-    events: {
-      onReady: e => { if (now) { if (idOf(e.target) !== now.id) e.target.loadVideoById(now.id); else e.target.playVideo(); } else e.target.stopVideo(); },
-      onStateChange: e => { if (e.data === 0 && now && S.autoNext) skip(); },
-      onError: () => { if (now) skip(); }
-    }
-  });
+  if (!playerReady) startPlayer().catch(() => { if (now === v) $('#now-info').textContent = MESSAGES.offline; });
 }
 function skip() {
   const i = queue.indexOf(now);
@@ -256,14 +424,14 @@ function skip() {
 }
 function stop() {
   now = null;
-  if (player && player.stopVideo) player.stopVideo();
+  if (playerReady) player.stopVideo();
 }
 const idOf = p => ((p.getVideoUrl && p.getVideoUrl()) || '').replace(/^.*[?&]v=([\w-]{11}).*$/, '$1');
 
 // YouTube's own player can suggest other videos. If one is opened, it goes through the filter too.
 let checking = '';
 setInterval(async () => {
-  if (!now || !player || !player.getVideoUrl) return;
+  if (!now || !playerReady) return;
   const id = idOf(player);
   if (!/^[\w-]{11}$/.test(id) || id === now.id || id === checking) return;
   if (player.getPlayerState() !== 1) return;
@@ -273,10 +441,15 @@ setInterval(async () => {
   const v = (await details([id]).catch(() => []))[0];
   checking = '';
   if (now !== wanted || idOf(player) !== id) return;
-  if (v && !why(v)) { now = v; $('#now-title').textContent = v.title; $('#hide-channel').textContent = 'Hide everything from ' + v.channel; player.playVideo(); }
+  if (v && !why(v)) { now = v; describe(v); player.playVideo(); }
   else player.loadVideoById(wanted.id);
 }, 700);
 
+$('#hide-open').addEventListener('click', () => {
+  const box = $('#hide-box');
+  box.hidden = !box.hidden;
+  $('#hide-open').setAttribute('aria-expanded', String(!box.hidden));
+});
 function hideNow(change) {
   const v = now;
   change(v);
@@ -290,7 +463,6 @@ $('#hide-channel').addEventListener('click', () => hideNow(v => { if (!S.channel
 
 // ---------- parents ----------
 
-$('#to-parent').addEventListener('click', () => { go('parent'); $('#pin').focus(); });
 $('#lock').addEventListener('submit', async e => {
   e.preventDefault();
   if (await FD.hashPin($('#pin').value, S.pin.salt) !== S.pin.hash) {
@@ -348,7 +520,7 @@ function drawList(box) {
 
 function drawHidden() {
   const seen = new Map();
-  Object.keys(localStorage).filter(k => k.startsWith('list:')).forEach(k => {
+  Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => {
     ((store.get(k) || {}).videos || []).forEach(v => { if (v.ok && !seen.has(v.id)) { const r = why(v); if (r) seen.set(v.id, [v, r]); } });
   });
   S.hiddenIds.forEach(h => { if (!seen.has(h.id)) seen.set(h.id, [h, 'hidden by you']); });
