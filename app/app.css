@@ -165,6 +165,24 @@ p { margin: 0 0 12px; }
 .stars .won { color: #e5a50a; }
 #done-open { flex: none; background: #237a46; color: #fff; font-weight: 600; min-height: 44px; }
 
+.star-foot .prize { margin: 2px 0 0; font-size: 14px; }
+.prize small { display: block; font-weight: 400; }
+.prize.got { padding: 8px 12px; margin: 8px 0 0 !important; border-radius: 12px; background: #ffe48a; color: #16161d; font-weight: 700; }
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0 0; padding: 0; list-style: none; text-align: center; }
+.strip span { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 2px; border-radius: 50%; background: var(--chip); font-size: 19px; line-height: 1; }
+.strip .is-today span { outline: 2px solid currentColor; outline-offset: 1px; }
+.strip small { font-size: 12px; }
+.strip .is-today small { font-weight: 700; }
+#star-card .key { margin: 8px 0 0; font-size: 13px; color: var(--soft); white-space: pre-wrap; text-align: center; }
+#timeup .key { margin: 8px 0 0; font-size: 14px; white-space: pre-wrap; }
+#timeup .strip { max-width: 360px; margin: 18px auto 0; }
+#timeup .strip span { font-size: 19px; background: #ffffff1c; }
+#timeup .prize { margin: 6px auto 0; font-size: 17px; }
+#timeup .day-of { margin: 4px 0 8px; font-weight: 700; }
+.steps { display: flex; justify-content: center; gap: 5px; margin: 0 auto 20px; max-width: 320px; }
+.steps i { flex: 1; max-width: 60px; height: 12px; border-radius: 6px; background: #ffffff2e; }
+.steps .past { background: #8fd3a8; }
+
 /* statistics */
 #to-stats { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: none; text-align: left; }
 #to-stats > span { flex: 1; min-width: 0; }

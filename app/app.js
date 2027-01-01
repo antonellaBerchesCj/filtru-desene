@@ -1156,17 +1156,51 @@ function starRow() {
   return row;
 }
 const prizeWon = () => rewards().stars >= S.prizeStars;
+// What the child is working for, or has won.
+function prizeLine() {
+  const { given } = rewards();
+  const won = prizeWon();
+  return el('p', { className: 'prize' + (won ? ' got' : '') }, won ? '🎁 You won: ' + (S.prize || 'a surprise') + '! Show this to a grown-up.' : '🎁 ' + (S.prize || 'A surprise'),
+    ...(given ? [el('small', { textContent: '🏆 ' + given + (given === 1 ? ' prize' : ' prizes') + ' so far' })] : []));
+}
+// The last 7 days as pictures, for the child.
+const MARKS = { star: ['⭐', 'star'], off: ['🔒', 'grounded'], time: ['🌙', 'time ran out'] };
+function dayMark(day) {
+  const r = allDays()[day] || {};
+  return r.off || isOff(day) ? 'off' : r.star ? 'star' : r.reached ? 'time' : '';
+}
+function weekStrip() {
+  const days = Array.from({ length: 7 }, (_, i) => shift(today(), i - 6));
+  const marks = days.map(dayMark);
+  const row = el('ol', { className: 'strip' }, ...days.map((d, i) => {
+    const li = el('li', { className: d === today() ? 'is-today' : '' }, el('span', { textContent: marks[i] ? MARKS[marks[i]][0] : '' }), el('small', { textContent: d === today() ? 'Today' : weekday(d, 'short') }));
+    li.setAttribute('aria-label', (d === today() ? 'Today' : weekday(d, 'long')) + ': ' + (marks[i] ? MARKS[marks[i]][1] : 'nothing yet'));
+    return li;
+  }));
+  const used = Object.keys(MARKS).filter(k => marks.includes(k));
+  return [row, ...(used.length ? [el('p', { className: 'key', textContent: used.map(k => MARKS[k].join(' ')).join('   ') })] : [])];
+}
+// Days of being grounded that are over, today's and the ones left.
+function groundedDays() {
+  if (S.off.until > '9000') return [];
+  const count = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / DAY) + 1;
+  const all = count(S.off.from, S.off.until), at = count(S.off.from, today());
+  const bar = el('div', { className: 'steps' }, ...Array.from({ length: Math.min(all, 31) }, (_, i) => el('i', { className: i < at ? 'past' : '' })));
+  return [el('p', { className: 'day-of', textContent: all === 1 ? 'Only today' : at === all ? 'Last day!' : 'Day ' + at + ' of ' + all }), bar];
+}
 function drawStars() {
   const on = topic >= 0 && topics()[topic];
-  $('#star-card').hidden = !S.limit || !on || !!on.directory;
+  $('#star-card').hidden = !(S.limit || rewards().stars || rewards().given) || !on || !!on.directory;
   if ($('#star-card').hidden) return;
   const lost = (allDays()[today()] || {}).reached;
-  const all = S.limit * 60 + watched().extra;
+  for (const s of ['.fuel-row', '#star-say', '#done-open']) $(s).hidden = !S.limit;
+  const all = S.limit * 60 + watched().extra || 1;
   const left = Math.max(0, Math.min(100, Math.round(secondsLeft() / all * 100)));
   $('#fuel').firstElementChild.style.width = left + '%';
   $('#fuel').setAttribute('aria-valuenow', left);
   $('#star-say').textContent = lost ? 'No star today. Tomorrow is a new chance!' : 'Stop while there is still green, and win a star!';
-  $('#star-row').replaceChildren(starRow(), el('span', { textContent: prizeWon() ? '🎁 You won! ' + (S.prize || 'Ask a grown-up for your prize') : '🎁 ' + (S.prize || 'A surprise') }));
+  $('#star-row').replaceChildren(starRow(), prizeLine());
+  $('#star-week').replaceChildren(...weekStrip());
   const r = rewards();
   if (r.news && !$('#home').hidden) {
     toast(r.news === 1 ? '⭐ You won a star!' : '⭐ You won ' + r.news + ' stars!');
@@ -1195,13 +1229,15 @@ function drawStop() {
   const box = $('#timeup');
   box.dataset.reason = reason;
   const won = (allDays()[today()] || {}).star;
-  const [face, title, text] = reason === 'off' ? ['🌈', 'A break from videos', backOn() + (rewards().stars ? ' Your stars are safe.' : '')]
+  const [face, title, text] = reason === 'off' ? ['🔒', "You're grounded", 'No videos for now. ' + backOn() + (rewards().stars ? ' Your stars are safe.' : '')]
     : reason === 'done' ? ['🌟', 'Great choice!', won ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
-    : ['🌙', "Time's up for today", 'More videos tomorrow. Stop a little earlier and win a star!'];
+    : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
   $('#stop-face').textContent = face;
   $('#stop-title').textContent = title;
   $('#stop-text').textContent = text;
-  $('#stop-stars').replaceChildren(...(S.limit && reason !== 'off' ? [starRow(), ...(prizeWon() ? [el('p', { textContent: '🎁 ' + (S.prize || 'Ask a grown-up for your prize') })] : [])] : []));
+  $('#stop-days').replaceChildren(...(reason === 'off' ? groundedDays() : []));
+  const { stars, given } = rewards();
+  $('#stop-stars').replaceChildren(...(S.limit || stars || given ? [starRow(), prizeLine()] : []), ...weekStrip());
   $('#ideas').replaceChildren(...ideas().map(h => el('li', {}, el('span', { textContent: h.face, ariaHidden: 'true' }), h.name)));
 }
 
@@ -1219,7 +1255,7 @@ function meter(used, limit) {
 const usedToday = () => Math.min(watched().seconds, S.limit * 60 + watched().extra);
 function drawToday() {
   const t = allDays()[today()] || { w: 0, o: 0 };
-  $('#today-text').textContent = 'Today: ' + spent(t.w + count.w) + ' of videos' + (isOff(today()) ? ', on a break' : S.limit ? ', limit ' + spent(S.limit * 60) : '');
+  $('#today-text').textContent = 'Today: ' + spent(t.w + count.w) + ' of videos' + (isOff(today()) ? ', grounded' : S.limit ? ', limit ' + spent(S.limit * 60) : '');
   $('#today-bar').replaceChildren(...(S.limit ? [meter(usedToday(), S.limit * 60 + watched().extra)] : []));
 }
 $('#to-stats').addEventListener('click', () => { go('stats'); drawStats(); });
@@ -1255,7 +1291,7 @@ function drawStats() {
 
   const week = Array.from({ length: 7 }, (_, i) => shift(today(), i - 6));
   const get = d => ({ w: 0, o: 0, h: {}, ...all[d] });
-  const mark = (d, r) => r.off || isOff(d) ? ', break' : r.star ? ', star won' : r.reached ? ', limit reached' : '';
+  const mark = (d, r) => r.off || isOff(d) ? ', grounded' : r.star ? ', star won' : r.reached ? ', limit reached' : '';
   const rows = week.map(d => {
     const r = get(d);
     return { label: weekday(d, 'short'), value: r.w, total: Math.max(r.w, r.o), mark: (r.limit || 0) * 60, say: (d === today() ? 'Today' : weekday(d, 'long')) + ': ' + spent(r.w) + ' of videos, app open ' + spent(r.o) + mark(d, r) };
@@ -1280,7 +1316,7 @@ function drawStats() {
   $('#days-table').replaceChildren(head(['Day', 'Videos', 'App open', 'Limit', '']), ...Object.keys(all).sort().reverse().slice(0, 30).map(d => {
     const r = get(d);
     return el('tr', {}, ...[new Date(d + 'T12:00').toLocaleDateString('en', { day: 'numeric', month: 'short' }), spent(r.w), spent(r.o), r.limit ? spent(r.limit * 60) : 'none',
-      r.off || isOff(d) ? 'Break' : r.star ? '⭐ Star' : r.reached ? 'Limit reached' : ''].map(x => el('td', { textContent: x })));
+      r.off || isOff(d) ? '🔒 Grounded' : r.star ? '⭐ Star' : r.reached ? 'Limit reached' : ''].map(x => el('td', { textContent: x })));
   }));
   drawPrize();
   drawOff();
@@ -1297,16 +1333,16 @@ function drawPrize() {
   }));
 }
 $('#prize-form').addEventListener('submit', e => { e.preventDefault(); S.prize = $('#prize-in').value.trim(); save(); $('#prize-in').blur(); drawPrize(); toast('Saved'); });
-$('#prize-given').addEventListener('click', () => { const r = rewards(); store.set('rewards', { ...r, stars: Math.max(0, r.stars - S.prizeStars) }); drawPrize(); });
+$('#prize-given').addEventListener('click', () => { const r = rewards(); store.set('rewards', { ...r, stars: Math.max(0, r.stars - S.prizeStars), given: (r.given || 0) + 1 }); drawPrize(); });
 function drawOff() {
   const on = isOff(today());
-  $('#off-now').textContent = !on ? 'Videos are allowed.' : S.off.until > '9000' ? 'On a break until you end it.' : S.off.until === today() ? 'On a break today.' : 'On a break until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
+  $('#off-now').textContent = !on ? 'Not grounded. Videos are allowed.' : S.off.until > '9000' ? 'Grounded until you end it.' : S.off.until === today() ? 'Grounded today.' : 'Grounded until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
   const set = until => { settle(); S.off = until ? { from: on && until ? S.off.from : today(), until } : null; save(); drawStats(); drawTime(); };
   $('#off-set').replaceChildren(...[['Today', today()], ['3 days', shift(today(), 2)], ['1 week', shift(today(), 6)], ['Until I end it', '9999-12-31']].map(([name, until]) => {
     const b = el('button', { className: 'pill', textContent: name, onclick: () => set(until) });
     b.setAttribute('aria-pressed', String(on && S.off.until === until));
     return b;
-  }), ...(on ? [el('button', { className: 'pill end', textContent: 'End the break', onclick: () => set('') })] : []));
+  }), ...(on ? [el('button', { className: 'pill end', textContent: 'End it now', onclick: () => set('') })] : []));
 }
 
 // ---------- parents ----------

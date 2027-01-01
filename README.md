@@ -37,6 +37,8 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Sleepy | lullabies, one after another |
 
 - **Stars:** a green bar shows how much viewing time is left, without numbers. Stopping before it runs out wins a star.
+- **Progress:** Home and the end screen show the stars, the prize and the last 7 days as pictures: ⭐ star won, 🌙 time ran out, 🔒 grounded. A prize that was won stands out, and the prizes already given are counted.
+- **Grounded:** the child sees it clearly, with the day it is ("Day 2 of 3"), when videos come back and the stars that are still theirs.
 - When videos stop for the day, the screen suggests three things to do instead.
 
 ### For parents
@@ -57,11 +59,11 @@ Open **Parents** and tap the **Today** card.
 | Today | time spent watching, time the app was open, and a bar showing how much of the limit is used |
 | Last 7 days | watching and open time for each day, next to the limit, with the daily average compared with the week before |
 | Time of day | the hours when videos are watched, with a note if more than 5 minutes were after 20:00 |
-| Day by day | a table of the last 30 days, with stars, breaks and days when the limit was reached |
+| Day by day | a table of the last 30 days, with stars, grounded days and days when the limit was reached |
 
 Only this app is counted, separately on each device. Time in the parents' pages is left out. Records are kept for 60 days on the device and are not sent anywhere.
 
-### Stars, prize and breaks
+### Stars, prize and grounding
 
 The aim is less time on YouTube, so the prize is never more viewing time.
 
@@ -69,7 +71,7 @@ The aim is less time on YouTube, so the prize is never more viewing time.
 - **I'm done for today** wins the star at once and closes videos until the next day.
 - A day when the limit runs out wins no star. Without a limit there are no stars.
 - Parents choose the prize, such as a trip to the park, and how many stars it takes: 3, 5, 7 or 10.
-- **Break from videos** is for a grounded child: today, 3 days, a week or until a parent ends it. Those days win no star, and stars already won stay.
+- **Grounded** stops videos today, for 3 days, for a week or until a parent ends it. Those days win no star, and stars already won stay.
 
 ### What this is based on
 

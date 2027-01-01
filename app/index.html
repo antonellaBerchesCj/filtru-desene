@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=32">
-<link rel="icon" href="icons/192.png?v=32">
-<link rel="apple-touch-icon" href="icons/180.png?v=32">
+<link rel="manifest" href="manifest.webmanifest?v=33">
+<link rel="icon" href="icons/192.png?v=33">
+<link rel="apple-touch-icon" href="icons/180.png?v=33">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=32">
-<script src="../core.js?v=32" defer></script>
-<script src="config.js?v=32" defer></script>
-<script src="channels.js?v=32" defer></script>
-<script src="hobbies.js?v=32" defer></script>
-<script src="app.js?v=32" defer></script>
+<link rel="stylesheet" href="app.css?v=33">
+<script src="../core.js?v=33" defer></script>
+<script src="config.js?v=33" defer></script>
+<script src="channels.js?v=33" defer></script>
+<script src="hobbies.js?v=33" defer></script>
+<script src="app.js?v=33" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=32" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=33" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -42,6 +42,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="fuel-row"><span aria-hidden="true">⭐</span><div id="fuel" role="progressbar" aria-label="Viewing time left" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
     <p id="star-say"></p>
     <div class="star-foot"><div id="star-row"></div><button class="pill" id="done-open">I'm done for today</button></div>
+    <div id="star-week"></div>
   </section>
   <div id="my-likes" class="choices" role="group" aria-label="What I like" hidden></div>
   <section id="moods" aria-labelledby="moods-head">
@@ -130,7 +131,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 
   <div id="panel" hidden>
     <div id="time-now" class="banner" hidden><span></span><div><button class="pill" data-extra>15 more minutes</button><button class="pill" data-off>Turn off timer</button></div></div>
-    <button id="to-stats"><span><b id="today-text"></b><span id="today-bar"></span><small>Statistics, stars and breaks</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="to-stats"><span><b id="today-text"></b><span id="today-bar"></span><small>Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <h1>Choose videos</h1>
     <p>Search YouTube and add what you like to the kids' Home screen.</p>
     <form id="pick-start" class="searchbox" role="search">
@@ -219,6 +220,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <span id="stop-face" aria-hidden="true"></span>
     <h1 id="stop-title"></h1>
     <p id="stop-text"></p>
+    <div id="stop-days"></div>
     <div id="stop-stars"></div>
     <h2>What could you do now?</h2>
     <ul id="ideas"></ul>
@@ -254,10 +256,10 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <form id="prize-form" class="row"><input id="prize-in" type="text" maxlength="60" autocomplete="off" aria-label="Prize" placeholder="Prize, e.g. a trip to the park"><button>Save</button></form>
       <p class="apart">Best is something away from screens, done together.</p>
       <div id="prize-size" class="choices" role="group" aria-label="Stars for a prize"></div>
-      <h2>Break from videos</h2>
-      <p>When your child is grounded. No videos, no star for those days, and the stars already won stay.</p>
+      <h2>Grounded</h2>
+      <p>No videos and no star for these days. The stars already won stay. Your child sees that they are grounded, how many days are left and their stars.</p>
       <p id="off-now" role="status"></p>
-      <div id="off-set" class="choices" role="group" aria-label="Length of the break"></div>
+      <div id="off-set" class="choices" role="group" aria-label="Grounded for how long"></div>
     </div>
   </div>
 </main>
