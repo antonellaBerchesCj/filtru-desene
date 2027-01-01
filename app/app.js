@@ -198,6 +198,12 @@ addEventListener('popstate', e => {
     scrollTo(0, unlocked && places[v] || 0);
     return;
   }
+  if (v === 'watch' && kidsVideo && !why(kidsVideo.v)) { // back from Parents to the video that was playing
+    unlocked = false;
+    show('watch');
+    if (!$('#watch').hidden) play(kidsVideo.v, kidsVideo.list, kidsVideo.at);
+    return;
+  }
   show(v === 'watch' ? 'home' : v);
   if ($('#home').hidden) return;
   if (drawn === signature()) scrollTo(0, places.home); // same list as before, back to the same spot
@@ -418,7 +424,11 @@ async function warmUp() {
 }
 
 document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => openTopic(0)));
-document.querySelectorAll('[data-parent]').forEach(b => b.addEventListener('click', () => { go('parent'); $('#pin').focus(); }));
+document.querySelectorAll('[data-parent]').forEach(b => b.addEventListener('click', () => {
+  if (unlocked && !$('#watch').hidden) { history.back(); return; } // a parent's preview was opened from there
+  go('parent');
+  if (!unlocked) $('#pin').focus();
+}));
 
 // ---------- search ----------
 
@@ -527,12 +537,14 @@ function describe(v) {
   if ($('#hide-box').open) $('#hide-box').close();
 }
 
-function play(v, list) {
+let kidsVideo = null; // the last video opened by the children, and where it stopped
+function play(v, list, at) {
   if (timeIsUp()) { show('timeup'); return; }
   const first = $('#watch').hidden;
   now = v;
   queue = list;
-  if (playerReady) player.loadVideoById(v.id); // first, so the video starts while the page is drawn
+  if (!unlocked) kidsVideo = { v, list, at: at || 0 };
+  if (playerReady) player.loadVideoById(v.id, at || 0); // first, so the video starts while the page is drawn
   if (first) go('watch');
   scrollTo(0, 0);
   describe(v);
@@ -545,7 +557,11 @@ function skip(around) {
   const n = queue[i + 1] || (around && queue[0]); // lullabies start over after the last one
   if (n) play(n, queue);
 }
+function keepPlace() {
+  if (now && playerReady && kidsVideo && kidsVideo.v === now && player.getCurrentTime) kidsVideo.at = Math.max(0, Math.floor(player.getCurrentTime()) - 2);
+}
 function stop() {
+  keepPlace();
   now = null;
   if (playerReady) player.stopVideo();
 }
@@ -711,6 +727,7 @@ $('#stop-now').addEventListener('click', () => {
 
 // Removing the player also closes a full-screen video.
 function endTime() {
+  keepPlace();
   now = null;
   if (player && player.destroy) player.destroy();
   player = null;

@@ -15,20 +15,20 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=23">
-<link rel="icon" href="icons/192.png?v=23">
-<link rel="apple-touch-icon" href="icons/180.png?v=23">
+<link rel="manifest" href="manifest.webmanifest?v=25">
+<link rel="icon" href="icons/192.png?v=25">
+<link rel="apple-touch-icon" href="icons/180.png?v=25">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=23">
-<script src="../core.js?v=23" defer></script>
-<script src="config.js?v=23" defer></script>
-<script src="app.js?v=23" defer></script>
+<link rel="stylesheet" href="app.css?v=25">
+<script src="../core.js?v=25" defer></script>
+<script src="config.js?v=25" defer></script>
+<script src="app.js?v=25" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=23" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=25" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -63,6 +63,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="stage">
       <div class="stagebar">
         <button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+        <div class="corner"><button class="icon theme" data-theme-switch></button><button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
         <button class="back" id="full-off" aria-label="Exit full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
       <div class="frame"><div id="player"></div></div>

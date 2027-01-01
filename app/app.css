@@ -116,7 +116,7 @@ p { margin: 0 0 12px; }
 .stagebar, .frame, .now { width: min(100%, calc(74vh * 16 / 9)); margin: 0 auto; }
 .stage { position: sticky; top: 0; z-index: 2; background: #000; color: #fff; padding-top: env(safe-area-inset-top); }
 .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: inherit; font-weight: 600; min-height: 44px; padding: 0 18px 0 8px; }
-.stage .back:focus-visible { outline-color: #a9b6ff; outline-offset: -3px; }
+.stage .back:focus-visible, .stage .icon:focus-visible { outline-color: #a9b6ff; outline-offset: -3px; }
 .stagebar { display: flex; justify-content: space-between; }
 #full-off { display: none; }
 .frame { aspect-ratio: 16/9; background: #000; }
@@ -219,9 +219,10 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   #watch { display: grid; grid-template-columns: minmax(0, calc(74vh * 16 / 9)) 380px; justify-content: center; gap: 24px; padding: 0 24px 24px; align-items: start; }
   #watch .main { display: block; }
   .stage { position: static; background: none; color: var(--ink); }
-  .stage .back:focus-visible { outline-color: var(--act); }
+  .stage .back:focus-visible, .stage .icon:focus-visible { outline-color: var(--act); }
   .frame { border-radius: 12px; overflow: hidden; }
   .stagebar .back { padding-left: 0; }
+  .stagebar .corner { margin-right: -10px; } /* the icon itself lines up with the video */
   .now { padding: 16px 0; }
   .now h1 { font-size: 21px; }
   #next { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 44px 0 0; }
@@ -236,6 +237,7 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   #watch { display: block; padding: 0 0 24px; }
   .stage { display: flex; position: static; background: #000; color: #fff; }
   .stagebar { flex-direction: column; justify-content: flex-start; gap: 8px; }
+  .stagebar .corner { flex-direction: column; margin: 0; }
   .stagebar { width: auto; margin: 0; }
   .frame { height: 100vh; width: auto; flex: 1; aspect-ratio: auto; border-radius: 0; }
 }
@@ -247,7 +249,7 @@ html.full .stage {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 html.full .stagebar { flex: none; width: 52px; margin: 0; display: block; }
-html.full .stagebar .back { display: none; }
+html.full .stagebar .back, html.full .stagebar .corner { display: none; }
 html.full #full-off { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; }
 html.full .frame { flex: 1; min-width: 0; width: auto; height: 100%; aspect-ratio: auto; border-radius: 0; }
 html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
