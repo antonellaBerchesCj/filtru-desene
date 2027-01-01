@@ -30,7 +30,7 @@
     </form>
     <button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </header>
-  <nav id="chips" aria-label="Topics"></nav>
+  <nav id="chips" class="chipbar" aria-label="Topics"></nav>
   <p id="note" class="note" role="status" hidden></p>
   <div id="list" class="list"></div>
   <button id="more" class="wide plain" hidden>More videos</button>
@@ -90,21 +90,21 @@
       <input id="pick-first" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search, or paste a YouTube link" placeholder="Search or paste a link">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
-    <details class="fold" id="picks-box"><summary>Videos you picked</summary><ul id="picks" class="log"></ul></details>
+    <ul id="suggest" class="duo"></ul>
+    <button id="browse" class="wide plain">More videos</button>
 
-    <h2>What to hide</h2>
-    <div id="cats" class="switches"></div>
+    <details class="fold first" id="picks-box"><summary>Videos you picked</summary><ul id="picks" class="log"></ul></details>
 
-    <h2>Hide a word</h2>
-    <p>Videos with this word in the title, description or tags disappear.</p>
-    <div data-list="words" data-hint="e.g. spider"></div>
-
-    <h2>Kids' screen</h2>
-    <div class="switches">
+    <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
+    <details class="fold"><summary>Hide a word</summary>
+      <p>Videos with this word in the title, description or tags disappear.</p>
+      <div data-list="words" data-hint="e.g. spider"></div>
+    </details>
+    <details class="fold"><summary>Kids' screen</summary><div class="switches">
       <label><span>Only videos marked "made for kids"<small>The video's creator sets this mark on YouTube.</small></span><input type="checkbox" role="switch" data-set="onlyKids"></label>
       <label><span>Children can search</span><input type="checkbox" role="switch" data-set="search"></label>
       <label><span>Play the next video automatically</span><input type="checkbox" role="switch" data-set="autoNext"></label>
-    </div>
+    </div></details>
 
     <details class="fold"><summary>Topics and language</summary>
       <p>Topics are the buttons at the top of the kids' screen.</p>
@@ -143,9 +143,10 @@
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </div>
   </form>
+  <nav id="pick-chips" class="chipbar" aria-label="Topics"></nav>
   <p id="pick-note" class="note" role="status" hidden></p>
   <button id="pick-topic" class="wide plain" hidden></button>
-  <ul id="pick-list"></ul>
+  <ul id="pick-list" class="list"></ul>
   <button id="pick-more" class="wide plain" hidden>More videos</button>
 </main>
 

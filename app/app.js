@@ -122,7 +122,8 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 // ---------- screens ----------
 
 const VIEWS = ['home', 'find', 'watch', 'parent', 'pick', 'setup'];
-const places = { home: 0, pick: 0 }; // scroll positions before a video was opened
+const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
+history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
@@ -133,6 +134,8 @@ function show(name) {
   $('#pin').value = $('#pin-msg').textContent = '';
 }
 function go(name) {
+  const from = VIEWS.find(v => !$('#' + v).hidden);
+  if (from in places) places[from] = scrollY;
   history.pushState({ v: name }, '');
   show(name);
   scrollTo(0, 0);
@@ -143,7 +146,7 @@ addEventListener('popstate', e => {
   if (v === 'pick' || v === 'parent') {
     show(v === 'pick' && !unlocked ? 'parent' : v);
     if (v === 'pick') scrollTo(0, places.pick);
-    else if (unlocked) { drawPanel(); scrollTo(0, 0); }
+    else if (unlocked) { drawPanel(); scrollTo(0, places.parent); }
     return;
   }
   show(v === 'watch' ? 'home' : v);
@@ -430,7 +433,7 @@ function play(v, list) {
   now = v;
   queue = list;
   if (playerReady) player.loadVideoById(v.id); // first, so the video starts while the page is drawn
-  if (first) { places[$('#pick').hidden ? 'home' : 'pick'] = scrollY; go('watch'); }
+  if (first) go('watch');
   scrollTo(0, 0);
   describe(v);
   const i = list.indexOf(v);
@@ -500,6 +503,7 @@ $('#lock').addEventListener('submit', async e => {
 function drawPanel() {
   $('#pick-first').value = '';
   drawPicks();
+  drawSuggest();
   $('#cats').replaceChildren(...FD.CATEGORIES.map(c => {
     const i = el('input', { type: 'checkbox', checked: S.cats[c.id], onchange: () => { S.cats[c.id] = i.checked; save(); drawHidden(); } });
     i.setAttribute('role', 'switch');
@@ -583,7 +587,7 @@ let pickQuery = '';
 let pickTurn = 0;
 function pickNote(text) { $('#pick-note').textContent = text; $('#pick-note').hidden = !text; }
 
-function pickRow(v) {
+function pickCard(v) {
   const reason = el('small', { className: 'why' });
   const b = el('button', { className: 'pill' });
   const paint = () => {
@@ -594,42 +598,77 @@ function pickRow(v) {
     const r = why(v);
     reason.textContent = r ? 'Hidden from kids: ' + r + '. Add it to show it.' : '';
   };
-  b.onclick = () => { setPick(v, !isPicked(v.id)); paint(); };
+  b.onclick = () => { setPick(v, !isPicked(v.id)); paint(); drawPicks(); };
   paint();
   const look = el('button', { className: 'look', onclick: () => play(v, [v]) }, thumb(v));
   look.setAttribute('aria-label', 'Watch: ' + v.title);
-  return el('li', {}, look, el('div', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), reason, b));
+  return el('li', { className: 'pc' }, look, el('div', { className: 'meta' }, avatar(v),
+    el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), reason), b));
 }
 
-async function pickSearch(q, more) {
+// Ideas on the settings page: a few from each topic already on the phone, so they cost no search.
+async function drawSuggest() {
+  const feeds = topics().filter(t => !t.picks);
+  let lists = feeds.map(t => store.get(feedKey(t[S.lang]))).filter(Boolean);
+  if (!lists.length) lists = [await fetchList(feeds[0][S.lang]).catch(() => null)].filter(Boolean);
+  const rows = lists.map(l => visible(l).filter(v => !isPicked(v.id)));
+  const out = [];
+  for (let i = 0; out.length < 6 && rows.some(r => r[i]); i++) {
+    for (const r of rows) if (r[i] && out.length < 6 && !out.some(v => v.id === r[i].id)) out.push(r[i]);
+  }
+  $('#suggest').replaceChildren(...out.map(pickCard));
+}
+
+function drawPickChips() {
+  $('#pick-chips').replaceChildren(...topics().filter(t => !t.picks).map(t => {
+    const b = el('button', { textContent: t.icon + ' ' + t.name, onclick: () => pickSearch(t[S.lang], false, true) });
+    b.setAttribute('aria-current', String(t[S.lang] === pickQuery));
+    return b;
+  }));
+}
+
+let pickCount = 0;
+async function pickSearch(q, more, fromTopic) {
   const mine = ++pickTurn;
   pickQuery = q;
-  $('#pick-in').value = q;
-  $('#pick-more').disabled = true;
   if (!more) {
+    $('#pick-in').value = fromTopic ? '' : q;
+    const left = $('#pick-chips').scrollLeft;
+    drawPickChips();
+    $('#pick-chips').scrollLeft = left;
     scrollTo(0, 0);
-    $('#pick-list').replaceChildren();
+    $('#pick-list').replaceChildren(...Array.from({ length: 4 }, blank));
     $('#pick-more').hidden = $('#pick-topic').hidden = true;
-    pickNote('Searching…');
+    pickNote('');
   }
+  $('#pick-more').disabled = true;
   const link = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(q);
   try {
     const list = link ? { videos: await details([link[1]]), next: '' } : await fetchList(q, more);
     if (mine !== pickTurn) return;
     // A pasted link may be a Short; only videos that can't be played here are left out.
     const videos = link ? list.videos : list.videos.filter(v => v.ok);
-    $('#pick-list').replaceChildren(...videos.map(pickRow));
+    if (more) $('#pick-list').append(...videos.slice(pickCount).map(pickCard));
+    else $('#pick-list').replaceChildren(...videos.map(pickCard));
+    pickCount = videos.length;
     $('#pick-more').hidden = !list.next;
     const t = $('#pick-topic');
-    t.hidden = !!link || !videos.length;
-    t.disabled = S.topics.includes(q);
-    t.textContent = t.disabled ? '"' + q + '" is on the Home screen' : 'Add "' + q + '" as a topic on Home';
+    t.disabled = topics().some(x => x[S.lang] === q);
+    t.hidden = !!link || !videos.length || t.disabled;
+    t.textContent = 'Add "' + q + '" as a topic on Home';
     pickNote(videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
+    loadAvatars(videos);
   } catch (e) {
-    if (mine === pickTurn) pickNote(MESSAGES[e.message] || MESSAGES.offline);
+    if (mine !== pickTurn) return;
+    if (!more) $('#pick-list').replaceChildren();
+    pickNote(MESSAGES[e.message] || MESSAGES.offline);
   }
   $('#pick-more').disabled = false;
 }
+$('#browse').addEventListener('click', () => {
+  go('pick');
+  pickSearch(topics().find(t => !t.picks)[S.lang], false, true);
+});
 $('#pick-start').addEventListener('submit', e => {
   e.preventDefault();
   const q = $('#pick-first').value.trim();
@@ -650,7 +689,8 @@ $('#pick-topic').addEventListener('click', () => {
   if (!S.topics.includes(pickQuery)) S.topics.push(pickQuery);
   save();
   $('#pick-topic').disabled = true;
-  $('#pick-topic').textContent = '"' + pickQuery + '" is on the Home screen';
+  $('#pick-topic').textContent = 'Added to Home';
+  drawPickChips();
 });
 
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
