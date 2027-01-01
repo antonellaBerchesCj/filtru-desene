@@ -14,29 +14,39 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
-<!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=26">
-<link rel="icon" href="icons/192.png?v=26">
-<link rel="apple-touch-icon" href="icons/180.png?v=26">
+<!-- Raise the v= numbers below whenever app.css, app.js, channels.js or core.js changes, so phones never mix old and new files. -->
+<link rel="manifest" href="manifest.webmanifest?v=29">
+<link rel="icon" href="icons/192.png?v=29">
+<link rel="apple-touch-icon" href="icons/180.png?v=29">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=26">
-<script src="../core.js?v=26" defer></script>
-<script src="config.js?v=26" defer></script>
-<script src="app.js?v=26" defer></script>
+<link rel="stylesheet" href="app.css?v=29">
+<script src="../core.js?v=29" defer></script>
+<script src="config.js?v=29" defer></script>
+<script src="channels.js?v=29" defer></script>
+<script src="app.js?v=29" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=26" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=29" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
     <div class="corner"><button class="icon theme" data-theme-switch></button><button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
   </header>
-  <p class="left-time" hidden></p>
   <nav id="chips" class="chipbar" aria-label="Topics"></nav>
+  <section id="moods" aria-labelledby="moods-head">
+    <h2 id="moods-head">How are you feeling?</h2>
+    <div id="faces"></div>
+    <p id="mood-tip" hidden></p>
+  </section>
+  <div id="directory" hidden></div>
+  <div id="channel-head" hidden>
+    <button class="back" id="all-channels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All channels</button>
+    <div id="channel-now"></div>
+  </div>
   <p id="note" class="note" role="status" hidden></p>
   <div id="list" class="list"></div>
   <button id="more" class="wide plain" hidden>More videos</button>
@@ -56,6 +66,14 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </div>
   </form>
   <ul id="recent"></ul>
+</main>
+
+<main id="breathe" class="view" hidden>
+  <header><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+  <svg id="flower" viewBox="0 0 200 200" aria-hidden="true"><ellipse class="petal" cx="100" cy="48" rx="27" ry="40" transform="rotate(0 100 100)"/><ellipse class="petal" cx="100" cy="48" rx="27" ry="40" transform="rotate(60 100 100)"/><ellipse class="petal" cx="100" cy="48" rx="27" ry="40" transform="rotate(120 100 100)"/><ellipse class="petal" cx="100" cy="48" rx="27" ry="40" transform="rotate(180 100 100)"/><ellipse class="petal" cx="100" cy="48" rx="27" ry="40" transform="rotate(240 100 100)"/><ellipse class="petal" cx="100" cy="48" rx="27" ry="40" transform="rotate(300 100 100)"/><circle cx="100" cy="100" r="25"/><path d="M91 97v3M109 97v3M91 107q9 8 18 0"/></svg>
+  <h1 id="breathe-say" role="status"></h1>
+  <div id="breathe-done" hidden><button class="wide" id="breathe-next">🎵 Calm songs</button><button class="wide plain" id="breathe-again">Breathe again</button></div>
+  <p><b>For grown-ups:</b> if your child is crying, leave videos for later. Stay close, say what you see ("You look sad"), and breathe together.</p>
 </main>
 
 <main id="watch" class="view" hidden>
@@ -131,6 +149,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       </form>
       <p id="limit-msg" class="error" role="status"></p>
       <p id="time-state" role="status"></p>
+      <div class="switches"><label><span>Let the last video finish<small>If it ends within 10 minutes. Children accept a natural ending more easily than a cut. Longer videos stop at once.</small></span><input type="checkbox" role="switch" data-set="finish"></label></div>
       <div class="choices" id="time-acts">
         <button class="pill" data-extra>15 more minutes today</button>
         <button class="pill" data-off>Turn off timer</button>
@@ -149,7 +168,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div>
     <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
     <details class="fold"><summary>Hide a word</summary>
-      <p>Videos with this word in the title, description or tags disappear.</p>
+      <p>Videos with this word in the title, description or tags disappear. Many common words work in both Romanian and English: "vrăjitoare" also hides "witch". Put a word in quotes to hide only that exact word.</p>
       <div data-list="words" data-hint="e.g. spider"></div>
     </details>
     <details class="fold"><summary>Always allowed phrases</summary>

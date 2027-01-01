@@ -67,6 +67,8 @@ TizenBrew is an independent project, not made by Samsung or YouTube.
 | `siren head` | the whole phrase |
 | `👻` | any title with that emoji |
 
+On computers and phones, many common words work in both Romanian and English: `vrăjitoare` also hides `witch`, and the other way round. Words in quotes are not translated. The list is `DICTIONARY` in `core.js`. On the TV, add both words.
+
 Accents and capital letters don't matter. Words of up to 3 letters always match exactly.
 
 ## Limitations
@@ -78,6 +80,9 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The phone app can show ads, even with YouTube Premium.
 - The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.
 - The viewing limit counts only time in this app, separately on each device. App pinning on Android or Guided Access on iPhone keeps children from opening other apps.
+- **How are you feeling?** in the phone app picks videos by mood: movement when full of energy, one minute of slow breathing and then quiet songs when upset, drawing and crafts when playful, stories and science when calm, lullabies when sleepy. The choices follow these findings, as suggestions and not as medical advice: [one minute of guided slow breathing lowers arousal in young children](https://ed.stanford.edu/node/16428), [movement breaks help preschoolers' self-regulation](https://pmc.ncbi.nlm.nih.gov/articles/PMC7764645), [using devices often to calm upset 3 to 5 year-olds goes together with stronger reactions later](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2799042), and [evening screens go together with sleep problems](https://pmc.ncbi.nlm.nih.gov/articles/PMC3124101).
+- When the viewing time is over, the last video may finish if it ends within 10 minutes, and children no longer see a countdown. [Stopping at a natural end goes more smoothly than a two-minute warning](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/). You can turn this off under Viewing time.
+- The **Channels** list in the phone app (`app/channels.js`) is a hand-picked selection, not every children's channel on YouTube. Ages come from Common Sense Media, or Care.com where it has none; the app says when an age is our own estimate. Videos from these channels still go through the filter. Opening a channel doesn't use up a search.
 - The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and the rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.

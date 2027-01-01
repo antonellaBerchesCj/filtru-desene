@@ -36,6 +36,8 @@ function renderList(sec) {
   S[key].forEach((item, i) => {
     const text = item.title || item.id || item;
     const li = el('li', text);
+    const also = key === 'words' && FD.translate(text).name;
+    if (also) li.append(el('small', '+ ' + also));
     const x = el('button', '×', { type: 'button' });
     x.setAttribute('aria-label', 'Remove ' + text);
     x.addEventListener('click', () => { S[key].splice(i, 1); save(); renderList(sec); tryTitle(); });

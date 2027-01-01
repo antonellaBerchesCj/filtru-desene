@@ -3,6 +3,7 @@
 //   spider     -> matches any word starting this way: spider, spiders, spiderweb
 //   "gun"      -> in quotes: only the exact word
 //   up to 3 letters -> always exact
+// A parent's word is also translated between Romanian and English (see DICTIONARY), unless it is in quotes.
 // Accents and capital letters don't matter.
 // The word lists are in several languages on purpose, to match titles in those languages.
 // Category ids are saved in users' settings, so don't rename them.
@@ -107,14 +108,173 @@
   const START = '(?<![\\p{L}\\p{N}])';
   const END = '(?![\\p{L}\\p{N}])';
 
+  const QUOTED = /^["„”“].+["„”“]$/;
   function termToPattern(raw) {
     raw = String(raw || '').trim();
-    const quoted = /^["„”“].+["„”“]$/.test(raw);
+    const quoted = QUOTED.test(raw);
     const t = normalize(raw);
     if (!t) return null;
     if (!/[\p{L}\p{N}]/u.test(t)) return escapeRe(t); // emoji only
     const exact = quoted || t.length <= 3;
     return START + escapeRe(t) + (exact ? END : '[\\p{L}\\p{N}]*');
+  }
+
+  // A small Romanian-English dictionary, so a word typed in one language also hides the other.
+  // Each line: English name; Romanian name; English words; Romanian words (written like filter words).
+  const DICTIONARY = `
+ghost;fantomă;ghost;fantom,stafi,strigoi,👻
+witch;vrăjitoare;witch;vrajitoar,🧙
+wizard;vrăjitor;wizard,sorcerer;vrajitor
+monster;monstru;monster;monstr,👹
+zombie;zombi;zombie;zombi,🧟
+vampire;vampir;vampire;vampir,🧛
+werewolf;vârcolac;werewolf,werewolves;varcolac,pricolici
+skeleton;schelet;skeleton;schelet
+skull;craniu;skull;craniu,cranii,💀
+bones;oase;bones;"oase","oasele"
+demon;demon;demon;demon
+devil;diavol;devil;diavol,"drac","dracul","draci"
+mummy (Egypt);mumie;egyptian mummy,mummies;mumie,mumii
+dragon;dragon;dragon;dragon,balaur,🐉,🐲
+giant;uriaș;giant;urias,"gigant"
+ogre;căpcăun;ogre;capcaun
+goblin;goblin;goblin;goblin
+troll;trol;troll;"trol","trolul","trolii"
+alien;extraterestru;alien;extraterest,👽
+robot;robot;robot;robot,robotei
+creature;creatură;creature;creatur
+beast;bestie;"beast","beasts";bestie,bestii
+clown;clovn;clown;clovn,🤡
+doll;păpușă;"doll","dolls";papus
+puppet;marionetă;puppet;marionet
+scarecrow;sperietoare;scarecrow;sperietoare,sperietori
+mask;mască;"mask","masks";"masca","masti","mastile"
+pirate;pirat;pirate;pirat
+ninja;ninja;ninja;ninja
+mermaid;sirenă;mermaid;"sirena","sirene","sirenele",sirenut
+spider;păianjen;spider;paianjen,🕷
+snake;șarpe;snake;"sarpe","sarpele",serpi,🐍
+shark;rechin;shark;rechin,🦈
+crocodile;crocodil;crocodile,alligator;crocodil,aligator,🐊
+dinosaur;dinozaur;dinosaur;dinozaur,🦖,🦕
+whale;balenă;whale;balen
+octopus;caracatiță;octopus;caracatit,🐙
+scorpion;scorpion;scorpion;scorpion
+insect;insectă;insect,"bug","bugs";insect
+cockroach;gândac;cockroach,"roach",beetle;gandac
+worm;vierme;"worm","worms";"vierme","viermele",viermi
+ant;furnică;"ant","ants";furnic
+bee;albină;"bee","bees";albin
+bat (animal);liliac;"bats",vampire bat;liliac,lilieci,🦇
+rat;șobolan;"rat","rats";sobolan
+mouse;șoarece;"mouse","mice";soarec,soricel
+wolf;lup;wolf,wolves;"lup","lupul","lupi","lupii","lupului",🐺
+bear;urs;"bear","bears";"urs","ursul","ursi","ursii","ursului",ursulet
+lion;leu;lion;"leu","leul","lei","leii","leului",leut
+tiger;tigru;tiger;tigru,tigri
+monkey;maimuță;monkey,gorilla;maimut,goril
+fox;vulpe;"fox","foxes";vulp
+pig;porc;"pig","pigs",piggy;porc,purcel
+dog;câine;"dog","dogs",doggy,puppy,puppies;caine,caini,catel
+cat;pisică;"cat","cats",kitten,"kitty";pisic
+crow;cioară;"crow","crows","raven";cioar,ciori
+owl;bufniță;"owl","owls";bufnit
+frog;broască;"frog","frogs";broasc,broast,broscut
+blood;sânge;blood;sange,sangeros,🩸
+knife;cuțit;knife,knives;cutit,🔪
+gun;pistol;"gun","guns",pistol;pistol,"arma","arme","armele",🔫
+sword;sabie;sword;"sabie","sabia",sabii
+war;război;"war","wars",warfare;razboi,razboai
+fight;bătaie;fight;"bataie","bataia",batai,"lupta","lupte"
+soldier;soldat;soldier;soldat
+bomb;bombă;"bomb","bombs";"bomba","bombe","bombele"
+explosion;explozie;explosion,explode;exploz,explod
+fire;foc;"fire","fires",wildfire;"foc","focul","focuri",incendi
+death;moarte;"death","dead","dies";moarte,"mort","moarta","morti"
+kill;ucide;"kill",killer,killed,killing;ucid,ucis,ucig,omoar,omor
+coffin;sicriu;coffin;sicri,cosciug
+grave;mormânt;"grave","graves",graveyard;mormant,morminte
+cemetery;cimitir;cemetery;cimitir
+haunted;bântuit;haunted;bantuit
+curse;blestem;curse,cursed;blestem
+nightmare;coșmar;nightmare;cosmar
+scary;înfricoșător;scary,"scared",frightening;infricos,inspaimant
+fear;frică;"fear","fears","afraid";"frica","fricos","fricoasa"
+horror;groază;horror;groaza,groaznic
+dark;întuneric;"dark",darkness;intuneric,intunecat
+shadow;umbră;shadow;"umbra","umbre","umbrele"
+hell;iad;"hell";"iad","iadul","iadului"
+magic;magie;magic;magie,magic
+storm;furtună;storm;furtun
+thunder;tunet;thunder;tunet
+earthquake;cutremur;earthquake;cutremur
+volcano;vulcan;volcano;vulcan
+tornado;tornadă;tornado;tornad
+flood;inundație;flood;inundat
+accident;accident;accident,"crash","crashes";accident
+hospital;spital;hospital;spital
+doctor;doctor;doctor;doctor,doctorit
+injection;injecție;injection,syringe;injecti,"seringa",💉
+vaccine;vaccin;vaccin;vaccin
+dentist;dentist;dentist;dentist,stomatolog
+pregnant;gravidă;pregnant;"gravida","gravide",insarcinat
+kiss;sărut;"kiss",kisses,kissing;sarut,pupic,💋
+love;dragoste;"love","lovers";dragoste,"iubire"
+wedding;nuntă;wedding;"nunta","nunti"
+naked;dezbrăcat;"naked","nude";dezbracat
+beer;bere;"beer","beers";"bere","berea"
+alcohol;alcool;alcohol;alcool
+drunk;bețiv;"drunk";"betiv","betivul","betivi"
+cigarette;țigară;cigarette,smoking;tigar,"tigari",fumat
+drugs;droguri;"drug","drugs";"drog","droguri"
+prison;închisoare;prison,"jail";inchisoare,inchisori,puscarie
+thief;hoțul;thief,thieves,robber;"hotul","hotii","hotului"
+police;poliție;police;politi
+prank;farsă;prank;"farsa","farse"
+challenge;provocare;challenge;provocar
+toy;jucărie;"toy","toys";jucari
+unboxing;despachetare;unboxing;despachet
+game;joc;gameplay,gaming,"game","games";"joc","jocul","jocuri",jocuril
+candy;bomboane;candy,candies,sweets;bomboan,dulciuri
+surprise eggs;ouă cu surprize;surprise egg;ou cu surpriz,oua cu surpriz
+princess;prințesă;princess;printes
+superhero;supererou;superhero;supererou,supereroi
+crying;plânge;"cry","cries","crying";plang,"plans"
+toilet;toaletă;toilet,potty;toalet,olita
+poop;caca;"poop","poo";"caca","rahat",💩
+fart;bășini;"fart","farts";"basini","partait"
+vomit;vomă;vomit;"voma",vomit,varsat
+makeup;machiaj;makeup,make up;machiaj
+santa;moș crăciun;"santa",santa claus;mos craciun
+christmas;crăciun;christmas,xmas;craciun
+halloween;halloween;halloween;halloween,🎃
+`.trim().split('\n').map(line => {
+    const [en, ro, enWords, roWords] = line.split(';');
+    return { en, ro, enWords: enWords.split(','), roWords: roWords.split(',') };
+  });
+
+  // What else a typed word stands for: { words: to hide too, name: what to show the parent }.
+  // A word in quotes means exactly that word, so it is not translated.
+  function translate(raw) {
+    const none = { words: [], name: '' };
+    raw = String(raw || '').trim();
+    const w = normalize(raw);
+    if (!w || QUOTED.test(raw)) return none;
+    const hit = t => {
+      const c = normalize(t);
+      return w === c || (!QUOTED.test(t) && c.length > 3 && w.startsWith(c) && w.length - c.length <= 5);
+    };
+    const words = [];
+    const names = [];
+    for (const d of DICTIONARY) {
+      const inEn = normalize(d.en) === w || d.enWords.some(hit);
+      const inRo = normalize(d.ro) === w || d.roWords.some(hit);
+      if (!inEn && !inRo) continue;
+      words.push(...d.enWords, ...d.roWords);
+      const name = inRo ? d.en : d.ro;
+      if (normalize(name) !== w) names.push(name);
+    }
+    return { words: [...new Set(words)].filter(t => normalize(t) !== w), name: names.join(', ') };
   }
 
   function union(terms) {
@@ -139,7 +299,7 @@
 
   function createMatcher(settings) {
     const s = withDefaults(settings);
-    const terms = [...s.words];
+    const terms = [...s.words, ...s.words.flatMap(w => translate(w).words)];
     for (const c of CATEGORIES) if (s.cats[c.id]) terms.push(...c.words);
     const bad = union(terms);
     const exc = union([...BUILTIN_EXCEPTIONS, ...s.exceptions]);
@@ -193,7 +353,7 @@
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  const FD = { CATEGORIES, DEFAULTS, withDefaults, normalize, normHandle, createMatcher, hashPin };
+  const FD = { CATEGORIES, DEFAULTS, withDefaults, normalize, normHandle, translate, createMatcher, hashPin };
   root.FD = FD;
   if (typeof module !== 'undefined' && module.exports) module.exports = FD;
 })(globalThis);

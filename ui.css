@@ -37,6 +37,7 @@ button.plain { background: transparent; color: var(--act); }
 button.small { padding: 4px 10px; font-size: 14px; white-space: nowrap; }
 :focus-visible { outline: 3px solid #f2a516; outline-offset: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 10px 0 0; }
+.chips small { color: var(--soft); margin-left: 4px; }
 .chips li { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 2px 4px 2px 12px; overflow-wrap: anywhere; }
 .chips button { border: 0; background: transparent; color: var(--soft); padding: 4px 8px; font-size: 18px; line-height: 1; }
 .verdict { font-weight: 600; min-height: 24px; margin: 8px 0 0; }

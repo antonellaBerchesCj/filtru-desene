@@ -5,12 +5,27 @@ const COLORS = ['#f5c62c', '#4cc5d8', '#73c864', '#e58ac9', '#f28a6b', '#8fa8f5'
 const PREFIX = 'feed:ro:';
 const TOPICS = [
   { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
+  { name: 'Channels', icon: '📺', q: '', directory: true }, // the list in channels.js
   { name: 'Songs', icon: '🎵', q: 'cântece pentru copii' },
   { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
   { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn', keepPlaying: true },
   { name: 'Cars', icon: '🚗', q: 'desene animate cu mașini pentru copii' },
   { name: 'Animals', icon: '🐻', q: 'animale pentru copii' },
   { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii' }
+];
+// The faces on the kids' screen. Each mood uses a search (q), some channels from channels.js, or both.
+// The tip is for the grown-up. README.md says what the choices are based on.
+const MOODS = [
+  { key: 'energy', name: 'Full of energy', face: '🤩', q: 'cântece pentru copii cu mișcare și dans', channels: ['Cosmic Kids Yoga'],
+    tip: 'Dance and move first. A calm story fits better afterwards.' },
+  { key: 'upset', name: 'Upset', face: '😣', q: 'calm down songs for kids', breathe: true,
+    tip: 'Slow, quiet songs. Listen together if you can.' },
+  { key: 'playful', name: 'Playful', face: '😄', channels: ['Art for Kids Hub', 'Mister Maker', 'Super Simple Songs'],
+    tip: 'Watch one, then try it for real with paper, crayons or a song.' },
+  { key: 'calm', name: 'Calm', face: '😌', channels: ['Povești Animate', 'HeyKids stories', 'Pocoyo', 'Storyline Online', 'Nat Geo Kids', 'SciShow Kids'],
+    tip: 'A good moment for a story or something new. Talk about it together.' },
+  { key: 'sleepy', name: 'Sleepy', face: '😴', q: TOPICS.find(t => t.keepPlaying).q, keepPlaying: true,
+    tip: 'Turn the screen face down and just listen.' }
 ];
 
 // ---------- storage ----------
@@ -23,7 +38,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, limit: 0, theme: '' };
+const OWN = { key: '', picks: [], topics: [], hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, limit: 0, theme: '' };
 const load = raw => ({ ...OWN, ...FD.withDefaults(raw) });
 let S = load(store.get('settings'));
 let matcher = FD.createMatcher(S);
@@ -112,6 +127,23 @@ async function searchPage(q, token) {
   const r = await api('search', p);
   return { ids: (r.items || []).map(i => i.id.videoId).filter(Boolean), next: r.nextPageToken || '' };
 }
+// "channel:UC..." instead of search words means the newest videos of that channel. This doesn't count as a search.
+const channelOf = q => (/^channel:(UC.+)$/.exec(q) || [])[1] || '';
+async function uploadsPage(channel, token) {
+  const p = { part: 'contentDetails', playlistId: 'UU' + channel.slice(2), maxResults: 50, fields: 'nextPageToken,items/contentDetails/videoId' };
+  if (token) p.pageToken = token;
+  const r = await api('playlistItems', p);
+  return { ids: (r.items || []).map(i => i.contentDetails.videoId), next: r.nextPageToken || '' };
+}
+// A mood mixes its search with the newest videos of its channels: two from the search, one from the channels.
+const moodOf = q => MOODS.find(m => 'mood:' + m.key === q);
+async function moodPage(mood) {
+  const channels = (window.SHOO_CHANNELS || []).filter(c => (mood.channels || []).includes(c.name) && channelShown(c)).map(c => c.id);
+  const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels)]);
+  const ids = [];
+  for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += 2), ...own.slice(b, b += 1));
+  return { ids, next: found.next, used: channels };
+}
 // A channel's own videos don't count as a search.
 async function channelPage(channels) {
   const rows = await Promise.all(channels.map(c => api('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.slice(2), maxResults: 25, fields: 'items/contentDetails/videoId' })
@@ -125,15 +157,17 @@ async function load1(k, q, more) {
   const old = savedFeed(q);
   if (more && !(old && hasMore(old))) return old;
   if (!more && isFresh(old)) return old;
-  const list = more ? { ...old, used: [...(old.used || [])] } : { at: Date.now(), next: '', used: [], videos: [] };
+  const list = more ? { ...old, used: [...(old.used || [])] } : { at: Date.now(), next: '', used: channelOf(q) ? [channelOf(q)] : [], videos: [] };
   const channels = more ? channelsLeft(old).slice(0, 4) : [];
   let ids;
   if (channels.length) {
     ids = await channelPage(channels);
     list.used.push(...channels);
   } else {
-    const r = await searchPage(q, list.next);
+    const mood = moodOf(q);
+    const r = await (channelOf(q) ? uploadsPage(channelOf(q), list.next) : !mood ? searchPage(q, list.next) : more ? searchPage(mood.q, list.next) : moodPage(mood));
     ids = r.ids;
+    if (r.used) list.used.push(...r.used);
     list.next = r.next;
   }
   const have = new Set(list.videos.map(v => v.id));
@@ -164,14 +198,15 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'watch', 'timeup', 'parent', 'settings', 'pick', 'setup'];
+const VIEWS = ['home', 'find', 'breathe', 'watch', 'timeup', 'parent', 'settings', 'pick', 'setup'];
 const FOR_PARENTS = ['parent', 'settings', 'pick'];
 const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
   if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
-  if (['home', 'find', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
+  if (['home', 'find', 'breathe', 'watch'].includes(name) && timeIsUp()) name = 'timeup';
+  if (name !== 'breathe') stopBreathing();
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') { stop(); setFull(false); if ($('#hide-box').open) $('#hide-box').close(); }
   if (name === 'parent' || name === 'settings') $('#toast').hidden = true;
@@ -206,6 +241,15 @@ addEventListener('popstate', e => {
   }
   show(v === 'watch' ? 'home' : v);
   if ($('#home').hidden) return;
+  if (topic >= 0 && topics()[topic].directory) { // between the channel list and one channel
+    const q = e.state && e.state.channel ? 'channel:' + e.state.channel : '';
+    if (q !== query) {
+      query = q;
+      render();
+      scrollTo(0, q ? 0 : listPlace);
+      return;
+    }
+  }
   if (drawn === signature()) scrollTo(0, places.home); // same list as before, back to the same spot
   else { scrollTo(0, 0); render(); }
 });
@@ -226,23 +270,83 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
-const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t }))];
+const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
+  ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
+
 
 function drawChips() {
   const key = topics().map(t => t.name).join('|');
   const box = $('#chips');
   if (box.dataset.key !== key) {
     box.dataset.key = key;
-    box.replaceChildren(...topics().map((t, i) => el('button', { textContent: t.icon + ' ' + t.name, onclick: () => openTopic(i) })));
+    box.replaceChildren(...topics().filter(t => !t.mood).map((t, i) => el('button', { textContent: t.icon + ' ' + t.name, onclick: () => openTopic(i) })));
     box.scrollLeft = 0;
   }
   [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
+  drawMoods();
   $('#to-search').hidden = !S.search;
   $('#bar-form').style.visibility = S.search ? '' : 'hidden';
   $('#bar-in').value = topic < 0 ? query : '';
 }
 
+function drawMoods() {
+  const on = topic >= 0 && topics()[topic];
+  $('#moods').hidden = !on || !!on.directory;
+  $('#faces').replaceChildren(...MOODS.map(m => {
+    const b = el('button', { onclick: () => openMood(m) }, el('span', { textContent: m.face, ariaHidden: 'true' }), m.name);
+    b.setAttribute('aria-pressed', String(on.key === m.key));
+    return b;
+  }));
+  $('#mood-tip').textContent = on && on.tip || '';
+  $('#mood-tip').hidden = !(on && on.tip);
+}
+function openMood(m) {
+  if (m.breathe) { go('breathe'); breathe(); }
+  else openTopic(topics().findIndex(t => t.key === m.key));
+}
+
+// One minute of slow breathing. Each breath colours one petal.
+const BREATHS = 6, IN = 4000, OUT = 6000;
+let breath = 0; // timer
+function stopBreathing() { clearTimeout(breath); }
+function breathe() {
+  stopBreathing();
+  const flower = $('#flower');
+  const petals = [...flower.querySelectorAll('.petal')];
+  petals.forEach(p => { p.style.fill = ''; });
+  $('#breathe-done').hidden = true;
+  flower.className.baseVal = '';
+  let n = 0;
+  const inhale = () => {
+    if (n === BREATHS) {
+      flower.className.baseVal = 'in';
+      $('#breathe-say').textContent = 'Well done!';
+      $('#breathe-done').hidden = false;
+      return;
+    }
+    $('#breathe-say').textContent = 'Smell the flower';
+    flower.className.baseVal = 'in';
+    breath = setTimeout(() => {
+      $('#breathe-say').textContent = 'Blow softly';
+      flower.className.baseVal = 'out';
+      petals[n].style.fill = COLORS[n];
+      n++;
+      breath = setTimeout(inhale, OUT);
+    }, IN);
+  };
+  $('#breathe-say').textContent = 'Breathe with the flower';
+  breath = setTimeout(inhale, 1500);
+}
+$('#breathe-again').addEventListener('click', breathe);
+$('#breathe-next').addEventListener('click', () => {
+  topic = topics().findIndex(t => t.breathe);
+  query = topics()[topic].q;
+  places.home = 0;
+  history.back(); // returns to home, which draws the songs
+});
+
 function openTopic(i) {
+  if (history.state && history.state.channel) history.replaceState({ v: 'home' }, '');
   topic = i;
   query = topics()[i].q;
   scrollTo(0, 0);
@@ -258,6 +362,37 @@ const MESSAGES = {
   quota: "Today's searches are used up. New ones come tomorrow. Topics you opened before still work.",
   key: 'YouTube did not accept the key. A parent can change it in settings.'
 };
+
+// ---------- channel list ----------
+
+const channelShown = c => !matcher.video({ id: '', title: c.name, channel: c.title || c.name, channelId: c.id, keywords: [], description: '', handle: '' });
+function channelBox(c, tag, props) {
+  return el(tag, { className: 'ch', ...props }, avatar({ channel: c.name, channelId: c.id }),
+    el('span', {}, el('b', { textContent: c.name }), el('span', { textContent: c.about }),
+      el('small', { textContent: c.lang + (c.guess ? ', age is our estimate' : '') })),
+    el('span', { className: 'from', textContent: c.age + '+', title: 'From ' + c.age + ' years' }));
+}
+function drawDirectory() {
+  const all = (window.SHOO_CHANNELS || []).filter(channelShown);
+  const ages = [...new Set(all.map(c => c.age))].sort((a, b) => a - b);
+  $('#directory').replaceChildren(
+    el('p', { textContent: 'The number is the age each channel is good from. Tap a channel to see its videos.' }),
+    ...ages.flatMap(a => [
+      el('h2', { textContent: 'From ' + a + ' years' }),
+      el('div', { className: 'chs' }, ...all.filter(c => c.age === a).map(c => channelBox(c, 'button', { onclick: () => openChannel(c) })))
+    ]));
+  drawn = signature();
+  loadAvatars(all.map(c => ({ channelId: c.id })));
+}
+let listPlace = 0; // where the channel list was scrolled
+function openChannel(c) {
+  listPlace = scrollY;
+  history.pushState({ v: 'home', channel: c.id }, '');
+  query = 'channel:' + c.id;
+  scrollTo(0, 0);
+  render();
+}
+$('#all-channels').addEventListener('click', () => history.back());
 
 // ---------- cards ----------
 
@@ -332,7 +467,7 @@ function draw(list, append) {
   $('#more').hidden = !more;
   busy($('#more'), false);
   auto = more;
-  say(current.length ? '' : 'Nothing to show here. Try something else.');
+  say(current.length ? '' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : 'Nothing to show here. Try something else.');
   drawn = signature();
   loadAvatars(current);
   if (auto) setTimeout(() => { if (auto && !$('#home').hidden && $('#more').getBoundingClientRect().top < innerHeight + 900) addMore(); }, 250);
@@ -345,6 +480,19 @@ async function render() {
   drawChips();
   drawTime();
   $('#more').hidden = true;
+  const inList = topic >= 0 && !!topics()[topic].directory;
+  const one = inList && (window.SHOO_CHANNELS || []).find(c => c.id === channelOf(query) && channelShown(c));
+  if (inList && !one) query = '';
+  $('#directory').hidden = !inList || !!one;
+  $('#channel-head').hidden = !one;
+  if (one) $('#channel-now').replaceChildren(channelBox(one, 'div'));
+  if (inList && !one) {
+    $('#list').replaceChildren();
+    say('');
+    drawDirectory();
+    idle(warmUp);
+    return;
+  }
   if (topic < 0 && matcher.text(query)) { $('#list').replaceChildren(); say("Let's search for something else."); return; }
   say('');
   if (topic >= 0 && topics()[topic].picks) { // chosen by the parent, already on the phone
@@ -418,7 +566,7 @@ async function warmUp() {
   Object.keys(localStorage).filter(k => /^(list|feed:en):/.test(k)).forEach(k => localStorage.removeItem(k)); // lists from older versions
   startPlayer().catch(() => {});
   if (navigator.connection && navigator.connection.saveData) return;
-  for (const t of topics().filter(t => !t.picks).slice(0, 10)) {
+  for (const t of topics().filter(t => t.q && !t.mood).slice(0, 10)) {
     try { await fetchList(t.q); } catch (e) { return; }
   }
 }
@@ -495,7 +643,7 @@ function startPlayer() {
     player = new YT.Player(frame, {
       events: {
         onReady: e => { playerReady = true; if (now) e.target.loadVideoById(now.id); },
-        onStateChange: e => { if (e.data === 0 && now && (S.autoNext || queue.keepPlaying)) skip(queue.keepPlaying); },
+        onStateChange: e => { if (e.data === 0 && lastOne && lastOne === now) endTime(); else if (e.data === 0 && now && (S.autoNext || queue.keepPlaying)) skip(queue.keepPlaying); },
         onError: () => { if (now) skip(); }
       }
     });
@@ -562,6 +710,7 @@ function keepPlace() {
 }
 function stop() {
   keepPlace();
+  lastOne = null;
   now = null;
   if (playerReady) player.stopVideo();
 }
@@ -681,8 +830,6 @@ const minutes = s => { const m = Math.ceil(Math.max(0, Math.round(s * 10) / 10) 
 function drawTime() {
   const left = secondsLeft();
   const text = !S.limit ? '' : left > 0 ? minutes(left) + ' left today' : "Today's time is over";
-  $('.left-time').textContent = text;
-  $('.left-time').hidden = !S.limit;
   $('#time-now').hidden = !S.limit;
   $('#time-now span').textContent = text;
   $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now.';
@@ -728,6 +875,7 @@ $('#stop-now').addEventListener('click', () => {
 // Removing the player also closes a full-screen video.
 function endTime() {
   keepPlace();
+  lastOne = null;
   now = null;
   if (player && player.destroy) player.destroy();
   player = null;
@@ -736,6 +884,11 @@ function endTime() {
   $('.frame').replaceChildren(el('div', { id: 'player' }));
   show('timeup');
 }
+
+// When the time runs out, a video that ends soon may finish: a natural ending is easier to accept than a cut.
+const FINISH = 600; // seconds
+let lastOne = null; // the video that may finish
+const mayFinish = () => S.finish && now && now.time - player.getCurrentTime() <= FINISH;
 
 let lastTick = 0;
 let wasPlaying = false;
@@ -748,14 +901,14 @@ setInterval(() => {
     w.seconds += Math.min(90, Math.max(0, (t - lastTick) / 1000));
     store.set('watched', w);
     const left = secondsLeft();
-    for (const m of [5, 1]) if (before > m * 60 && left <= m * 60 && left > 0) toast(m === 1 ? 'One more minute' : m + ' more minutes');
-    if (left <= 0) endTime();
+    if (before > 0 && left <= 0 && mayFinish()) lastOne = now;
+    if (left <= 0 && (lastOne !== now || left <= -FINISH)) endTime();
     else if (Math.ceil(before / 60) !== Math.ceil(left / 60)) drawTime();
   }
   lastTick = t;
   wasPlaying = playing;
   const over = timeIsUp();
-  if (over && ['home', 'find', 'watch'].some(v => !$('#' + v).hidden)) endTime();
+  if (over && (['home', 'find', 'breathe'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(lastOne && lastOne === now)))) endTime();
   if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
 }, 1000);
 
@@ -816,11 +969,17 @@ function drawList(box) {
     drawList(box);
     drawHidden();
     box.querySelector('input').focus();
+    if (key === 'words') {
+      const also = FD.translate(v).name;
+      box.append(el('p', { className: 'done', textContent: also ? 'Hidden in both languages: ' + v + ' and ' + also + '.'
+        : /["„”“]/.test(v) ? 'Only the exact word ' + v + ' is hidden.' : 'Added. This word is not in the dictionary, so add its translation yourself if you need it.' }));
+    }
   });
   const chips = S[key].map((t, i) => {
     const x = el('button', { type: 'button', textContent: '×', onclick: () => { S[key].splice(i, 1); save(); if (key === 'topics') restart(); drawList(box); drawHidden(); } });
     x.setAttribute('aria-label', 'Remove ' + t);
-    return el('li', {}, t, x);
+    const also = key === 'words' && FD.translate(t).name;
+    return el('li', {}, t, ...(also ? [el('small', { textContent: '+ ' + also })] : []), x);
   });
   box.replaceChildren(form, el('ul', { className: 'chips' }, ...chips));
 }
@@ -914,7 +1073,7 @@ function pickCard(v) {
 
 // Ideas on the settings page: a few from each topic already on the phone, so they cost no search.
 async function drawSuggest() {
-  const sources = topics().filter(t => !t.picks);
+  const sources = topics().filter(t => t.q && !t.mood);
   let lists = sources.map(t => savedFeed(t.q)).filter(Boolean);
   if (!lists.length) lists = [await fetchList(sources[0].q).catch(() => null)].filter(Boolean);
   const rows = lists.map(l => visible(l).filter(v => !isPicked(v.id)));
@@ -927,7 +1086,7 @@ async function drawSuggest() {
 }
 
 function drawPickChips() {
-  $('#pick-chips').replaceChildren(...topics().filter(t => !t.picks).map(t => {
+  $('#pick-chips').replaceChildren(...topics().filter(t => t.q && !t.mood).map(t => {
     const b = el('button', { textContent: t.icon + ' ' + t.name, onclick: () => pickSearch(t.q, false, true) });
     b.setAttribute('aria-current', String(t.q === pickQuery));
     return b;
@@ -976,7 +1135,7 @@ async function pickSearch(q, more, fromTopic) {
 }
 $('#browse').addEventListener('click', () => {
   go('pick');
-  pickSearch(topics().find(t => !t.picks).q, false, true);
+  pickSearch(topics().find(t => t.q).q, false, true);
 });
 $('#pick-start').addEventListener('submit', e => {
   e.preventDefault();
