@@ -118,6 +118,7 @@ p { margin: 0 0 12px; }
 .back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: inherit; font-weight: 600; min-height: 44px; padding: 0 18px 0 8px; }
 .stage .back:focus-visible, .stage .icon:focus-visible { outline-color: #a9b6ff; outline-offset: -3px; }
 .stagebar { display: flex; justify-content: space-between; }
+.stagebar .corner { position: absolute; top: env(safe-area-inset-top); right: 12px; } /* the corner of the page, as on Home */
 #full-off { display: none; }
 .frame { aspect-ratio: 16/9; background: #000; }
 .frame iframe, .frame > div { width: 100%; height: 100%; display: block; border: 0; }
@@ -222,10 +223,12 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   .stage .back:focus-visible, .stage .icon:focus-visible { outline-color: var(--act); }
   .frame { border-radius: 12px; overflow: hidden; }
   .stagebar .back { padding-left: 0; }
-  .stagebar .corner { margin-right: -10px; } /* the icon itself lines up with the video */
+  #watch { position: relative; }
+  .stagebar .back { min-height: 56px; }
+  .stagebar .corner { top: 6px; right: 16px; }
   .now { padding: 16px 0; }
   .now h1 { font-size: 21px; }
-  #next { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 44px 0 0; }
+  #next { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 56px 0 0; }
   #next .card { display: flex; gap: 10px; contain-intrinsic-size: auto 95px; }
   #next .thumb { width: 168px; flex: none; border-radius: 8px; }
   #next .meta { padding: 0; flex: 1; min-width: 0; }
@@ -237,7 +240,7 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   #watch { display: block; padding: 0 0 24px; }
   .stage { display: flex; position: static; background: #000; color: #fff; }
   .stagebar { flex-direction: column; justify-content: flex-start; gap: 8px; }
-  .stagebar .corner { flex-direction: column; margin: 0; }
+  .stagebar .corner { position: static; flex-direction: column; }
   .stagebar { width: auto; margin: 0; }
   .frame { height: 100vh; width: auto; flex: 1; aspect-ratio: auto; border-radius: 0; }
 }
