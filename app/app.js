@@ -794,8 +794,9 @@ async function drawSuggest() {
   if (!lists.length) lists = [await fetchList(sources[0].q).catch(() => null)].filter(Boolean);
   const rows = lists.map(l => visible(l).filter(v => !isPicked(v.id)));
   const out = [];
-  for (let i = 0; out.length < 6 && rows.some(r => r[i]); i++) {
-    for (const r of rows) if (r[i] && out.length < 6 && !out.some(v => v.id === r[i].id)) out.push(r[i]);
+  // Enough for a wide screen; smaller screens show only the first ones (see app.css).
+  for (let i = 0; out.length < 24 && rows.some(r => r[i]); i++) {
+    for (const r of rows) if (r[i] && out.length < 24 && !out.some(v => v.id === r[i].id)) out.push(r[i]);
   }
   $('#suggest').replaceChildren(...out.map(pickCard));
 }

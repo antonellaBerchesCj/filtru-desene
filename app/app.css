@@ -160,7 +160,13 @@ input[role=switch]:checked::after { transform: translateX(22px); }
 .log button { border: 2px solid var(--act); background: none; color: var(--act); border-radius: 12px; font-weight: 700; min-height: 44px; padding: 0 14px; }
 
 @media (min-width: 620px) {
-  .duo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* parents' pages use the whole width; only the PIN and setup forms stay narrow */
+  #parent, #settings { max-width: none; padding-left: 24px; padding-right: 24px; }
+  .duo { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 16px; }
+  #pick-start, #browse { max-width: 720px; }
+  #browse { margin: 24px auto; }
+  #picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 40px; }
+  #time-now { width: fit-content; }
   .list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px 16px; padding: 8px 16px; max-width: 2000px; margin: 0 auto; }
   .thumb { border-radius: 12px; }
   .meta { padding: 12px 0 0; }
@@ -171,7 +177,14 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   .topbar { padding-left: 16px; padding-right: 16px; }
   .dock { display: none; }
 }
+@media (max-width: 619px) { .duo .pc:nth-child(n+7) { display: none; } }
+@media (min-width: 620px) and (max-width: 999px) { .duo .pc:nth-child(n+13) { display: none; } }
+@media (min-width: 860px) {
+  /* each column grows on its own, so opening one section leaves no gaps in the others */
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 0 48px; align-items: start; }
+}
 @media (min-width: 1000px) {
+  .duo { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   #watch { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; max-width: 1700px; margin: 0 auto; padding: 0 24px 24px; align-items: start; }
   #watch .main { display: block; }
   .stage { position: static; background: none; color: var(--ink); }

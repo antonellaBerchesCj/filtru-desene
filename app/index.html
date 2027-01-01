@@ -15,20 +15,20 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/192.png">
-<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="manifest" href="manifest.webmanifest?v=11">
+<link rel="icon" href="icons/192.png?v=11">
+<link rel="apple-touch-icon" href="icons/180.png?v=11">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=9">
-<script src="../core.js?v=9" defer></script>
-<script src="config.js?v=9" defer></script>
-<script src="app.js?v=9" defer></script>
+<link rel="stylesheet" href="app.css?v=11">
+<script src="../core.js?v=11" defer></script>
+<script src="config.js?v=11" defer></script>
+<script src="app.js?v=11" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=11" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -109,6 +109,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <main id="settings" class="view sheet" hidden>
   <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
   <h1>Settings</h1>
+  <div class="columns">
+    <div>
     <details class="fold" id="time-box"><summary>Viewing time</summary>
       <p>How long children can watch each day on this device. When the time is over, videos stop until the next day.</p>
       <div id="limits" class="choices" role="group" aria-label="Minutes a day"></div>
@@ -126,29 +128,32 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <details class="fold" id="theme-box"><summary>Background</summary>
       <div id="themes" class="choices" role="group" aria-label="Background"></div>
     </details>
-    <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
-    <details class="fold"><summary>Hide a word</summary>
-      <p>Videos with this word in the title, description or tags disappear.</p>
-      <div data-list="words" data-hint="e.g. spider"></div>
-    </details>
     <details class="fold"><summary>Kids' screen</summary><div class="switches">
       <label><span>Only videos marked "made for kids"<small>The video's creator sets this mark on YouTube.</small></span><input type="checkbox" role="switch" data-set="onlyKids"></label>
       <label><span>Children can search</span><input type="checkbox" role="switch" data-set="search"></label>
       <label><span>Play the next video automatically</span><input type="checkbox" role="switch" data-set="autoNext"></label>
     </div></details>
-
-    <details class="fold"><summary>Topics</summary>
-      <p>Topics are the buttons at the top of the kids' screen.</p>
-      <div data-list="topics" data-hint="e.g. Paw Patrol"></div>
+    </div>
+    <div>
+    <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
+    <details class="fold"><summary>Hide a word</summary>
+      <p>Videos with this word in the title, description or tags disappear.</p>
+      <div data-list="words" data-hint="e.g. spider"></div>
+    </details>
+    <details class="fold"><summary>Always allowed phrases</summary>
+      <p>For example "monster truck", if you hide monsters but not trucks.</p>
+      <div data-list="exceptions" data-hint="e.g. monster truck"></div>
     </details>
     <details class="fold"><summary>Hidden channels</summary>
       <p>Open a video and tap Hide, or type the channel's exact name.</p>
       <div data-list="channels" data-hint="Channel name"></div>
     </details>
     <details class="fold" id="hidden-box"><summary>What was hidden</summary><ul id="hidden" class="log"></ul></details>
-    <details class="fold"><summary>Always allowed phrases</summary>
-      <p>For example "monster truck", if you hide monsters but not trucks.</p>
-      <div data-list="exceptions" data-hint="e.g. monster truck"></div>
+    </div>
+    <div>
+    <details class="fold"><summary>Topics</summary>
+      <p>Topics are the buttons at the top of the kids' screen.</p>
+      <div data-list="topics" data-hint="e.g. Paw Patrol"></div>
     </details>
     <details class="fold"><summary>Set up another phone</summary>
       <p>The setup link copies these settings and your YouTube key. Send it only to your own phones.</p>
@@ -160,6 +165,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <p id="pin-done" class="done" role="status"></p>
       <button id="rekey" class="wide plain">Change YouTube key</button>
     </details>
+    </div>
+  </div>
 </main>
 
 <main id="timeup" class="view" hidden>
