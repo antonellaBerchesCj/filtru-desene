@@ -65,20 +65,26 @@ function joinChannels() {
 let none = null; // whether no channel is checked, worked out when needed
 const KINDS = { Songs: '🎵', Cartoons: '🎬', Stories: '📖', Christian: '🕊️', 'Arts and activities': '🎨', 'Letters and numbers': '🔤', Lessons: '🎒', 'Science and nature': '🔬', 'Curious facts': '💡' };
 
-// The faces on the kids' screen. Each mood uses a search (q), some channels from channels.js, or both.
-// The tip is for the grown-up. README.md says what the choices are based on.
+// The faces on the kids' screen. Each feeling mixes a search (q) with the newest videos of a few channels from channels.js.
+// gentle: leaves out fast channels and titles about fights, tears or monsters. short: nothing longer than MOOD_SHORT.
+// stop: the next video waits, even when it usually starts by itself. breathe: starts with the flower.
 const MOODS = [
-  { key: 'energy', name: 'Full of energy', face: '🤩', q: 'cântece pentru copii cu mișcare și dans', channels: ['Cosmic Kids Yoga'],
-    tip: 'Dance and move first. A calm story fits better afterwards.' },
-  { key: 'upset', name: 'Upset', face: '😣', q: 'calm down songs for kids', breathe: true,
-    tip: 'Slow, quiet songs. Listen together if you can.' },
-  { key: 'playful', name: 'Playful', face: '😄', channels: ['Art for Kids Hub', 'Mister Maker', 'Super Simple Songs'], spare: 'activități creative lucru manual pentru copii',
-    tip: 'Watch one, then try it for real with paper, crayons or a song.' },
-  { key: 'calm', name: 'Calm', face: '😌', channels: ['Povești Animate', 'HeyKids – Desene animate și povești', 'Pocoyo România', 'Storyline Online', 'Nat Geo Kids', 'SciShow Kids'], spare: TOPICS.find(t => t.name === 'Stories').q,
-    tip: 'A good moment for a story or something new. Talk about it together.' },
-  { key: 'sleepy', name: 'Sleepy', face: '😴', q: TOPICS.find(t => t.keepPlaying).q, keepPlaying: true,
-    tip: 'Turn the screen face down and just listen.' }
+  { key: 'energy', name: 'Full of energy', face: '🤩', q: 'cântece pentru copii cu mișcare și dans', channels: ['Cosmic Kids Yoga', 'GoNoodle', 'Danny Go!', 'The Learning Station'] },
+  { key: 'playful', name: 'Playful', face: '😆', q: 'ghicitori cu animale pentru copii', channels: ['Hey Duggee', 'Pocoyo România', 'Steve and Maggie', 'Turn & Learn'] },
+  { key: 'curious', name: 'Curious', face: '🤔', q: 'de ce curiozități pentru copii', channels: ['SciShow Kids', 'Nat Geo Kids', 'Why & Wow? – Română', 'Fixiki', 'Academia lui Rio'] },
+  { key: 'bored', name: 'Bored', face: '😒', q: 'activități creative lucru manual pentru copii', channels: ['Art for Kids Hub', 'Mister Maker', 'Super Simple Draw!', 'PitiClic'] },
+  { key: 'sad', name: 'Sad', face: '😢', gentle: true, q: 'poveste despre prietenie pentru copii', channels: ['Little Bear', 'Sarah and Duck', 'Bobiță și Buburuză', 'Povești cu FLOvsDYA'] },
+  { key: 'upset', name: 'Upset', face: '😤', gentle: true, breathe: true, q: 'calm down songs for kids', channels: [] },
+  { key: 'worried', name: 'Worried', face: '😟', gentle: true, q: 'prima zi de grădiniță poveste pentru copii', channels: ['Purcelușa Peppa', 'Peppa Pig', 'Puffin Rock'] },
+  { key: 'calm', name: 'Calm', face: '😌', gentle: true, q: 'pictăm și modelăm cu plastilină pentru copii', channels: ['Storyline Online', 'Poveștile Elenei', 'Super Simple Draw!', 'Monterey Bay Aquarium Kids'] },
+  { key: 'sleepy', name: 'Sleepy', face: '😴', gentle: true, short: true, stop: true, q: 'poveste de noapte bună pentru copii', channels: ['Povești cu FLOvsDYA', 'Poveștile Elenei', 'Sarah and Duck'] }
 ];
+const MOOD_SHORT = 20 * 60;
+const NOT_GENTLE = /\b(?:fight\w*|battles?|cry(?:ing)?|cries|scream\w*|tantrums?|scary|spooky|monsters?|zombies?|ghosts?|witch\w*|halloween|ceart\w*|cert(?:a|at|uri)|batai\w*|plang\w*|tip(?:a|and|ete)|monstr\w*|fantom\w*|vrajito\w*|pele(?:a|as|an)|llora\w*|grit(?:a|os?)|fantasmas?|brujas?|litig\w*|piang\w*|mostr[oi]|streiten|streit|weint?|weinen|gespenst\w*|hexen?|disput\w*|pleur\w*|fantomes?|sorcieres?|veszeked\w*|sir(?:as|nak)|szorny\w*|kisertet\w*|boszorkany\w*)\b/;
+function moodFits(mood, v) {
+  if (mood.short && v.time > MOOD_SHORT) return false;
+  return !mood.gentle || !((CHANNEL.get(v.channelId) || {}).fast || NOT_GENTLE.test(FD.normalize(v.title)));
+}
 
 // What the child likes, from hobbies.js. Up to MAX_LIKES hobbies, each with its own list of videos.
 const GROUPS = window.SHOO_HOBBIES || [];
@@ -219,10 +225,10 @@ function docMood(key) {
     fits: v => { const c = (CHANNEL.get(v.channelId) || {}).name, t = FD.normalize(v.title); return themes.some(x => x.only.includes(c) || x.words.test(t)); } };
 }
 // When few channels speak the chosen language, a search in that language fills the list.
-const moodSearch = (mood, channels) => mood.q || (speech() && channels.length < 4 ? mood.spare || (mood.ages ? mood.ages.every(l => l > 2) ? DOC_SEARCH : TOPICS[0].q : '') : '');
+const moodSearch = (mood, channels) => mood.q || (speech() && channels.length < 4 ? (mood.ages ? mood.ages.every(l => l > 2) ? DOC_SEARCH : TOPICS[0].q : '') : '');
 async function moodPage(mood) {
   const channels = (mood.ages ? ageChannels(mood.ages) : CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c))).map(c => c.id);
-  const [found, own] = await Promise.all([moodSearch(mood, channels) ? searchPage(moodSearch(mood, channels)) : { ids: [], next: '' }, channelPage(channels, mood.each)]);
+  const [found, own] = await Promise.all([moodSearch(mood, channels) ? searchPage(moodSearch(mood, channels)) : { ids: [], next: '' }, channelPage(channels, mood.face ? 10 : mood.each)]);
   const ids = [...(mood.first || [])];
   const [x, y] = mood.docs ? [1, 2] : [2, 1]; // documentaries lean on their channels
   for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += x), ...own.slice(b, b += y));
@@ -298,6 +304,8 @@ async function load1(k, q, more) {
   if (speech()) list.days = 3; // every language has searches of its own, so its lists are kept longer
   const docs = q.startsWith(DOC_TOPIC) && moodOf(q);
   if (docs) list.days = 3; // new documentaries are rare
+  const feeling = MOODS.find(m => 'mood:' + m.key === q);
+  if (feeling) list.days = 3; // nine feelings, and searches are few
   const channels = more && !docs ? channelsLeft(old).slice(0, 4) : [];
   let ids, sure;
   if (channels.length) {
@@ -320,6 +328,7 @@ async function load1(k, q, more) {
     if (sure) videos = videos.filter(v => sure.has(v.id) || docs.fits(v)); // what the search found stays
     list.more = !!list.next; // only the search goes on, other videos of a channel may be about anything
   }
+  if (feeling) videos = videos.filter(v => moodFits(feeling, v));
   list.videos = [...list.videos, ...videos];
   feeds.set(k, list);
   store.set(k, { ...list, videos: list.videos.slice(0, 120) });
@@ -349,7 +358,7 @@ const visible = list => list.videos.filter(v => v.ok && !why(v) && spoken(v));
 
 // ---------- the language of the videos ----------
 
-// Children tap a greeting on Home and see only videos in that language. '' is all languages.
+// Children tap a greeting on Home and see only videos in that language. A second tap takes it back. '' is all languages.
 // With all languages, searches are in Romanian, or in the language of the app when it is another one.
 const speech = () => S.watch || (['en', 'ro'].includes(S.lang) ? '' : S.lang);
 const languageCode = name => Object.keys(LANGUAGES).find(c => LANGUAGES[c].name === name) || (name ? 'other' : '');
@@ -400,7 +409,7 @@ const speaks = c => !S.watch || c.mine || languageCode(c.lang) === S.watch;
 function drawTongues() {
   $('#hellos').replaceChildren(...['', ...Object.keys(LANGUAGES)].map(code => {
     const l = LANGUAGES[code];
-    const b = el('button', { onclick: () => setWatch(code) },
+    const b = el('button', { onclick: () => setWatch(S.watch === code ? '' : code) },
       el('b', l ? { textContent: l.hello, lang: code, translate: false } : { textContent: '🌍 All' }), el('small', l ? { textContent: l.own, lang: code, translate: false } : { textContent: 'languages' }));
     b.setAttribute('aria-pressed', String(S.watch === code));
     return b;
@@ -408,12 +417,13 @@ function drawTongues() {
 }
 function setWatch(code) {
   const left = $('#hellos').scrollLeft;
+  const at = [...$('#hellos').children].indexOf(document.activeElement);
   S.watch = code;
   save();
   listAges = null;
   drawTongues();
   $('#hellos').scrollLeft = left;
-  $('#hellos [aria-pressed=true]').focus({ preventScroll: true });
+  ($('#hellos').children[at] || $('#hellos [aria-pressed=true]')).focus({ preventScroll: true });
   render();
 }
 
@@ -523,7 +533,7 @@ const topics = () => withMissions([...(hasBaby() ? [NOISE, LULLABIES] : []), ...
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
   ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
   ...(likes().length && !onlyBabies() ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics().filter(t => t !== LULLABIES || !hasBaby()), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
-  ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]); // moods come last and have faces instead of buttons
+  ...MOODS.map(m => ({ ...m, q: 'mood:' + m.key, mood: true }))]); // moods come last and have faces instead of buttons
 // The missions and the music come second and third, right after the topic that Home opens with.
 function withMissions(list) {
   list.splice(list.findIndex(t => !t.page && t !== LULLABIES) + 1, 0, ...(jobsOn() ? [MISSIONS] : []), ...(musicOn() ? [MUSIC] : []));
@@ -564,7 +574,7 @@ const plain = t => t.q && !t.mood && !t.likes && !t.own; // topics that are an o
 function drawLikes() {
   const on = topic >= 0 && topics()[topic];
   const chosen = likes();
-  $('#ask-likes').hidden = !on || !!on.directory || !!chosen.length || onlyBabies();
+  $('#ask-likes').hidden = !on || !!on.directory || !!on.mood || !!chosen.length || onlyBabies();
   $('#my-likes').hidden = !(on && on.likes);
   $('#themes-row').hidden = !(on && on.docs);
   if (on && on.docs) drawDocs();
@@ -663,17 +673,53 @@ function drawMoods() {
   const on = topic >= 0 && topics()[topic];
   $('#moods').hidden = !on || !!on.directory || onlyBabies();
   $('#faces').replaceChildren(...MOODS.map(m => {
-    const b = el('button', { onclick: () => openMood(m) }, el('span', { textContent: m.face, ariaHidden: 'true' }), m.name);
+    const b = el('button', { onclick: () => on.key === m.key ? leaveMood() : openMood(m) }, el('span', { textContent: m.face, ariaHidden: 'true' }), m.name);
     b.setAttribute('aria-pressed', String(on.key === m.key));
+    b.dataset.mood = m.key;
     return b;
   }));
-  $('#mood-tip').textContent = on && on.tip || '';
-  $('#mood-tip').hidden = !(on && on.tip);
 }
+// The feeling is kept only while the app is open: no record, no statistics.
+let beforeMood = ''; // the topic to go back to
 function openMood(m) {
+  const on = topic >= 0 && topics()[topic];
+  if (!on || !on.mood) beforeMood = on ? on.name : '';
   if (m.breathe) { go('breathe'); breathe(); }
-  else openTopic(topics().findIndex(t => t.key === m.key));
+  else { openTopic(topics().findIndex(t => t.key === m.key)); showMood(); }
 }
+// The faces move to the top, so the first video for them is on the screen too.
+const showMood = () => scrollTo(0, scrollY + $('#moods').getBoundingClientRect().top - $('#chips').offsetHeight);
+// A tap on the chosen face takes it back.
+function leaveMood() {
+  const back = topics().findIndex(t => t.name === beforeMood && !t.mood && !t.page);
+  const y = scrollY;
+  openTopic(back < 0 ? firstTopic() : back);
+  scrollTo(0, y);
+}
+
+// One video at random, from the feelings that are always welcome. In the evening and in calm mode, only quiet ones.
+const quietNow = () => { const h = new Date().getHours(); return S.calm || h >= 19 || h < 6; };
+const SURPRISES = 60; // the last ones don't come again
+$('#surprise').addEventListener('click', async () => {
+  const button = $('#surprise');
+  if (button.disabled) return;
+  button.disabled = true;
+  const lately = store.get('surprised') || [], all = [];
+  for (const key of shuffle(quietNow() ? ['calm', 'sleepy'] : ['energy', 'playful', 'curious', 'bored', 'calm'])) {
+    const list = await fetchList('mood:' + key).catch(() => null);
+    if (!list) continue;
+    all.push(...visible(list));
+    if (all.some(v => !lately.includes(v.id))) break;
+  }
+  button.disabled = false;
+  if ($('#home').hidden) return; // the child went somewhere else meanwhile
+  const ids = new Set(), some = shuffle(all.filter(v => !ids.has(v.id) && ids.add(v.id)));
+  const mix = [...some.filter(v => !lately.includes(v.id)), ...some.filter(v => lately.includes(v.id))];
+  if (!mix.length) { toast('No videos here now. Try another feeling.'); return; }
+  store.set('surprised', [mix[0].id, ...lately.filter(id => id !== mix[0].id)].slice(0, SURPRISES));
+  mix.waits = quietNow();
+  play(mix[0], mix);
+});
 
 // One minute of slow breathing. Each breath colours one petal.
 const BREATHS = 6, IN = 4000, OUT = 6000;
@@ -1774,13 +1820,21 @@ function card(v, list, first) {
 const blank = () => el('div', { className: 'card wait' }, el('span', { className: 'thumb' }),
   el('span', { className: 'meta' }, el('span', { className: 'ava' }), el('span', {}, el('i'), el('i'))));
 
+// A feeling opens with three videos from three channels.
+function threeFirst(videos) {
+  const first = [], from = new Set();
+  for (const v of videos) if (first.length < 3 && !from.has(v.channelId)) { first.push(v); from.add(v.channelId); }
+  return [...first, ...videos.filter(v => !first.includes(v))];
+}
+
 function draw(list, append) {
   let videos = visible(list);
   const have = append ? current.length : 0;
   if (!list.local) { // videos already on screen keep their place
     const seen = new Set(append ? current.map(v => v.id) : []);
     const kept = append ? current.filter(v => videos.some(x => x.id === v.id)) : [];
-    const fresh = byAge(videos.filter(v => !seen.has(v.id)));
+    let fresh = byAge(videos.filter(v => !seen.has(v.id)));
+    if (!append && topic >= 0 && topics()[topic].mood) fresh = threeFirst(fresh);
     videos = [...kept, ...(S.watch ? [...fresh.filter(languageOf), ...fresh.filter(v => !languageOf(v))] : fresh)]; // unknown language last
   }
   const same = append && videos.length >= have && videos.slice(0, have).every((v, i) => v.id === current[i].id);
@@ -1791,13 +1845,14 @@ function draw(list, append) {
   } else {
     current = videos;
     current.keepPlaying = topic >= 0 && !!topics()[topic].keepPlaying; // lullabies go on by themselves
+    current.waits = topic >= 0 && !!topics()[topic].stop; // the last video before sleep is really the last
     $('#list').replaceChildren(...current.map((v, i) => card(v, current, i < 3)));
   }
   const more = hasMore(list);
   $('#more').hidden = !more;
   busy($('#more'), false);
   auto = more;
-  say(current.length ? '' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : S.watch ? 'No videos in this language here. Try another topic, or tap 🌍 All.' : 'Nothing to show here. Try something else.');
+  say(current.length ? '' : topic >= 0 && topics()[topic].mood ? 'No videos here now. Try another feeling.' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : S.watch ? 'No videos in this language here. Try another topic, or tap 🌍 All.' : 'Nothing to show here. Try something else.');
   drawn = signature();
   loadAvatars(current);
   if (auto) setTimeout(() => { if (auto && !$('#home').hidden && $('#more').getBoundingClientRect().top < innerHeight + 900) addMore(); }, 250);
@@ -1991,6 +2046,7 @@ function startPlayer() {
           if (e.data !== 0 || !now) return;
           if (lastOne && lastOne === now) endTime();
           else if (now.mission) theEnd(true);
+          else if (queue.waits) theEnd(true);
           else if ((S.autoNext && !S.calm) || queue.keepPlaying) skip(queue.keepPlaying);
           else if (S.calm) theEnd(true);
         },
@@ -2179,6 +2235,7 @@ function hideNow(hide, unhide, text) {
   });
   const rest = queue.filter(x => !why(x));
   rest.keepPlaying = queue.keepPlaying;
+  rest.waits = queue.waits;
   const after = queue.slice(queue.indexOf(v) + 1).find(x => !why(x)) || rest[0];
   if (after) play(after, rest); else history.back();
 }

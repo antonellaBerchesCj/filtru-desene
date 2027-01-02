@@ -25,5 +25,11 @@ search: {
 "calm down songs for kids": "calm down songs for kids",
 "documentare pentru copii în română": "documentaries for kids in English",
 "activități creative lucru manual pentru copii": "easy crafts for kids",
+"ghicitori cu animale pentru copii": "guess the animal sound game for kids",
+"de ce curiozități pentru copii": "fun science facts for kids why",
+"poveste despre prietenie pentru copii": "friendship story for kids read aloud",
+"prima zi de grădiniță poveste pentru copii": "first day of school story for kids",
+"pictăm și modelăm cu plastilină pentru copii": "easy drawing and painting for kids",
+"poveste de noapte bună pentru copii": "short bedtime story for kids",
 }
 };

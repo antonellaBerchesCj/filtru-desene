@@ -61,7 +61,7 @@ A video is shown to children when all of these are true. A video picked by a par
 
 ### For children
 
-- **Say hello!** A row of greetings on Home chooses the language of the videos: 🌍 All, Hello!, ¡Hola!, Ciao!, Hallo!, Salut !, Bună! and Szia!. All languages is chosen at first. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
+- **Say hello!** A row of greetings on Home chooses the language of the videos: 🌍 All, Hello!, Bună!, Ciao!, ¡Hola!, Hallo!, Salut ! and Szia!. All languages is chosen at first. A second tap on the chosen greeting takes it back. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
 - **Today I am…:** missions about 40 jobs, [described below](#today-i-am).
@@ -75,16 +75,22 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Under 3:** the questions about feelings and hobbies are left out when only children under 3 are watching. So are the stars, the prize and the last 7 days, on Home and on the end screen.
 - **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list. Instruments such as the piano or the guitar bring cartoons and songs with them; tutorials and lessons are left out.
-- **How are you feeling?** Five faces, each with fitting videos:
+- **How are you feeling?** Nine faces, each with fitting videos. A second tap takes the choice back:
 
 | Face | What it shows |
 |---|---|
-| Full of energy | dance, movement and yoga |
-| Upset | one minute of slow breathing with a flower, then quiet songs |
-| Playful | drawing, crafts and songs |
-| Calm | stories, animals and science |
-| Sleepy | lullabies, one after another |
+| 🤩 Full of energy | dance, movement and yoga |
+| 😆 Playful | riddles, guessing games and funny cartoons |
+| 🤔 Curious | why things happen: animals, nature, space, everyday objects |
+| 😒 Bored | drawing and crafts to start right away |
+| 😢 Sad | warm stories about friendship and care |
+| 😤 Upset | one minute of slow breathing with a flower, then quiet songs |
+| 😟 Worried | predictable stories, such as the first day of kindergarten |
+| 😌 Calm | painting, modelling, slow stories and sea animals |
+| 😴 Sleepy | bedtime stories up to 20 minutes; the next one doesn't start by itself |
 
+  The list opens with three videos from different channels, when there are enough. For Sad, Upset, Worried, Calm and Sleepy, the app leaves out fast channels and titles about fights, crying, monsters or witches. It reads only titles, so it can't tell the tone of a video. The choice lasts while the app is open and isn't kept in the statistics. To change a feeling, edit `MOODS` in `app/app.js`.
+- **🎲 Surprise me:** under the faces, plays one random video that passes the parents' filter and the age. The last 60 surprises don't come again while there are others. From 19:00 to 6:00 and in calm mode it chooses only from Calm and Sleepy, and the next video waits.
 - **Stars:** a green bar shows how much viewing time is left, without numbers. Stopping before it runs out wins a star.
 - **Progress:** Home and the end screen show the stars, the prize and the last 7 days as pictures: ⭐ star won, 🌙 time ran out, 🔒 grounded. A prize that was won stands out, and the prizes already given are counted.
 - **Grounded:** the child sees it clearly, with the day it is ("Day 2 of 3"), when videos come back and the stars that are still theirs.
@@ -106,7 +112,7 @@ Everything here is behind the PIN. From top to bottom, the **Parents** page has:
 10. **Channels**
 11. **Hidden videos and channels**
 12. **Other settings**
-13. **Add videos by hand**, and below it **Videos you picked**
+13. **Pick videos for your child**, and below it **Videos you picked**
 
 The **Filter** page has, in its frame, only videos "made for kids", what to hide, your words, always allowed phrases and the list of hidden videos. **Other settings**, on the Parents page, has the language of the app, the kids' screen, your own buttons on Home, the setup link, PIN and key, **Reset settings** and the version. Each setting is in one place only.
 
@@ -115,7 +121,7 @@ The **Filter** page has, in its frame, only videos "made for kids", what to hide
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
 - **Christian channels:** three buttons for the 41 Christian channels. **With the others** is chosen at first. **Only Christian** turns off every other listed channel, and the list shows only the Christian ones; your choices for the others are kept and come back. **None** leaves out the Christian channels, their videos and the Bible hobbies. Searches and topics can still bring videos from channels that are not in the list.
 - **Hidden videos and channels:** the list of everything hidden with the **Hide** button, with **Unhide** for each. **Hide a channel** lists every channel the children can see now, from the channel list and from their searches, so nothing has to be typed.
-- **Add videos by hand:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it. The page shows two rows of ideas; **Show more videos** opens the rest. To take one out, open **Videos you picked** and tap **Remove**. **Choose videos for ages** is a checklist: under 3, 3 to 5, 6 to 8 and 9 to 12. Check one or more, for example two next to each other for a range. It starts with your children's ages. The ideas then come from the channels for those ages, without using up a search, and a search shows only videos for them, with unknown ages last. With nothing checked, videos for all ages are suggested. The age under each video can be tapped to correct it.
+- **Pick videos for your child:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it. The page shows two rows of ideas; **Show more videos** opens the rest. To take one out, open **Videos you picked** and tap **Remove**. **Choose videos for ages** is a checklist: under 3, 3 to 5, 6 to 8 and 9 to 12. Check one or more, for example two next to each other for a range. It starts with your children's ages. The ideas then come from the channels for those ages, without using up a search, and a search shows only videos for them, with unknown ages last. With nothing checked, videos for all ages are suggested. The age under each video can be tapped to correct it.
 - **Viewing time:** a daily limit in minutes, for this device. Choosing a limit starts it from the full amount. When it runs out, videos stop until the next day, unless a parent adds 15 minutes. A last video that ends within 10 minutes may finish; this can be turned off.
 - **Only videos marked "made for kids":** on at first. When off, videos for everyone can appear too, and only hidden words, the chosen categories and the age stop them.
 - **Kids' screen:** searching by children, playing the next video by itself and a background that follows the phone can each be turned on or off. With searching off, the search box disappears from Home.
@@ -400,7 +406,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The age of a video is an estimate, and some videos show none. Some listed channels are for a wider audience, and the filter may hide most of their videos.
 - Eldad Kids doesn't mark most of its videos "made for kids", so the app shows them without the mark. Hidden words still apply.
 - Few videos on some hobbies, such as chess or origami, are marked "made for kids" on YouTube. The app then adds videos from the same group of hobbies.
-- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, one a day for some of the faces, and one or two per chosen hobby every 3 days. A language chosen on Home uses one for each topic that is opened in it, every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
+- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and one per face and one or two per chosen hobby every 3 days. A language chosen on Home uses one for each topic that is opened in it, every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
 - The texts and activities of **Today I am…** were written for this app, not taken from a school program. The activities use no heat, blades or water to swim in, and those with food or flour ask for a grown-up. Scissors and small things such as beans, buttons and coins still need an eye on younger children.

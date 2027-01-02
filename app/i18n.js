@@ -6,11 +6,11 @@
 const I18N = (() => {
 const LANGUAGES = {
   en: { name: 'English', own: 'English', hello: 'Hello!', region: 'US' },
-  es: { name: 'Spanish', own: 'Español', hello: '¡Hola!', region: 'ES' },
+  ro: { name: 'Romanian', own: 'Română', hello: 'Bună!', region: 'RO' },
   it: { name: 'Italian', own: 'Italiano', hello: 'Ciao!', region: 'IT' },
+  es: { name: 'Spanish', own: 'Español', hello: '¡Hola!', region: 'ES' },
   de: { name: 'German', own: 'Deutsch', hello: 'Hallo!', region: 'DE' },
   fr: { name: 'French', own: 'Français', hello: 'Salut !', region: 'FR' },
-  ro: { name: 'Romanian', own: 'Română', hello: 'Bună!', region: 'RO' },
   hu: { name: 'Hungarian', own: 'Magyar', hello: 'Szia!', region: 'HU' }
 };
 
