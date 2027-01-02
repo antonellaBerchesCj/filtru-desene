@@ -1,9 +1,8 @@
-// "Today I am…" in English. intro: at most 30 words. ask: before the video. look: the clue to watch for.
-// act: 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
+// "When I grow up…" in English. intro: at most 30 words. ask: before the video. look: the clue to watch for.
+// act: something to try at home, 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
 window.SHOO_JOB_TEXT = window.SHOO_JOB_TEXT || {};
 window.SHOO_JOB_TEXT.en = {
 worlds: { wild: "Animals and nature", rescue: "Health and rescue", travel: "Travel and exploring", build: "Building and inventing", art: "Art and stage", daily: "Kitchen and everyday jobs", sport: "Sport and teams", school: "School and stories" },
-skills: { animals: "Animals", nature: "Nature", help: "Helping people", listen: "Listening", hands: "Skillful hands", science: "Science", patience: "Patience", notice: "Noticing details", calm: "Staying calm", plan: "Making plans", team: "Teamwork", brave: "Courage", move: "Moving and sport", explain: "Explaining", machines: "Machines", travel: "Travel", build: "Building", measure: "Measuring and counting", puzzles: "Solving puzzles", draw: "Drawing and colors", imagine: "Imagination", computers: "Computers", stage: "Performing", music: "Music", food: "Food and cooking", words: "Books and words", ask: "Asking questions" },
 jobs: {
   vet: {
     name: "Vet",

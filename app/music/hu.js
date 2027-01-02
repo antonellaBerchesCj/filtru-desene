@@ -1,4 +1,4 @@
-// "Kingdom of music" in Hungarian. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in Hungarian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.hu = {
 tchaikovsky: "Csajkovszkij",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Kinyílnak a virágok",
   sleep: "Valaki elalszik"
 },
-animals: {
-  elephant: { name: "Az elefánt", about: "A nagybőgő az elefánt, és az elefánt keringőzni próbál.", move: "Járj úgy, mint egy elefánt: lassú, nehéz léptekkel, a karod pedig az ormány." },
-  swan: { name: "A hattyú", about: "A cselló úgy siklik a vízen, mint egy hattyú.", move: "Mozgasd a karod, mint a szárnyakat, olyan lassan és lágyan, ahogy csak tudod." },
-  fish: { name: "Halak az akváriumban", about: "Fuvola, vonósok és zongora csillogtatják a vizet.", move: "Ússz végig a szobán úgy, hogy semmihez se érj, és hang nélkül." },
-  birds: { name: "A madarak", about: "A fuvola ágról ágra röppen.", move: "Mozgasd gyorsan az ujjaidat, mint a kis szárnyakat. Állj meg, ha megáll a fuvola!" },
-  lion: { name: "Az oroszlán", about: "Belép a király! A zongora és a vonósok játsszák az indulóját és a bömbölését.", move: "Járj úgy, mint egy király vagy királynő. Bömbölj, amikor a zongora bömböl!" },
-  tortoise: { name: "A teknős", about: "Ez a vad kánkán, csak nagyon-nagyon lassan játszva. Ez volt a zeneszerző tréfája.", move: "Táncolj lassítva! Ki a leglassabb?" },
-  fossils: { name: "Dinoszauruszcsontok", about: "A xilofon úgy zörög, mint a múzeumban táncoló csontok.", move: "Táncolj, mint egy csontváz: laza karok, laza térdek. A végén dermedj meg!" },
-  bee: { name: "A poszméh", about: "Több száz apró hang egymás után. Tudsz ilyen gyorsan lélegezni?", move: "Kövesd a poszméhet az ujjaddal a levegőben. El ne veszítsd!" },
-  cats: { name: "Két macska", about: "Vicces kettős egyetlen szóval: miau.", move: "Énekelj el egy egész beszélgetést csak „miau” szóval! Először kedvesen, aztán mérgesen." }
-},
 moods: {
   calm: "Megnyugodni",
   brave: "Bátornak lenni",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Nevetni",
   secret: "Egy kis titkot érezni",
   clap: "Tapsolni"
-},
-opera: {
-  "1": { name: "A madarász", story: "Papageno madarakat fog, és tollruhát visel. Vidám, sokat beszél, és társaságra vágyik.", ask: "Mit kérdeznél valakitől, aki tud beszélni a madarakkal?" },
-  "2": { name: "Az Éj királynője", story: "A királynő dühös. Olyan magasan énekel, hogy a hangja fuvolának tűnik. Csak játssza: ez színház.", ask: "Milyen magasan tudsz énekelni? Próbáld ki, mint egy madár!" },
-  "3": { name: "Pa-pa-pa!", story: "A varázscsengőjével Papageno megtalálja Papagenát. Olyan boldogok, hogy csak annyit tudnak mondani: pa-pa-pa!", ask: "Hogyan végződne a te meséd? Mondd el valakinek!" }
-},
-conductor: {
-  lullaby: { name: "Az álmos medve", task: "A medve aludni szeretne. Játssz lassan és halkan, amíg horkolni nem kezd!" },
-  mountain: { name: "A trollok barlangja", task: "Kezdd lassan és halkan, lábujjhegyen! Aztán egyre gyorsabban és hangosabban: fuss!" },
-  surprise: { name: "Ébreszd fel őket!", task: "Játssz nagyon halkan! Aztán egyszer csak olyan hangosan, ahogy csak tudsz. BUMM!" },
-  cancan: { name: "A vad tánc", task: "Játssz gyorsan, és hívj be mindenkit! Bírod még a tempót?" },
-  ode: { name: "A nagy mulatság", task: "Kezdd egy családdal! Hívd be őket egyenként, amíg mind játszik." }
 },
 families: {
   strings: "Vonósok",

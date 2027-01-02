@@ -1,4 +1,4 @@
-// "Kingdom of music" in French. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in French. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.fr = {
 tchaikovsky: "Tchaïkovski",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Des fleurs s'ouvrent",
   sleep: "Quelqu'un s'endort"
 },
-animals: {
-  elephant: { name: "L'éléphant", about: "La contrebasse joue l'éléphant, et l'éléphant essaie de danser la valse.", move: "Marche comme un éléphant : des pas lents et lourds, et ton bras est la trompe." },
-  swan: { name: "Le cygne", about: "Le violoncelle glisse sur l'eau comme un cygne.", move: "Bouge les bras comme des ailes, le plus lentement et le plus doucement possible." },
-  fish: { name: "Les poissons de l'aquarium", about: "La flûte, les cordes et le piano font scintiller l'eau.", move: "Nage dans la pièce sans rien toucher et sans un bruit." },
-  birds: { name: "Les oiseaux", about: "La flûte volette de branche en branche.", move: "Agite les doigts très vite, comme de petites ailes. Arrête-toi quand la flûte s'arrête." },
-  lion: { name: "Le lion", about: "Le roi entre ! Le piano et les cordes jouent sa marche et son rugissement.", move: "Marche comme un roi ou une reine. Rugis quand le piano rugit." },
-  tortoise: { name: "La tortue", about: "C'est le cancan endiablé, mais joué très, très lentement. C'était la blague du compositeur.", move: "Danse au ralenti. Qui est le plus lent ?" },
-  fossils: { name: "Les os de dinosaure", about: "Le xylophone claque comme des os qui dansent au musée.", move: "Danse comme un squelette : bras mous, genoux mous. À la fin, ne bouge plus !" },
-  bee: { name: "Le bourdon", about: "Des centaines de petites notes, l'une après l'autre. Peux-tu respirer aussi vite ?", move: "Suis le bourdon avec un doigt en l'air. Ne le perds pas !" },
-  cats: { name: "Deux chats", about: "Un duo rigolo avec un seul mot : miaou.", move: "Chante toute une conversation avec seulement « miaou ». D'abord gentil, puis fâché." }
-},
 moods: {
   calm: "Me calmer",
   brave: "Prendre courage",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Rire",
   secret: "Sentir un peu de mystère",
   clap: "Taper des mains"
-},
-opera: {
-  "1": { name: "L'oiseleur", story: "Papageno attrape des oiseaux et il est couvert de plumes. Il est joyeux, il parle beaucoup et il rêve de compagnie.", ask: "Que demanderais-tu à quelqu'un qui sait parler aux oiseaux ?" },
-  "2": { name: "La Reine de la Nuit", story: "La Reine est furieuse. Elle chante si haut que sa voix ressemble à une flûte. Elle joue un rôle : c'est du théâtre.", ask: "Jusqu'où monte ta voix ? Essaie, comme un oiseau." },
-  "3": { name: "Pa-pa-pa !", story: "Avec ses clochettes magiques, Papageno trouve Papagena. Ils sont si heureux qu'ils ne disent que : pa-pa-pa !", ask: "Comment finirait ton histoire ? Raconte-la à quelqu'un." }
-},
-conductor: {
-  lullaby: { name: "L'ours fatigué", task: "L'ours veut dormir. Joue lentement et doucement jusqu'à ce qu'il ronfle." },
-  mountain: { name: "La grotte des trolls", task: "Commence lentement et doucement, sur la pointe des pieds. Puis plus vite et plus fort : cours !" },
-  surprise: { name: "Réveille-les !", task: "Joue tout doucement. Puis, d'un coup, le plus fort possible. BOUM !" },
-  cancan: { name: "La danse folle", task: "Joue vite et fais entrer tout le monde. Tu suis encore ?" },
-  ode: { name: "La grande fête", task: "Commence avec une famille. Fais-en entrer une à la fois, jusqu'à ce que toutes jouent." }
 },
 families: {
   strings: "Cordes",

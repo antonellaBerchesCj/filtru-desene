@@ -1,4 +1,4 @@
-// "Kingdom of music" in Italian. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in Italian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.it = {
 tchaikovsky: "Čajkovskij",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Si aprono i fiori",
   sleep: "Qualcuno si addormenta"
 },
-animals: {
-  elephant: { name: "L'elefante", about: "Il contrabbasso fa l'elefante, e l'elefante prova a ballare un valzer.", move: "Cammina come un elefante: passi lenti e pesanti, e il braccio è la proboscide." },
-  swan: { name: "Il cigno", about: "Il violoncello scivola sull'acqua come un cigno.", move: "Muovi le braccia come ali, più piano e più dolcemente che puoi." },
-  fish: { name: "I pesci nell'acquario", about: "Flauto, archi e pianoforte fanno brillare l'acqua.", move: "Nuota per la stanza senza toccare niente e senza fare rumore." },
-  birds: { name: "Gli uccelli", about: "Il flauto svolazza di ramo in ramo.", move: "Muovi le dita veloci come alucce. Fermati quando si ferma il flauto." },
-  lion: { name: "Il leone", about: "Entra il re! Pianoforte e archi suonano la sua marcia e il suo ruggito.", move: "Cammina come un re o una regina. Ruggisci quando ruggisce il pianoforte." },
-  tortoise: { name: "La tartaruga", about: "È il can-can scatenato, ma suonato piano piano. È stato uno scherzo del compositore.", move: "Balla al rallentatore. Chi è il più lento?" },
-  fossils: { name: "Le ossa di dinosauro", about: "Lo xilofono suona come ossa che ballano in un museo.", move: "Balla come uno scheletro: braccia molli, ginocchia molli. Alla fine, fermo!" },
-  bee: { name: "Il calabrone", about: "Centinaia di note piccole, una dopo l'altra. Riesci a respirare così veloce?", move: "Segui il calabrone con un dito in aria. Non perderlo!" },
-  cats: { name: "Due gatti", about: "Un duetto buffo con una sola parola: miao.", move: "Canta una chiacchierata con qualcuno usando solo «miao». Prima gentile, poi arrabbiata." }
-},
 moods: {
   calm: "Calmarmi",
   brave: "Sentire coraggio",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Ridere",
   secret: "Sentire un po' di mistero",
   clap: "Battere le mani"
-},
-opera: {
-  "1": { name: "L'uccellatore", story: "Papageno cattura uccelli ed è coperto di piume. È allegro, parla tanto e sogna un po' di compagnia.", ask: "Che cosa chiederesti a qualcuno che sa parlare con gli uccelli?" },
-  "2": { name: "La Regina della Notte", story: "La Regina è furiosa. Canta così in alto che la sua voce sembra un flauto. Fa finta: è tutto teatro.", ask: "Fin dove sale la tua voce? Prova, come un uccellino." },
-  "3": { name: "Pa-pa-pa!", story: "Con i suoi campanelli magici Papageno trova Papagena. Sono così felici che dicono soltanto: pa-pa-pa!", ask: "Come finirebbe la tua storia? Raccontala a qualcuno." }
-},
-conductor: {
-  lullaby: { name: "L'orso assonnato", task: "L'orso vuole dormire. Suona lento e piano finché non russa." },
-  mountain: { name: "La grotta dei troll", task: "Comincia lento e piano, in punta di piedi. Poi sempre più veloce e forte: corri!" },
-  surprise: { name: "Svegliali!", task: "Suona pianissimo. Poi, all'improvviso, più forte che puoi. BUM!" },
-  cancan: { name: "Il ballo scatenato", task: "Suona veloce e chiama tutti. Riesci ancora a stare al passo?" },
-  ode: { name: "La grande festa", task: "Comincia con una famiglia. Fanne entrare una alla volta, finché suonano tutte." }
 },
 families: {
   strings: "Archi",

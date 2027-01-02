@@ -1,6 +1,6 @@
 # Photos of the instruments
 
-The photos on the **Kingdom of music** page come from [Wikimedia Commons](https://commons.wikimedia.org). They are shown from there, smaller than the originals and otherwise unchanged.
+The photos on the **Discover the orchestra** page come from [Wikimedia Commons](https://commons.wikimedia.org). They are shown from there, smaller than the originals and otherwise unchanged.
 
 | Instrument | Photo | Author | Licence |
 |---|---|---|---|

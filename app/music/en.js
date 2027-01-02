@@ -1,4 +1,4 @@
-// "Kingdom of music" in English. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in English. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.en = {
 tchaikovsky: "Tchaikovsky",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Flowers open",
   sleep: "Somebody falls asleep"
 },
-animals: {
-  elephant: { name: "Elephant", about: "The double bass plays the elephant, and the elephant tries to waltz.", move: "Walk like an elephant: slow, heavy steps, and your arm is the trunk." },
-  swan: { name: "Swan", about: "The cello glides over the water like a swan.", move: "Move your arms like wings, as slowly and softly as you can." },
-  fish: { name: "Fish in the aquarium", about: "Flute, strings and piano make water glitter.", move: "Swim around the room without touching anything, and without a sound." },
-  birds: { name: "Birds", about: "The flute flutters from branch to branch.", move: "Flap your fingers fast like little wings. Stop when the flute stops." },
-  lion: { name: "Lion", about: "The king enters! Piano and strings play his march and his roar.", move: "Walk like a king or a queen. Roar when the piano roars." },
-  tortoise: { name: "Tortoise", about: "This is the wild can-can, but played very, very slowly. That was the composer's joke.", move: "Dance in slow motion. Who is the slowest?" },
-  fossils: { name: "Dinosaur bones", about: "The xylophone rattles like bones dancing in a museum.", move: "Dance like a skeleton: loose arms, loose knees. Freeze when it ends." },
-  bee: { name: "Bumblebee", about: "Hundreds of tiny notes, one after another. Can you breathe as fast?", move: "Follow the bumblebee with one finger in the air. Don't lose it!" },
-  cats: { name: "Two cats", about: "A funny duet with only one word: meow.", move: "Sing a whole talk with someone, using only \"meow\". First nice, then angry." }
-},
 moods: {
   calm: "Become calm",
   brave: "Feel brave",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Laugh",
   secret: "Feel a little mystery",
   clap: "Clap along"
-},
-opera: {
-  "1": { name: "The bird catcher", story: "Papageno catches birds and is covered in feathers. He is cheerful, he talks a lot, and he wishes for a friend.", ask: "What would you ask somebody who can talk to birds?" },
-  "2": { name: "The Queen of the Night", story: "The Queen is furious. She sings so high that her voice sounds like a flute. She only acts: it is all theater.", ask: "How high can you sing? Try it, like a bird." },
-  "3": { name: "Pa-pa-pa!", story: "With his magic bells Papageno finds Papagena. They are so happy that they can only say: pa-pa-pa!", ask: "How would your story end? Tell it to someone." }
-},
-conductor: {
-  lullaby: { name: "The sleepy bear", task: "The bear wants to sleep. Play slowly and softly until it snores." },
-  mountain: { name: "The cave of trolls", task: "Begin slowly and softly, on tiptoe. Then get faster and louder: run!" },
-  surprise: { name: "Wake them up!", task: "Play very softly. Then, all at once, as loud as you can. BANG!" },
-  cancan: { name: "The wild dance", task: "Play fast and let everybody join in. Can you still keep up?" },
-  ode: { name: "The big party", task: "Begin with one family. Let in one more at a time, until all of them play." }
 },
 families: {
   strings: "Strings",

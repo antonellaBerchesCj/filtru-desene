@@ -1,4 +1,4 @@
-// "Kingdom of music" in German. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in German. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.de = {
 tchaikovsky: "Tschaikowsky",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Blumen öffnen sich",
   sleep: "Jemand schläft ein"
 },
-animals: {
-  elephant: { name: "Der Elefant", about: "Der Kontrabass ist der Elefant, und der Elefant versucht, Walzer zu tanzen.", move: "Geh wie ein Elefant: langsame, schwere Schritte, und dein Arm ist der Rüssel." },
-  swan: { name: "Der Schwan", about: "Das Cello gleitet über das Wasser wie ein Schwan.", move: "Bewege deine Arme wie Flügel, so langsam und sanft du kannst." },
-  fish: { name: "Fische im Aquarium", about: "Flöte, Streicher und Klavier lassen das Wasser glitzern.", move: "Schwimm durchs Zimmer, ohne etwas zu berühren und ohne einen Laut." },
-  birds: { name: "Die Vögel", about: "Die Flöte flattert von Ast zu Ast.", move: "Bewege die Finger schnell wie kleine Flügel. Stopp, wenn die Flöte stoppt." },
-  lion: { name: "Der Löwe", about: "Der König tritt ein! Klavier und Streicher spielen seinen Marsch und sein Brüllen.", move: "Geh wie ein König oder eine Königin. Brülle, wenn das Klavier brüllt." },
-  tortoise: { name: "Die Schildkröte", about: "Das ist der wilde Cancan, aber ganz, ganz langsam gespielt. Das war ein Scherz des Komponisten.", move: "Tanze in Zeitlupe. Wer ist am langsamsten?" },
-  fossils: { name: "Die Dinoknochen", about: "Das Xylofon klappert wie Knochen, die im Museum tanzen.", move: "Tanze wie ein Skelett: lockere Arme, lockere Knie. Erstarre am Ende." },
-  bee: { name: "Die Hummel", about: "Hunderte winzige Töne, einer nach dem anderen. Kannst du so schnell atmen?", move: "Folge der Hummel mit einem Finger in der Luft. Verlier sie nicht!" },
-  cats: { name: "Zwei Katzen", about: "Ein lustiges Duett mit nur einem Wort: Miau.", move: "Singe ein ganzes Gespräch, nur mit „Miau“. Erst nett, dann böse." }
-},
 moods: {
   calm: "Ruhig werden",
   brave: "Mut bekommen",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Lachen",
   secret: "Ein kleines Geheimnis spüren",
   clap: "Mitklatschen"
-},
-opera: {
-  "1": { name: "Der Vogelfänger", story: "Papageno fängt Vögel und trägt ein Federkleid. Er ist fröhlich, redet viel und wünscht sich Gesellschaft.", ask: "Was würdest du jemanden fragen, der mit Vögeln sprechen kann?" },
-  "2": { name: "Die Königin der Nacht", story: "Die Königin ist wütend. Sie singt so hoch, dass ihre Stimme wie eine Flöte klingt. Sie spielt nur: Alles ist Theater.", ask: "Wie hoch kannst du singen? Probiere es wie ein Vogel." },
-  "3": { name: "Pa-pa-pa!", story: "Mit seinem Zauberglöckchen findet Papageno seine Papagena. Sie sind so froh, dass sie nur sagen können: Pa-pa-pa!", ask: "Wie würde deine Geschichte enden? Erzähle sie jemandem." }
-},
-conductor: {
-  lullaby: { name: "Der müde Bär", task: "Der Bär will schlafen. Spiele langsam und leise, bis er schnarcht." },
-  mountain: { name: "Die Höhle der Trolle", task: "Beginne langsam und leise, auf Zehenspitzen. Dann immer schneller und lauter: Lauf!" },
-  surprise: { name: "Weck sie auf!", task: "Spiele ganz leise. Und dann auf einmal so laut du kannst. BUMM!" },
-  cancan: { name: "Der wilde Tanz", task: "Spiele schnell und lass alle mitmachen. Kommst du noch mit?" },
-  ode: { name: "Das große Fest", task: "Beginne mit einer Familie. Lass eine nach der anderen dazukommen, bis alle spielen." }
 },
 families: {
   strings: "Streicher",

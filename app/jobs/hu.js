@@ -1,9 +1,8 @@
-// "Today I am…" in Hungarian. intro: at most 30 words. ask: before the video. look: the clue to watch for.
-// act: 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
+// "When I grow up…" in Hungarian. intro: at most 30 words. ask: before the video. look: the clue to watch for.
+// act: something to try at home, 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
 window.SHOO_JOB_TEXT = window.SHOO_JOB_TEXT || {};
 window.SHOO_JOB_TEXT.hu = {
 worlds: { wild: "Állatok és természet", rescue: "Egészség és mentés", travel: "Utazás és felfedezés", build: "Építés és feltalálás", art: "Művészet és színpad", daily: "Konyha és mindennapi szakmák", sport: "Sport és csapat", school: "Iskola és mesék" },
-skills: { animals: "Állatok", nature: "Természet", help: "Segíteni másoknak", listen: "Figyelni másokra", hands: "Ügyes kezek", science: "Tudomány", patience: "Türelem", notice: "Apró részletek észrevétele", calm: "Nyugodtnak maradni", plan: "Tervezni", team: "Csapatmunka", brave: "Bátorság", move: "Mozgás és sport", explain: "Magyarázni", machines: "Gépek", travel: "Utazás", build: "Építeni", measure: "Mérni és számolni", puzzles: "Rejtvényeket fejteni", draw: "Rajz és színek", imagine: "Fantázia", computers: "Számítógépek", stage: "Színpad", music: "Zene", food: "Ételek és főzés", words: "Könyvek és szavak", ask: "Kérdezni" },
 jobs: {
   vet: {
     name: "Állatorvos",

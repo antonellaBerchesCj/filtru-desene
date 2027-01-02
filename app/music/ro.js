@@ -1,4 +1,4 @@
-// "Kingdom of music" in Romanian. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in Romanian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.ro = {
 tchaikovsky: "Ceaikovski",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Se deschid florile",
   sleep: "Cineva adoarme"
 },
-animals: {
-  elephant: { name: "Elefantul", about: "Contrabasul este elefantul, iar elefantul încearcă să danseze vals.", move: "Mergi ca un elefant: pași rari și grei, iar brațul este trompa." },
-  swan: { name: "Lebăda", about: "Violoncelul plutește pe apă ca o lebădă.", move: "Mișcă brațele ca pe niște aripi, cât poți de încet și de lin." },
-  fish: { name: "Peștii din acvariu", about: "Flautul, corzile și pianul fac apa să sclipească.", move: "Înoată prin cameră fără să atingi nimic și fără niciun sunet." },
-  birds: { name: "Păsările", about: "Flautul zboară din creangă în creangă.", move: "Mișcă repede degetele, ca niște aripioare. Oprește-te când tace flautul." },
-  lion: { name: "Leul", about: "Intră regele! Pianul și corzile îi cântă marșul și răgetul.", move: "Mergi ca un rege sau ca o regină. Rage când rage pianul." },
-  tortoise: { name: "Broasca țestoasă", about: "Este can-canul acela zburdalnic, dar cântat foarte, foarte încet. Asta a fost gluma compozitorului.", move: "Dansează cu încetinitorul. Cine e cel mai lent?" },
-  fossils: { name: "Oasele de dinozaur", about: "Xilofonul zornăie ca niște oase care dansează în muzeu.", move: "Dansează ca un schelet: brațe moi, genunchi moi. Îngheață la final." },
-  bee: { name: "Bondarul", about: "Sute de note mici, una după alta. Poți respira la fel de repede?", move: "Urmărește bondarul cu un deget prin aer. Nu-l pierde!" },
-  cats: { name: "Două pisici", about: "Un duet hazliu cu un singur cuvânt: miau.", move: "Vorbește cântând cu cineva, folosind doar „miau”. Întâi drăguț, apoi supărat." }
-},
 moods: {
   calm: "Să mă liniștesc",
   brave: "Să prind curaj",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Să râd",
   secret: "Să simt puțin mister",
   clap: "Să bat din palme"
-},
-opera: {
-  "1": { name: "Vânătorul de păsări", story: "Papageno prinde păsări și e acoperit cu pene. E vesel, vorbește mult și își dorește un prieten.", ask: "Ce ai întreba pe cineva care știe să vorbească cu păsările?" },
-  "2": { name: "Regina Nopții", story: "Regina e furioasă. Cântă atât de sus, încât vocea ei pare un flaut. Doar joacă un rol: e teatru.", ask: "Cât de sus poți cânta? Încearcă, ca o pasăre." },
-  "3": { name: "Pa-pa-pa!", story: "Cu clopoțeii lui magici, Papageno o găsește pe Papagena. Sunt atât de fericiți, încât pot spune doar: pa-pa-pa!", ask: "Cum s-ar termina povestea ta? Spune-i-o cuiva." }
-},
-conductor: {
-  lullaby: { name: "Ursul somnoros", task: "Ursul vrea să doarmă. Cântă rar și încet până când sforăie." },
-  mountain: { name: "Peștera trolilor", task: "Începe rar și încet, tiptil. Apoi tot mai repede și mai tare: fugi!" },
-  surprise: { name: "Trezește-i!", task: "Cântă foarte încet. Apoi, deodată, cât poți de tare. BUM!" },
-  cancan: { name: "Dansul zburdalnic", task: "Cântă repede și cheamă-i pe toți. Mai poți ține pasul?" },
-  ode: { name: "Petrecerea cea mare", task: "Începe cu o singură familie. Mai cheamă câte una, până cântă toate." }
 },
 families: {
   strings: "Instrumente cu coarde",

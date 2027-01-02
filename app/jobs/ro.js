@@ -1,9 +1,8 @@
-// "Today I am…" in Romanian. intro: at most 30 words. ask: before the video. look: the clue to watch for.
-// act: 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
+// "When I grow up…" in Romanian. intro: at most 30 words. ask: before the video. look: the clue to watch for.
+// act: something to try at home, 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
 window.SHOO_JOB_TEXT = window.SHOO_JOB_TEXT || {};
 window.SHOO_JOB_TEXT.ro = {
 worlds: { wild: "Animale și natură", rescue: "Sănătate și salvare", travel: "Călătorii și explorare", build: "Construcții și invenții", art: "Artă și spectacol", daily: "Bucătărie și meserii de zi cu zi", sport: "Sport și echipă", school: "Școală și povești" },
-skills: { animals: "Animale", nature: "Natură", help: "Să ajuți oamenii", listen: "Să asculți", hands: "Mâini îndemânatice", science: "Știință", patience: "Răbdare", notice: "Să observi detalii", calm: "Să rămâi calm", plan: "Să faci planuri", team: "Lucru în echipă", brave: "Curaj", move: "Mișcare și sport", explain: "Să explici", machines: "Mașini și mecanisme", travel: "Călătorii", build: "Să construiești", measure: "Să măsori și să numeri", puzzles: "Să dezlegi probleme", draw: "Desen și culori", imagine: "Imaginație", computers: "Calculatoare", stage: "Pe scenă", music: "Muzică", food: "Mâncare și gătit", words: "Cărți și cuvinte", ask: "Să pui întrebări" },
 jobs: {
   vet: {
     name: "Medic veterinar",

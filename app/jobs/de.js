@@ -1,9 +1,8 @@
-// "Today I am…" in German. intro: at most 30 words. ask: before the video. look: the clue to watch for.
-// act: 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
+// "When I grow up…" in German. intro: at most 30 words. ask: before the video. look: the clue to watch for.
+// act: something to try at home, 5 to 10 minutes without a screen. fact: "Did you know?". bravo: at the end of the mission.
 window.SHOO_JOB_TEXT = window.SHOO_JOB_TEXT || {};
 window.SHOO_JOB_TEXT.de = {
 worlds: { wild: "Tiere und Natur", rescue: "Gesundheit und Rettung", travel: "Reisen und Entdecken", build: "Bauen und Erfinden", art: "Kunst und Bühne", daily: "Küche und Alltag", sport: "Sport und Team", school: "Schule und Geschichten" },
-skills: { animals: "Tiere", nature: "Natur", help: "Menschen helfen", listen: "Zuhören", hands: "Geschickte Hände", science: "Wissenschaft", patience: "Geduld", notice: "Genau hinschauen", calm: "Ruhig bleiben", plan: "Pläne machen", team: "Teamarbeit", brave: "Mut", move: "Bewegung und Sport", explain: "Erklären", machines: "Maschinen", travel: "Reisen", build: "Bauen", measure: "Messen und zählen", puzzles: "Rätsel lösen", draw: "Zeichnen und Farben", imagine: "Fantasie", computers: "Computer", stage: "Auf der Bühne", music: "Musik", food: "Essen und Kochen", words: "Bücher und Wörter", ask: "Fragen stellen" },
 jobs: {
   vet: {
     name: "Tierarzt/Tierärztin",

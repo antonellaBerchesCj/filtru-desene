@@ -583,7 +583,7 @@ html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .strip .is-today small:lang(fr) { font-size: 11px; letter-spacing: -.3px; }
 
-/* "Today I am…": each world of jobs has its color, and the role is shown on a badge */
+/* "When I grow up…": each world of jobs has its color, and the role is shown on a badge */
 [data-world] { --tint: #d9efd6; }
 [data-world=rescue] { --tint: #fbd9d3; }
 [data-world=travel] { --tint: #d3e6fb; }
@@ -599,16 +599,12 @@ html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
 .job-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 4px; }
 .job-head h1 { margin: 0; }
 .age-tag { padding: 3px 12px; border-radius: 14px; background: #ffe48a; color: #16161d; font-size: 14.5px; font-weight: 700; }
-.job-mine { margin: 16px 0 0; padding: 12px 16px 2px; border-radius: 14px; background: var(--chip); }
-.job-mine p { margin-bottom: 8px; }
 .h-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 10px; }
 .h-row h1 { margin-bottom: 0; }
 .tag { padding: 5px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); font-size: 15px; font-weight: 600; }
 #mission .hobbies { padding-top: 8px; }
 #mission .hobby { position: relative; background: var(--tint); color: #16161d; }
 #mission .hobby b { font-weight: 600; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
-#mission .hobby.done { border-color: #2f9e5b; }
-#mission .hobby small { position: absolute; top: 4px; right: 6px; font-size: 16px; }
 #mission.on { max-width: 600px; margin: 0 auto; }
 #mission.on h1 { font-size: 27px; margin: 14px 0 8px; }
 #mission.on > h2 { margin: 24px 0 8px; }
@@ -623,22 +619,15 @@ html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
 #mission.on .job-badge h1 { margin: 0; font-size: clamp(25px, 8vw, 32px); hyphens: auto; }
 #mission.on .job-badge.won h1 { font-size: 25px; }
 .job-say { font-size: 20px; line-height: 1.5; }
-.job-task { padding: 18px 20px; border-radius: 18px; background: var(--tint); color: #16161d; }
-.job-time { font-weight: 600; }
 .job-clue { display: flex; gap: 14px; margin: 16px 0; padding: 14px 16px; border: 2px dashed var(--soft); border-radius: 16px; }
 .job-clue > span { font-size: 30px; line-height: 1.2; }
 .job-clue p { margin: 2px 0 0; font-size: 18px; }
-.job-videos { display: grid; gap: 18px; margin: 0 0 20px; }
+.job-videos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0 0 20px; }
 .job-videos .thumb { border-radius: 14px; }
 .job-videos .meta { padding-left: 0; padding-right: 0; }
 .job-lang { margin: 0 0 6px; font-weight: 700; }
-.job-feel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.job-feel button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 4px 12px; border: 3px solid transparent; border-radius: 16px; background: var(--chip); font-size: 16px; font-weight: 600; line-height: 1.2; }
-.job-feel span { font-size: 46px; line-height: 1.15; }
-.job-feel button[aria-pressed=true] { border-color: #2f9e5b; background: var(--paper); }
 .job-next { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 92px; padding: 12px 20px; border: 0; border-radius: 18px; background: var(--tint); color: #16161d; text-align: left; font-size: 21px; }
 .job-next > span { font-size: 50px; line-height: 1.15; }
-.job-next small { margin-left: auto; font-size: 18px; }
 #clue { width: min(100%, calc(74vh * 16 / 9)); margin: 0 auto; padding: 0 12px; }
 #clue .wide { max-width: none; width: 100%; margin-top: 0; }
 html.calm-screen #clue .wide { background: #e4e6e9; color: #17191c; }
@@ -648,16 +637,15 @@ html.full #clue { display: none; }
 #jobs-list b { display: block; }
 #jobs-list small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #jobs-list .look-first { color: var(--ink); font-weight: 600; }
-#jobs-found .log span { font-size: 28px; }
 #off-card-jobs { margin-bottom: 18px; }
 #jobs-list .thumb img { width: 100%; border-radius: 0; }
 
-/* "Kingdom of music": each family of instruments has its color, as on a seating plan */
-[data-family] { --tint: #e6dcfb; --deep: #6a4bc4; }
-[data-family=woodwind] { --tint: #d5efd3; --deep: #2c7a3f; }
-[data-family=brass] { --tint: #ffe0b8; --deep: #b0620a; }
-[data-family=percussion] { --tint: #fbd6d3; --deep: #b23a34; }
-[data-family=keys] { --tint: #d3e6fb; --deep: #2463b0; }
+/* "Discover the orchestra": each family of instruments has its color */
+[data-family] { --tint: #e6dcfb; }
+[data-family=woodwind] { --tint: #d5efd3; }
+[data-family=brass] { --tint: #ffe0b8; }
+[data-family=percussion] { --tint: #fbd6d3; }
+[data-family=keys] { --tint: #d3e6fb; }
 #music { max-width: 1100px; margin: 0 auto; padding: env(safe-area-inset-top) 16px calc(48px + env(safe-area-inset-bottom)); }
 #music header { margin-left: -10px; }
 #music h1:focus { outline: none; }
@@ -684,18 +672,12 @@ html.full #clue { display: none; }
 #hall .tile .photo { width: 100%; height: 96px; border-radius: 11px; margin-bottom: 4px; }
 #hall .tile .no-photo { font-size: 40px; }
 #hall .hobby b { font-weight: 600; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
-#hall .tile small { position: absolute; top: 2px; right: 4px; font-size: 16px; }
-#hall .tile.done { border-color: #2f9e5b; }
-.answers { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 560px; }
-.answers .tile .photo { height: 120px !important; }
-.room-instrument, .room-opera, .room-dream, .room-conduct, .room-who, .room-seat, .room-high, .room-match, .room-seats { max-width: 640px; margin: 0 auto; }
+.room-instrument, .room-dream { max-width: 640px; margin: 0 auto; }
 .who { padding: 14px 16px 18px; border-radius: 24px; background: var(--tint); color: #16161d; text-align: center; }
 .who .photo { height: min(46vh, 320px); padding: 10px; border-radius: 16px; margin-bottom: 12px; }
 .who p { margin: 0; font-size: 18px; font-weight: 600; }
 .who h1 { margin: 0 0 8px; font-size: clamp(26px, 8vw, 34px); hyphens: auto; }
 .who .tag { display: inline-block; background: #fff; border: 0; }
-.small-who { display: flex; align-items: center; gap: 14px; padding: 10px; text-align: left; font-size: 20px; }
-.small-who .photo { width: 120px; height: 84px; padding: 4px; margin: 0; flex: none; }
 #hall .job-say { margin-top: 14px; }
 .think { margin: 16px 0; padding: 0 16px; border-radius: 16px; background: var(--chip); }
 .think summary { display: flex; align-items: center; gap: 12px; padding: 14px 0; cursor: pointer; font-size: 18px; font-weight: 600; list-style: none; }
@@ -704,47 +686,18 @@ html.full #clue { display: none; }
 .think[open] summary::after { content: "–"; }
 .think summary > span:first-child { font-size: 28px; }
 .think p { font-size: 18px; padding-bottom: 4px; }
-.seats { display: block; width: 100%; height: auto; max-width: 640px; margin: 8px auto; }
-.seats g { cursor: pointer; outline: none; }
-.seats path { fill: var(--tint); stroke: var(--paper); stroke-width: 2; }
-.seats g circle { fill: var(--deep); stroke: none; pointer-events: none; opacity: .75; }
-.seats g:focus-visible path { stroke: var(--act); stroke-width: 5; }
-.seats g[aria-pressed=true] path { fill: var(--deep); }
-.seats g[aria-pressed=true] circle { fill: #fff; opacity: 1; }
-.seats .leader { fill: var(--ink); stroke: none; }
-.seats text { fill: var(--ink); stroke: none; font-size: 15px; font-weight: 600; }
-.seat-say h2 { margin-top: 8px; }
 .dreams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
 .dream { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border: 3px solid transparent; border-radius: 18px; background: var(--chip); font-weight: 600; line-height: 1.25; }
 .dream span:first-child { font-size: 54px; line-height: 1.15; }
 .dream[aria-pressed=true] { border-color: #2f9e5b; background: var(--paper); }
 .many { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 28px 20px; margin-top: 12px; align-items: start; }
 #hall .hobby[aria-pressed=true] { border-color: #2f9e5b; }
-.scene { display: block; text-align: center; font-size: 92px; line-height: 1.2; transform: rotate(4deg); transition: transform .18s; }
-.scene.left { transform: rotate(-4deg); }
-.bravo { min-height: 30px; margin: 4px 0; font-size: 19px; font-weight: 700; text-align: center; }
-#hall .job-task { --tint: #e6dcfb; }
-.board { display: grid; gap: 6px; margin: 14px 0; padding: 14px 16px; border-radius: 18px; background: var(--chip); }
-.slide { display: grid; grid-template-columns: 92px 1fr 92px; align-items: center; gap: 10px; min-height: 48px; font-weight: 600; }
-.slide span:last-child { text-align: right; }
-.slide input { width: 100%; height: 40px; accent-color: #2f9e5b; }
-.players { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.player { padding: 6px 4px 8px; border: 3px solid transparent; border-radius: 16px; background: var(--chip); font-size: 13px; line-height: 1.2; opacity: .5; }
-.player .photo { height: 62px; border-radius: 10px; margin-bottom: 6px; }
-.player b { font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
-.player[aria-pressed=true] { opacity: 1; background: var(--tint); color: #16161d; border-color: var(--deep); }
-.player.hop[aria-pressed=true] .photo { transform: translateY(-4px); }
-.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
-#hall .job-badge { --tint: #ffe9a8; }
-@media (prefers-reduced-motion: reduce) { .scene, .scene.left, .player.hop .photo { transform: none !important; transition: none; } }
-@media (min-width: 700px) { .doors { grid-template-columns: repeat(4, minmax(0, 1fr)); } .room-match .doors, .room-games .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; } .of-day { max-width: 560px; } }
-@media (max-width: 420px) { .players { grid-template-columns: repeat(3, minmax(0, 1fr)); } .slide { grid-template-columns: 74px 1fr 74px; font-size: 14.5px; } }
+.door:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+@media (min-width: 700px) { .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); } .door:last-child:nth-child(odd) { grid-column: auto; } }
 #music-list .thumb { flex: none; width: 112px; border-radius: 8px; }
 #music-list .thumb img { width: 100%; border-radius: 0; }
 #music-list .age, #music-list .dur { display: none; }
 #music-list b { display: block; }
 #music-list small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #music-list .look-first { color: var(--ink); font-weight: 600; }
-#music-found .photo { width: 72px; height: 56px; border-radius: 8px; flex: none; }
-#music-found .photo img { width: 100%; height: 100%; }
 #off-card-music { margin: -18px 0 18px; }

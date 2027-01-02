@@ -40,8 +40,8 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Hobbies and feelings | from 3 years, choose what they like and how they feel | hide a hobby by hiding its word |
 | Stars and prize | from 3 years, win a star for a day under the limit | choose the prize and give it |
 | Grounding | see that they are grounded, for how long, and when it is over | turn it on and off with a switch |
-| Today I am… | from 3 years, missions about jobs | turn the page on or off, keep it open or closed while grounded, see what the child liked |
-| Kingdom of music | from 3 years, classical music and the 25 instruments of the orchestra | turn the page on or off, keep it open or closed while grounded, see what the child would like to try |
+| When I grow up… | from 3 years, missions about jobs | turn the page on or off, keep it open or closed while grounded, look at the videos |
+| Discover the orchestra | from 3 years, classical music and the 25 instruments of the orchestra | turn the page on or off, keep it open or closed while grounded, look at the videos |
 | Lullabies | fade out; can turn that off under the video | same |
 | Picked for you | see the videos chosen by a parent | add and remove them |
 | White noise | shown only with a child under 3 | same |
@@ -50,7 +50,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 When several rules meet, videos stop for the first of these that applies: turned off for under 2, grounded, stopped by the child, time is up, bedtime, break.
 
-A video is shown to children when all of these are true. A video picked by a parent skips them all, unless it was hidden with **Hide**. One allowed by a parent does the same. Videos in **Today I am…** and **Kingdom of music** have [their own rules](#today-i-am).
+A video is shown to children when all of these are true. A video picked by a parent skips them all, unless it was hidden with **Hide**. One allowed by a parent does the same. Videos in **When I grow up…** and **Discover the orchestra** have [their own rules](#when-i-grow-up).
 
 1. Nobody hid the video or its channel.
 2. Its channel is not switched off, and is checked if it is in the list. In calm mode, channels known as fast are left out.
@@ -64,8 +64,8 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Say hello!** A row of greetings on Home chooses the language of the videos: 🌍 All, Hello!, Bună!, Ciao!, ¡Hola!, Hallo!, Salut ! and Szia!. All languages is chosen at first. A second tap on the chosen greeting takes it back. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
-- **Today I am…:** missions about 40 jobs, [described below](#today-i-am).
-- **Kingdom of music:** classical music, the instruments of the orchestra and music games, [described below](#kingdom-of-music).
+- **When I grow up…:** missions about 40 jobs, [described below](#when-i-grow-up).
+- **Discover the orchestra:** the instruments of the orchestra and classical music, [described below](#discover-the-orchestra).
 - **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** a box on Home, under the age on phones. By name, filtered like everything else. Recent searches are kept on the device.
 - **Hide:** a button under every video hides it or its whole channel. **Undo** is offered for 4 seconds; later only a parent can bring it back.
@@ -107,8 +107,8 @@ Everything here is behind the PIN. From top to bottom, the **Parents** page has:
 5. **Your child's age**, and with more children **Who is watching now?**
 6. **Calm mode**
 7. **Grounded**, while nobody is grounded
-8. **Today I am…**
-9. **Kingdom of music**
+8. **When I grow up…**
+9. **Discover the orchestra**
 10. **Channels**
 11. **Hidden videos and channels**
 12. **Other settings**
@@ -191,24 +191,22 @@ Calm mode changes these, and each can be set separately:
 
 It can't change how often scenes cut, remove flashes, even out sudden sounds or remove ads, because YouTube's player doesn't allow it.
 
-### Today I am…
+### When I grow up…
 
-A page where children step into a job, for ages 6 to 9. It is the second button on Home, **🚀 Today I am…**. Every mission has the same steps:
+A page where children step into a job, for ages 6 to 9. It is the second button on Home, **🚀 When I grow up…**. Every mission has the same steps:
 
-1. **Choose a job** from 8 groups, or tap **Surprise me**.
-2. **Step into the role:** a badge, a title and a short story.
-3. **Watch:** a question to think about, a clue to look for, and the video. The video in the language of the app comes first, with the English one below it. The clue stays under the video while it plays.
-4. **Try it:** 5 to 10 minutes without a screen, with things from around the house. This step can be skipped.
-5. **How was it?** Three faces, and the child marks which part was the most fun.
-6. **Well done:** a "Did you know?" fact and the next job. Each job has three similar ones. Those that share what the child liked come first, and a job that was not fun is followed by something different.
+1. **Step into the role:** a badge, a title and a short story.
+2. **Watch:** a question to think about, a clue to look for, and the video. The video in the language of the app comes first, with the English one below it. The clue stays under the video while it plays. Below the videos is something to try at home: 5 to 10 minutes without a screen, with things from around the house.
+3. **Well done:** a "Did you know?" fact and three similar jobs.
+
+The 40 jobs are in 8 groups, starting with Health and rescue. The app keeps no record of what a child did here.
 
 All texts are in the seven languages of the app.
 
-**For parents.** Open **Parents** and tap **Today I am…**:
+**For parents.** Open **Parents** and tap **When I grow up…**:
 
 - **Children can open this page** turns it on or off. Until you choose, it is on, and hidden when only children under 3 are watching.
 - **Keep it open while grounded** is off at first, so being grounded closes the page too. When it is on, the missions open without their videos, from a button on the grounded screen. The same switch is on the **Grounded** card. When time is up, at bedtime and during breaks the page is always closed.
-- **What your child discovered** shows the missions done and what was the most fun. It is a record of play, not an aptitude test. It stays on the device and is shared by all children who use it. **Start over** clears it.
 - **Look at the videos** lists them, with those worth watching first marked 👀. To take one out, tap **Watch**, then **Hide**.
 
 Videos here count toward the viewing time and follow calm mode. They were chosen by hand, so the ready-made filter categories, the child's age and the "made for kids" mark don't apply to them. Your hidden words, videos and channels do, and so do channels you unchecked. A hidden word that matches the name of a job takes that job out. The app asks YouTube about each video before showing it, so a deleted one disappears by itself. If none is left, the mission goes on without a video. No searches are used.
@@ -235,42 +233,35 @@ Shorts, videos made with AI, violent pictures, clickbait and videos that can't p
 
 - **Videos:** `app/jobs.js`. Each language has the YouTube id, the length in seconds, the score, and `1` at the end when a parent should look first.
 - **Texts:** `app/jobs/`, one file for each language.
-- **Similar jobs and interests:** `next` and `skills` in `app/jobs.js`.
+- **Similar jobs:** `next` in `app/jobs.js`. The order of the groups is `WORLDS` in `app/app.js`.
 
 Then raise the `v=` numbers in `app/index.html`. The list of jobs started from the Romanian classification of occupations (COR); `cor` is its code.
 
-### Kingdom of music
+### Discover the orchestra
 
-Classical music for ages 6 to 9. It is the third button on Home, **🎻 Kingdom of music**. The child can start anywhere:
+Classical music for ages 6 to 9. It is the third button on Home, **🎻 Discover the orchestra**. The child can start anywhere:
 
 | Door | What happens there |
 |---|---|
-| Meet the orchestra | 25 instruments with photos, in 5 colored families. Each one introduces itself, asks a question and has up to three videos: how it is played, children playing it, and a concert. Then the child says: I would like to try it, I prefer another one, or I want to show my parents. |
-| Where do they sit? | A map of the orchestra, seen from the audience. Tap a place to see who plays there. |
+| Meet the instruments | 25 instruments with photos, in 5 colored families. Each one introduces itself, asks a question and has up to three videos: how it is played, children playing it, and a concert. |
 | What do you imagine? | A melody without its title and four pictures. There is no wrong answer. The title, its story and the real orchestra come after. |
-| Be the conductor | A small orchestra follows two sliders, for speed and loudness, and five buttons, one for each family. Five tasks, such as putting a bear to sleep. |
-| Animals in the music | 9 pieces about animals. The child listens, then moves like the animal. |
 | Music for a feeling | 8 feelings, each with music that fits it. |
-| A story from the opera | *The Magic Flute* in three short parts. |
-| Music games | Who am I?, Find my seat, Higher or lower? and four games without a screen. |
-| Which instrument suits me? | Three questions, then three instruments to get to know. It is a game, not a test. |
 
-The first page also has an **instrument of the day** and a small passport that counts instruments met, music heard and games won.
+The first page also has an **instrument of the day**.
 
-**Two kinds of sound.** The melodies in the games and in **Be the conductor** are made by the app, from simple notes, so they work without internet but sound like a toy. The real sound of an instrument is in its videos.
+**Two kinds of sound.** The melodies in **What do you imagine?** are made by the app, from simple notes, so they work without internet but sound like a toy. The real sound of an instrument is in its videos.
 
-**For parents.** Open **Parents** and tap **Kingdom of music**:
+**For parents.** Open **Parents** and tap **Discover the orchestra**:
 
 - **Children can open this page** turns it on or off. Until you choose, it is on, and hidden when only children under 3 are watching.
-- **Keep it open while grounded** is off at first. When it is on, the page opens without videos: only the instruments, the melodies played by the app and the games. When time is up, at bedtime and during breaks it is always closed.
-- **What your child discovered** counts what was found and lists the instruments your child would like to try. It stays on the device. **Start over** clears it.
+- **Keep it open while grounded** is off at first. When it is on, the page opens without videos: only the instruments and the melodies played by the app. When time is up, at bedtime and during breaks it is always closed.
 - **Look at the videos** lists them, with those worth watching first marked 👀. To take one out, tap **Watch**, then **Hide**.
 
-The videos follow the same rules as those in **Today I am…**: they count toward the viewing time, use no searches, and only your hidden words, hidden videos and channels you turned off apply to them.
+The videos follow the same rules as those in **When I grow up…**: they count toward the viewing time, use no searches, and only your hidden words, hidden videos and channels you turned off apply to them.
 
 #### How the videos and photos were chosen
 
-There are 88 videos. Those that explain an instrument are in English; the others are mostly music.
+There are 76 videos. Those that explain an instrument are in English; the others are mostly music.
 
 **What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end. Videos that looked made with AI and copies of other people's videos were left out. The gong and the celesta have no video with children, because no good one was found. Most woodwinds share one video of a children's orchestra, and some brass and percussion instruments share a school's.
 
@@ -285,7 +276,7 @@ Then raise the `v=` numbers in `app/index.html`.
 
 ### Reset
 
-**Parents > Other settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background, the kids' screen and the switches of **Today I am…** and **Kingdom of music**. The missions already done, the music passport, the PIN, the YouTube key, the language of the app, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
+**Parents > Other settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background, the kids' screen and the switches of **When I grow up…** and **Discover the orchestra**. The PIN, the YouTube key, the language of the app, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
 
 ### Statistics
 
@@ -409,8 +400,8 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and one per face and one or two per chosen hobby every 3 days. A language chosen on Home uses one for each topic that is opened in it, every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
-- The texts and activities of **Today I am…** were written for this app, not taken from a school program. The activities use no heat, blades or water to swim in, and those with food or flour ask for a grown-up. Scissors and small things such as beans, buttons and coins still need an eye on younger children.
-- The photos in **Kingdom of music** need the internet. Without it, a note is shown instead.
+- The texts and activities of **When I grow up…** were written for this app, not taken from a school program. The activities use no heat, blades or water to swim in, and those with food or flour ask for a grown-up. Scissors and small things such as beans, buttons and coins still need an eye on younger children.
+- The photos in **Discover the orchestra** need the internet. Without it, a note is shown instead.
 - Orchestras don't all sit the same way. The map shows one common arrangement.
 
 It does not replace adult supervision.

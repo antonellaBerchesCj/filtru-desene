@@ -1,4 +1,4 @@
-// "Kingdom of music" in Spanish. ask: a question to think about, and fact is its answer. riddle: for the game "Who am I?".
+// "Discover the orchestra" in Spanish. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.es = {
 tchaikovsky: "Chaikovski",
@@ -62,17 +62,6 @@ pictures: {
   flowers: "Se abren las flores",
   sleep: "Alguien se duerme"
 },
-animals: {
-  elephant: { name: "El elefante", about: "El contrabajo es el elefante, y el elefante intenta bailar un vals.", move: "Camina como un elefante: pasos lentos y pesados, y tu brazo es la trompa." },
-  swan: { name: "El cisne", about: "El violonchelo se desliza por el agua como un cisne.", move: "Mueve los brazos como alas, lo más lento y suave que puedas." },
-  fish: { name: "Los peces del acuario", about: "La flauta, las cuerdas y el piano hacen brillar el agua.", move: "Nada por la habitación sin tocar nada y sin hacer ruido." },
-  birds: { name: "Los pájaros", about: "La flauta revolotea de rama en rama.", move: "Mueve los dedos muy rápido, como alitas. Para cuando pare la flauta." },
-  lion: { name: "El león", about: "¡Entra el rey! El piano y las cuerdas tocan su marcha y su rugido.", move: "Camina como un rey o una reina. Ruge cuando ruja el piano." },
-  tortoise: { name: "La tortuga", about: "Es el cancán, pero tocado muy, muy despacio. Esa fue la broma del compositor.", move: "Baila a cámara lenta. ¿Quién es más lento?" },
-  fossils: { name: "Los huesos de dinosaurio", about: "El xilófono suena como huesos que bailan en un museo.", move: "Baila como un esqueleto: brazos flojos, rodillas flojas. Quédate quieto al final." },
-  bee: { name: "El abejorro", about: "Cientos de notas pequeñitas, una tras otra. ¿Puedes respirar igual de rápido?", move: "Sigue al abejorro con un dedo en el aire. ¡No lo pierdas!" },
-  cats: { name: "Dos gatos", about: "Un dúo divertido con una sola palabra: miau.", move: "Canta una conversación con alguien usando solo «miau». Primero amable, luego enfadada." }
-},
 moods: {
   calm: "Calmarme",
   brave: "Sentir valor",
@@ -82,18 +71,6 @@ moods: {
   laugh: "Reír",
   secret: "Sentir un poco de misterio",
   clap: "Dar palmas"
-},
-opera: {
-  "1": { name: "El cazador de pájaros", story: "Papageno atrapa pájaros y va cubierto de plumas. Es alegre, habla mucho y sueña con tener compañía.", ask: "¿Qué le preguntarías a alguien que sabe hablar con los pájaros?" },
-  "2": { name: "La Reina de la Noche", story: "La Reina está furiosa. Canta tan agudo que su voz parece una flauta. Solo actúa: todo es teatro.", ask: "¿Hasta dónde sube tu voz? Prueba, como un pájaro." },
-  "3": { name: "¡Pa-pa-pa!", story: "Con sus campanillas mágicas, Papageno encuentra a Papagena. Son tan felices que solo pueden decir: ¡pa-pa-pa!", ask: "¿Cómo terminaría tu historia? Cuéntasela a alguien." }
-},
-conductor: {
-  lullaby: { name: "El oso dormilón", task: "El oso quiere dormir. Toca lento y suave hasta que ronque." },
-  mountain: { name: "La cueva de los trols", task: "Empieza lento y suave, de puntillas. Luego más rápido y más fuerte: ¡corre!" },
-  surprise: { name: "¡Despiértalos!", task: "Toca muy suave. Y de golpe, lo más fuerte que puedas. ¡PUM!" },
-  cancan: { name: "El baile loco", task: "Toca rápido y que se unan todos. ¿Puedes seguir el ritmo?" },
-  ode: { name: "La gran fiesta", task: "Empieza con una familia. Invita a otra y a otra, hasta que toquen todas." }
 },
 families: {
   strings: "Cuerda",
