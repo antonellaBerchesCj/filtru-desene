@@ -636,8 +636,16 @@ html.full #clue { display: none; }
 #music h1:focus { outline: none; }
 #hall { overflow-wrap: break-word; }
 #hall > h2 { margin: 18px 0 0; font-size: 17px; }
-#music-moods { position: static; margin: 0 -16px; padding: 8px 16px; }
-@media (min-width: 900px) { #music-moods, #hellos { flex-wrap: wrap; } } /* a mouse can't drag the row */
+#music-moods, #music-kinds { position: static; margin: 0 -16px; padding: 8px 16px; }
+#hall .searchbox { margin-top: 12px; max-width: 480px; }
+#music-kinds { padding-top: 12px; gap: 6px; }
+#music-kinds button { padding: 0 10px; }
+#music-in::placeholder { font-size: 15.5px; }
+.from-age { margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #ffe48a; color: #16161d; font-size: 13px; font-weight: 700; white-space: nowrap; }
+#music-found .small { margin: 0 0 6px; }
+#music-found .card + .small { margin-top: 14px; }
+#music-found h2 { margin: 30px 0 4px; }
+@media (min-width: 900px) { #music-moods, #music-kinds, #hellos { flex-wrap: wrap; } } /* a mouse can't drag the row */
 .dropdown { position: relative; max-width: 380px; margin-top: 12px; }
 #pick-instrument { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 7px 16px 7px 8px; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); font-size: 17px; text-align: left; }
 #pick-instrument::after { content: ""; flex: none; width: 10px; height: 10px; margin: -5px 4px 0 auto; border: solid; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }

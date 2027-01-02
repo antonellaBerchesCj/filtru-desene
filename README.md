@@ -41,7 +41,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Stars and prize | from 3 years, win a star for a day under the limit | choose the prize and give it |
 | Grounding | see that they are grounded, for how long, and when it is over | turn it on and off with a switch |
 | When I grow up… | from 3 years, videos about jobs | turn the page on or off, keep it open or closed while grounded, look at the videos |
-| Classical music | from 3 years, famous pieces and the 25 instruments of the orchestra | turn the page on or off, keep it open or closed while grounded, look at the videos |
+| Classical music | from 3 years, operas, symphonies, ballets and the 25 instruments of the orchestra | turn the page on or off, keep it open or closed while grounded, look at the videos |
 | Lullabies | fade out; can turn that off under the video | same |
 | Picked for you | see the videos chosen by a parent | add and remove them |
 | White noise | shown only with a child under 3 | same |
@@ -65,7 +65,7 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
 - **When I grow up…:** videos about 40 jobs, [described below](#when-i-grow-up).
-- **Classical music:** famous pieces and the instruments of the orchestra, [described below](#classical-music).
+- **Classical music:** operas, symphonies, ballets and the instruments of the orchestra, [described below](#classical-music).
 - **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** a box on Home, under the age on phones. By name, filtered like everything else. Recent searches are kept on the device.
 - **Hide:** a button under every video hides it or its whole channel. **Undo** is offered for 4 seconds; later only a parent can bring it back.
@@ -241,12 +241,16 @@ Then raise the `v=` numbers in `app/index.html`. The list of jobs started from t
 
 ### Classical music
 
-For ages 6 to 9. It is the third button on Home, **🎻 Classical music**. The page opens with 17 famous pieces, each with a short story, and has two filters at the top:
+For ages 6 to 9. It is the third button on Home, **🎻 Classical music**. The page has 68 works, each with a short story and the age it suits, and these filters at the top:
 
+- **Search:** by name, composer, orchestra or theater, in the language of the app or in English. It looks only through the music of this page, so it uses no YouTube search. It disappears when searching by children is turned off.
+- **Opera, Symphony, Ballet:** 19 operas, 25 works for orchestra and 19 ballets. **All** also has five short pieces.
 - **Choose an instrument:** a list of 25 instruments with photos, in 5 families. The chosen one introduces itself, asks a question and has up to three videos: how it is played, children playing it, and a concert.
-- **Music for a feeling:** 8 feelings, such as becoming calm, dancing or laughing, each with two or three pieces that fit it.
+- **Music for a feeling:** 6 feelings, such as becoming calm or laughing.
 
-One filter works at a time. A second tap on what is chosen, or **All**, brings back all the pieces.
+One filter works at a time. A second tap on what is chosen takes it back.
+
+**The order.** Works with a video made for children come first, then those most recommended for children, then those played by the best orchestras and opera houses, in the order of two lists of 25. With your children's ages set, works for older children come last, under **For when you are older**. 🏛️ shows an orchestra or theater from the lists.
 
 **For parents.** Open **Parents** and tap **Classical music**:
 
@@ -258,15 +262,15 @@ The videos follow the same rules as those in **When I grow up…**: they count t
 
 #### How the videos and photos were chosen
 
-There are 76 videos. Those that explain an instrument are in English; the others are mostly music.
+There are 138 videos. Those that explain an instrument or tell a story are in English; the others are mostly music, and operas are sung in their own language. For each work the official channel of an orchestra or theater from the lists was preferred. Many are short clips that show a part of the work, not all of it.
 
-**What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end. Videos that looked made with AI and copies of other people's videos were left out. The gong and the celesta have no video with children, because no good one was found. Most woodwinds share one video of a children's orchestra, and some brass and percussion instruments share a school's.
+**What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 8 to 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end. Videos that looked made with AI and copies of other people's videos were left out. Two works from the lists are missing: the opera *Alice in Wonderland* by Unsuk Chin, whose clip looks frightening, and the ballet *Snow White* by Preljocaj, which has no good clip for children. The gong and the celesta have no video with children. Most woodwinds share one video of a children's orchestra, and some brass and percussion instruments share a school's.
 
 The photos come from Wikimedia Commons, with their authors and licences in [docs/music-photos.md](docs/music-photos.md). Each instrument's page names the author too.
 
 #### Changing the page
 
-- **Instruments, pieces, videos and photos:** `app/music.js`.
+- **Works, instruments, videos and photos:** `app/music.js`. `rank` is the place of the orchestra or theater in its list, and `kids` a video made for children.
 - **Texts:** `app/music/`, one file for each language.
 
 Then raise the `v=` numbers in `app/index.html`.

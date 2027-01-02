@@ -1231,7 +1231,8 @@ async function drawJobVideos() {
 
 // ---------- "Classical music": classical music for children ----------
 
-// Two filters at the top: an instrument from a list with photos, or music for a feeling. What they bring is below them.
+// Filters at the top: a search, opera, symphony or ballet, an instrument from a list with photos, and music for a feeling.
+// One works at a time, and what it brings is below.
 // Everything about them is in music.js, the texts in music/xx.js. Both are loaded when the page is opened.
 const musicOn = () => S.music === null ? !onlyBabies() : S.music;
 const musicStop = () => { const r = stopReason(); return r === 'off' && S.musicWhenOff ? '' : r; };
@@ -1246,7 +1247,7 @@ const musicHere = () => !!(MU() && (window.SHOO_MUSIC_TEXT || {})[S.lang]);
 const FAMILIES = ['strings', 'woodwind', 'brass', 'percussion', 'keys'];
 const instrument = id => MU().instruments.find(x => x.id === id);
 
-// at: 'instrument' or 'moods', with the id of the one that is chosen, or '' for all the music.
+// at: 'kind', 'instrument' or 'moods', with the id of the one that is chosen, 'find' with the words, or '' for all the music.
 function openMusic(at = '', id = '') {
   const from = VIEWS.find(v => !$('#' + v).hidden);
   if (from in places) places[from] = scrollY;
@@ -1275,14 +1276,51 @@ async function drawMusic(state) {
   const x = state.at === 'instrument' && instrument(state.id), mood = state.at === 'moods' && !noVideos() && MU().moods.find(m => m.id === state.id);
   const row = $('#music-moods'), left = row ? row.scrollLeft : 0, place = el('div', { id: 'music-found' });
   box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'Classical music' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
-    instrumentList(x), ...(noVideos() ? [] : [el('h2', { textContent: 'Music for a feeling' }), moodRow(x, mood)]), place);
+    ...(noVideos() ? [] : [...(S.search ? [musicSearch(state)] : []), kindRow(state)]), instrumentList(x), ...(noVideos() ? [] : [el('h2', { textContent: 'Music for a feeling' }), moodRow(mood)]), place);
   if ($('#music-moods')) $('#music-moods').scrollLeft = left;
-  await (x ? drawInstrument(place, x) : drawPieces(place, mood));
+  await (x ? drawInstrument(place, x) : drawPieces(place, state, mood));
 }
-function moodRow(x, mood) {
-  const chip = (text, on, go) => { const b = own('button', text, { onclick: go }); b.setAttribute('aria-pressed', String(on)); return b; };
-  const row = el('div', { id: 'music-moods', className: 'chipbar' }, chip('🎵 ' + tr('All'), !x && !mood, () => filterMusic('', '')),
-    ...MU().moods.map(m => { const b = chip(m.face + ' ' + MT().moods[m.id], m === mood, () => filterMusic('moods', m.id)); b.dataset.mood = m.id; return b; }));
+const pressed = (b, on) => { b.setAttribute('aria-pressed', String(on)); return b; };
+const MUSIC_KINDS = [['', '🎵 All'], ['opera', '🎭 Opera'], ['symphony', '🎼 Symphony'], ['ballet', '🩰 Ballet']];
+function kindRow(state) {
+  const row = el('div', { id: 'music-kinds', className: 'chipbar' }, ...MUSIC_KINDS.map(([id, text]) => {
+    const b = pressed(el('button', { textContent: text, onclick: () => id ? filterMusic('kind', id) : filterMusic('', '') }), id ? state.at === 'kind' && state.id === id : !state.at);
+    b.dataset.kind = id;
+    return b;
+  }));
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', tr('Kinds of music'));
+  return row;
+}
+// Looks only through the music of this page, so it costs no YouTube search and brings nothing that was not chosen by hand.
+function musicSearch(state) {
+  const input = el('input', { id: 'music-in', type: 'search', autocomplete: 'off', value: state.at === 'find' ? state.id : '', placeholder: 'Search opera, symphony, ballet', oninput: () => {
+    clearTimeout(finding);
+    finding = setTimeout(() => {
+      if (!input.isConnected) return;
+      const words = input.value.trim(), next = { v: 'music', at: words ? 'find' : '', id: words };
+      history.replaceState(next, '');
+      musicNow = next;
+      document.querySelectorAll('#music-kinds button, #music-moods button').forEach(b => pressed(b, !words && b.dataset.kind === ''));
+      $('#hall .dropdown').replaceWith(instrumentList(null));
+      const place = el('div', { id: 'music-found' });
+      $('#music-found').replaceWith(place);
+      drawPieces(place, next);
+    }, 250);
+  } });
+  input.setAttribute('aria-label', 'Search opera, symphony, ballet');
+  const box = el('form', { className: 'searchbox', onsubmit: e => { e.preventDefault(); input.blur(); } }, input, el('button', {}, $('#bar-form svg').cloneNode(true)));
+  box.lastChild.setAttribute('aria-label', 'Search');
+  box.setAttribute('role', 'search');
+  return box;
+}
+let finding = 0; // waits until the child stops typing
+function moodRow(mood) {
+  const row = el('div', { id: 'music-moods', className: 'chipbar' }, ...MU().moods.map(m => {
+    const b = pressed(own('button', m.face + ' ' + MT().moods[m.id], { onclick: () => filterMusic('moods', m.id) }), m === mood);
+    b.dataset.mood = m.id;
+    return b;
+  }));
   row.setAttribute('role', 'group');
   row.setAttribute('aria-label', tr('Music for a feeling'));
   return row;
@@ -1324,20 +1362,20 @@ function photo(x, width) {
 }
 // ---------- videos on the music page ----------
 
-// rows: { id, kind or title, tip, tipName, tipFace }. Each one becomes a card under its own small heading.
+// The videos of an instrument. rows: { id, kind, tip, tipName, tipFace }. Each one becomes a card under its own small heading.
 async function musicVideos(place, rows) {
   if (noVideos()) { place.replaceChildren(el('p', { textContent: 'Videos are resting now.' })); return; }
   place.replaceChildren(blank());
   const room = musicNow, { list, failed } = await jobVideos(rows.map(r => ({ ...r, code: 'en' })));
   if (musicNow !== room) return;
   if (!list.length) { place.replaceChildren(el('p', { textContent: failed ? 'The video does not open now.' : 'There is no video here now.' })); return; }
-  place.replaceChildren(...list.map(w => {
-    const v = { ...w.v, music: true, tip: w.tip, tipName: w.tipName, tipFace: w.tipFace };
-    const c = card(v, [v], true);
-    c.onclick = () => play(v, [v]);
-    c.dataset.kind = w.name || '';
-    return el('div', {}, ...(w.kind ? [el('p', { className: 'job-lang', textContent: w.kind })] : []), ...(w.title ? [own('p', w.title, { className: 'job-lang' }), own('p', w.tip)] : []), c);
-  }));
+  place.replaceChildren(...list.map(w => el('div', {}, el('p', { className: 'job-lang', textContent: w.kind }), musicCard(w, w.name, true))));
+}
+function musicCard(w, name, first) {
+  const v = { ...w.v, music: true, tip: w.tip, tipName: w.tipName, tipFace: w.tipFace };
+  const c = card(v, [v], first);
+  c.dataset.kind = name;
+  return c;
 }
 
 function drawInstrument(box, x) {
@@ -1352,13 +1390,45 @@ function drawInstrument(box, x) {
   const tip = { tip: t.riddle, tipName: t.name, tipFace: '🎵' };
   return musicVideos(place, Object.entries(x.videos).map(([name, v]) => ({ id: v, name, kind: kinds[name], ...(name === 'kids' ? {} : tip) })));
 }
-// The pieces for a feeling, or all of them, each with its story.
-function drawPieces(box, mood) {
-  const t = MT().pieces, composer = x => x.by === 'Tchaikovsky' ? MT().tchaikovsky : x.by;
-  const place = el('div', { className: 'job-videos many' });
-  box.replaceChildren(place);
-  return musicVideos(place, (mood ? mood.pieces.map(k => MU().pieces.find(x => x.id === k)) : MU().pieces)
-    .map(x => ({ id: x.video, name: x.id, title: t[x.id].name + (x.by ? ', ' + composer(x) : ''), tip: t[x.id].story, tipName: t[x.id].name, tipFace: '🎼' })));
+// The music that a filter brings. Videos made for children come first, then what is most recommended for them,
+// then the best orchestras and opera houses, in the order of their lists.
+function piecesFor(state, mood) {
+  const all = MU().pieces.filter(x => !parentWords().text(MT().pieces[x.id].name)), at = new Map(MU().pieces.map((x, i) => [x.id, i]));
+  let list = mood ? all.filter(x => mood.pieces.includes(x.id)) : state.at === 'kind' ? all.filter(x => x.kind === state.id) : all;
+  if (state.at === 'find') {
+    const words = FD.normalize(state.id).split(' ').filter(Boolean);
+    const kinds = { opera: 'opera ' + tr('🎭 Opera'), symphony: 'symphony orchestra ' + tr('🎼 Symphony'), ballet: 'ballet ' + tr('🩰 Ballet'), piece: '' };
+    list = all.filter(x => { const t = FD.normalize([MT().pieces[x.id].name, composer(x), x.by, x.artist, x.also, kinds[x.kind]].filter(Boolean).join(' ')); return words.every(w => t.includes(w)); });
+  }
+  const order = x => [x.kids ? 0 : 1, 3 - x.stars, x.rank ? 0 : 1, x.rank || 0, at.get(x.id)];
+  return list.sort((a, b) => { const p = order(a), q = order(b), i = p.findIndex((n, k) => n !== q[k]); return p[i] - q[i]; });
+}
+const composer = x => x.by === 'Tchaikovsky' ? MT().tchaikovsky : x.by;
+async function drawPieces(box, state, mood) {
+  const say = text => box.replaceChildren(el('p', { textContent: text }));
+  if (noVideos()) { say('Videos are resting now.'); return; }
+  const list = piecesFor(state, mood), t = MT().pieces;
+  if (!list.length) { say('Nothing found. Try another word, for example Mozart.'); return; }
+  box.replaceChildren(el('div', { className: 'job-videos many' }, blank()));
+  const { list: open, failed } = await jobVideos(list.flatMap(x => [x.kids, ...(x.stage || [])].filter(Boolean)).map(id => ({ id, code: 'en' })));
+  if (musicNow !== state) return;
+  const videos = new Map(open.map(w => [w.id, w]));
+  let n = 0;
+  const block = x => {
+    const tip = { tip: t[x.id].story, tipName: t[x.id].name, tipFace: '🎼' }, stage = (x.stage || []).filter(id => videos.has(id)), kids = videos.has(x.kids);
+    const artist = x.artist ? own('p', '🏛️ ' + x.artist, { className: 'small artist' }) : '';
+    const one = (id, label) => [...(label ? [typeof label === 'string' ? el('p', { className: 'small', textContent: label }) : label] : []), musicCard({ ...videos.get(id), ...tip }, x.id, n++ < 2)];
+    const e = el('div', {}, el('p', { className: 'job-lang' }, own('span', t[x.id].name + (x.by ? ', ' + composer(x) : '')), ' ', own('span', x.age + '+', { className: 'from-age', ariaLabel: tr('from ' + x.age + ' years') })),
+      own('p', t[x.id].story), ...(kids ? one(x.kids, stage.length ? '🧒 For children' : artist) : []), ...stage.flatMap((id, i) => one(id, i ? '' : artist || (kids ? '🎼 On the big stage' : ''))));
+    e.dataset.piece = x.id;
+    return e;
+  };
+  const shown = list.filter(x => [x.kids, ...(x.stage || [])].some(id => videos.has(id)));
+  if (!shown.length) { say(failed ? 'The video does not open now.' : 'There is no video here now.'); return; }
+  // With the children's ages set, what is for older ones comes at the end.
+  const ages = S.fitAge ? childAges() : [], oldest = ages.length ? ages[ages.length - 1] : 99;
+  const now = shown.filter(x => x.age <= oldest), later = shown.filter(x => x.age > oldest);
+  box.replaceChildren(...[now, later].filter(l => l.length).flatMap((l, i) => [...(i ? [el('h2', { textContent: 'For when you are older' })] : []), el('div', { className: 'job-videos many' }, ...l.map(block))]));
 }
 $('#stop-music').addEventListener('click', () => openMusic());
 // ---------- the music page, for parents ----------
@@ -1379,7 +1449,7 @@ $('#music-videos').addEventListener('toggle', () => { if ($('#music-videos').ope
 async function drawMusicList() {
   const box = $('#music-list'), say = $('#music-list-say'), t = MT();
   if (!box.children.length) say.textContent = 'Loading…';
-  const rows = [...MU().instruments.flatMap(x => Object.values(x.videos).map(id => ({ id, name: t.instruments[x.id].name }))), ...MU().pieces.map(x => ({ id: x.video, name: t.pieces[x.id].name }))];
+  const rows = [...MU().instruments.flatMap(x => Object.values(x.videos).map(id => ({ id, name: t.instruments[x.id].name }))), ...MU().pieces.flatMap(x => [x.kids, ...(x.stage || [])].filter(Boolean).map(id => ({ id, name: t.pieces[x.id].name })))];
   const once = [...new Map(rows.map(r => [r.id, { ...r, name: [...new Set(rows.filter(o => o.id === r.id).map(o => o.name))].slice(0, 3).join(', ') }])).values()];
   const { list, failed } = await jobVideos(once);
   if (failed) { say.textContent = MESSAGES[failed.message] || MESSAGES.offline; return; }
