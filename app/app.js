@@ -534,12 +534,12 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
-const topics = () => withMissions([...(hasBaby() ? [NOISE, LULLABIES] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
+const topics = () => withMissions([...(hasBaby() ? [NOISE] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []), ...(hasBaby() ? [LULLABIES] : []),
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
   ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
   ...(likes().length && !onlyBabies() ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics().filter(t => t !== LULLABIES || !hasBaby()), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...(SHOW.feelings ? MOODS : []).map(m => ({ ...m, q: 'mood:' + m.key, mood: true }))]); // moods come last and have faces instead of buttons
-// The missions and the music come second and third, right after the topic that Home opens with.
+// The missions and the music are pages of their own, like white noise. Home has them in a row of their own, below the tabs.
 function withMissions(list) {
   list.splice(list.findIndex(t => !t.page && t !== LULLABIES) + 1, 0, ...(jobsOn() ? [MISSIONS] : []), ...(musicOn() ? [MUSIC] : []));
   return list;
@@ -558,10 +558,17 @@ function drawChips() {
   const box = $('#chips');
   if (box.dataset.key !== key) {
     box.dataset.key = key;
-    box.replaceChildren(...topics().filter(t => !t.mood).map((t, i) => el('button', { textContent: t.icon + ' ' + t.name, onclick: () => openTopic(i) })));
+    const buttons = page => topics().map((t, i) => [t, i]).filter(([t]) => !t.mood && !!t.page === page).map(([t, i]) => {
+      const b = el('button', { textContent: t.icon + ' ' + t.name, onclick: () => openTopic(i) });
+      b.dataset.at = i;
+      return b;
+    });
+    box.replaceChildren(...buttons(false));
+    $('#pages').replaceChildren(...buttons(true));
     box.scrollLeft = 0;
+    $('#pages').hidden = !$('#pages').children.length;
   }
-  [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
+  [...box.children].forEach(b => b.setAttribute('aria-current', String(+b.dataset.at === topic)));
   drawTongues();
   drawMoods();
   drawLikes();
@@ -1790,6 +1797,23 @@ let playerReady = false;
 // On iPhones the second part is not available, the first still works.
 const page = document.documentElement;
 const isFull = () => page.classList.contains('full');
+// The video takes the whole screen, 16 by 9. The round button goes in the black strip that is left beside or above it.
+// YouTube doesn't allow buttons on top of its player, so where no strip is left the video gives up a narrow one.
+const ROOM = 52, WIDE = 16 / 9;
+function fitFull() {
+  if (!isFull()) return;
+  const stage = $('.stage'), css = getComputedStyle(stage), pad = side => parseFloat(css['padding' + side]) || 0;
+  const W = stage.clientWidth - pad('Left') - pad('Right'), H = stage.clientHeight - pad('Top') - pad('Bottom');
+  let w = Math.min(W, H * WIDE), x = (W - w) / 2, y = (H - w / WIDE) / 2;
+  if (x < ROOM && y < ROOM) {
+    if (H - w / WIDE >= ROOM) y = ROOM;
+    else { w = Math.min(w, W - ROOM); x = W - ROOM - w; y = (H - w / WIDE) / 2; }
+  }
+  const side = W - x - w >= ROOM, set = (name, n) => stage.style.setProperty('--' + name, Math.round(n) + 'px');
+  set('x', pad('Left') + x); set('y', pad('Top') + y); set('w', w); set('h', w / WIDE);
+  set('right', pad('Right') + (side && W - x - w > 80 ? 16 : 4)); set('top', pad('Top') + (side ? 12 : Math.max(4, (y - 44) / 2)));
+}
+new ResizeObserver(fitFull).observe($('.stage'));
 let turning = 0;
 function setFull(on) {
   if (on === isFull()) return;
@@ -1798,7 +1822,8 @@ function setFull(on) {
   clearTimeout(turning);
   if (on) {
     // Android turns the screen on its side by itself. Where that isn't possible, the page turns the video.
-    const turnVideo = () => page.classList.toggle('turned', isFull());
+    const turnVideo = () => { page.classList.toggle('turned', isFull()); fitFull(); };
+    fitFull();
     const ask = page.requestFullscreen || page.webkitRequestFullscreen;
     if (!ask) { turnVideo(); return; }
     turning = setTimeout(turnVideo, 900); // does nothing when the screen is on its side by then

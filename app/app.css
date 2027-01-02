@@ -44,6 +44,8 @@ p { margin: 0 0 12px; }
 .chipbar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px; background: var(--paper); }
 .chipbar::-webkit-scrollbar { display: none; }
 .chipbar button { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--chip); font-weight: 500; white-space: nowrap; }
+#pages { position: static; z-index: auto; padding-top: 0; }
+#pages[hidden] { display: none; }
 .chipbar button[aria-current=true], .chipbar button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .dock { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; background: var(--paper); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .dock button { flex: 1; min-height: 54px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; color: var(--soft); }
@@ -570,22 +572,21 @@ input[role=switch]:checked::after { transform: translateX(22px); }
 }
 /* Full screen: the same layout whether or not the browser has a real full screen (iPhones don't). */
 html.full, html.full body { overflow: hidden; }
+/* app.js works out the place of the video (--x, --y, --w, --h): as big as the screen allows, with the button beside it. */
 html.full .stage {
-  position: fixed; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100vw; width: 100dvw; height: 100vh; height: 100dvh;
-  display: flex; flex-direction: row-reverse; background: #000; color: #fff;
+  position: fixed; z-index: 4; inset: 0; background: #000; color: #fff;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-html.full .stagebar { flex: none; width: 92px; margin: 0; display: block; }
+html.full .stagebar { display: contents; }
 html.full .stagebar .back, html.full .stagebar .corner { display: none; }
-/* A big white button with words, away from the corner, where phones have a camera or a round edge. */
-html.full #full-off { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 80px; min-height: 76px; margin: 16px 6px; padding: 8px 4px; border: 0; border-radius: 18px; background: #fff; color: #16161d; font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center; }
-html.full #full-off svg { width: 28px; height: 28px; stroke-width: 2.6; }
-html.full #full-off:focus-visible { outline: 3px solid #a9b6ff; outline-offset: 2px; }
-html.full .frame { flex: 1; min-width: 0; width: auto; height: 100%; aspect-ratio: auto; border-radius: 0; }
-html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
+html.full .stage .frame { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); margin: 0; aspect-ratio: auto; border-radius: 0; }
+html.full #full-off { display: grid; place-items: center; position: absolute; z-index: 1; top: var(--top); right: var(--right); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #ffffff33; color: #fff; }
+html.full #full-off svg { width: 24px; height: 24px; stroke-width: 2.4; }
+html.full #full-off:hover { background: #ffffff59; }
+html.full #full-off:focus-visible { outline: 2px solid #a9b6ff; outline-offset: 1px; }
 /* a phone held upright: the video lies on its side, as in other video apps */
 @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  html.full.turned .stage { width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top); }
+  html.full.turned .stage { inset: 50% auto auto 50%; width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .strip .is-today small:lang(fr) { font-size: 11px; letter-spacing: -.3px; }

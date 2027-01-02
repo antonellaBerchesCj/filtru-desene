@@ -768,6 +768,7 @@ text: {
 "For parents: choose a time for each day, so that your child can win stars.": "Pentru părinți: alege un timp pe zi, ca să poată câștiga stele.",
 "Choose a time": "Alege un timp",
 "Small screen": "Ecran mic",
+"More to do": "Mai multe",
 
 // Hobbies
 "Drawing and painting": "Desen și pictură",

@@ -793,6 +793,7 @@ text: {
 "For parents: choose a time for each day, so that your child can win stars.": "Für Eltern: Wähle eine Zeit pro Tag, damit dein Kind Sterne gewinnen kann.",
 "Choose a time": "Zeit wählen",
 "Small screen": "Kleiner Bildschirm",
+"More to do": "Mehr entdecken",
 
 // Hobbies
 "Drawing and painting": "Zeichnen und Malen",

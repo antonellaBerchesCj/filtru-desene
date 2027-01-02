@@ -66,10 +66,10 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
 - **When I grow up…:** videos about 51 jobs, [described below](#when-i-grow-up).
 - **Classical music:** operas, symphonies, ballets and the instruments of the orchestra, [described below](#classical-music).
-- **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
+- **White noise:** only when a child under 3 is chosen. It is in the row below the tabs on Home, and **Lullabies** is among the first tabs. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** a box on Home, under the age on phones. By name, filtered like everything else. Recent searches are kept on the device.
 - **Hide:** a button under every video hides it or its whole channel. **Undo** is offered for 4 seconds; later only a parent can bring it back.
-- **Full screen, light or dark background:** buttons on the screen. The dark **Full screen** button is right under the video, and the white **Small screen** button, always in sight, makes it small again. So does Back on Android.
+- **Full screen, light or dark background:** buttons on the screen. The dark **Full screen** button is right under the video, and a small round button in the black strip beside the video makes it small again. So does Back on Android.
 - **No zooming:** on phones and tablets the page can't be made bigger with two fingers or a double tap, so children don't do it by accident. The magnifier in the phone's accessibility settings still works.
 - **Lullabies fade out:** from the start to the end of each lullaby, the sound gets softer and the picture darker. The next one comes in softly, at half the loudness at most. It is on at first; the **Fade out** button next to **Hide** and **Full screen** turns it off. On iPhone and iPad only the picture changes, because apps can't set the sound there.
 - **Age on Home:** a yellow label next to the app's name shows the age the videos are chosen for, or "All ages". A tap leads to the parents' page, behind the PIN.
@@ -194,7 +194,7 @@ It can't change how often scenes cut, remove flashes, even out sudden sounds or 
 
 ### When I grow up…
 
-A page where children look at jobs, for ages 6 to 9. It is the second button on Home, **🚀 When I grow up…**. A tap on a job opens its page:
+A page where children look at jobs, for ages 6 to 9. Its button, **🚀 When I grow up…**, is in the row below the tabs on Home. A tap on a job opens its page:
 
 - a question to think about and a clue to look for,
 - the video, in the language of the app first, with the English one below it. The clue stays under the video while it plays,
@@ -242,7 +242,7 @@ Then raise the `v=` numbers in `app/index.html`. The list of jobs started from t
 
 ### Classical music
 
-For ages 6 to 9. It is the third button on Home, **🎻 Classical music**. The page has 68 works, each with a short story and the age it suits, and these filters at the top:
+For ages 6 to 9. Its button, **🎻 Classical music**, is in the row below the tabs on Home. The page has 68 works, each with a short story and the age it suits, and these filters at the top:
 
 - **Search:** by name, composer, orchestra or theater, in the language of the app or in English. It looks only through the music of this page, so it uses no YouTube search. It disappears when searching by children is turned off.
 - **Opera, Symphony, Ballet:** 19 operas, 25 works for orchestra and 19 ballets. **All** also has five short pieces.
