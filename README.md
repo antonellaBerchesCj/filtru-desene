@@ -33,7 +33,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Hide | can hide a video or its channel, and undo it for 4 seconds | can hide, choose channels to hide from a list, and bring back anything hidden |
 | Age | see the chosen age on Home and videos for it; with no age set, for all ages | enter the ages and correct the age of a video |
 | Who is watching | can't change it | choose which children are watching now |
-| Viewing time | see a green bar, and can stop earlier | set the limit, add 15 minutes or turn the timer off |
+| Viewing time | see a bar with the minutes left, and can stop earlier | set the limit, add 15 minutes or turn the timer off |
 | Breaks and bedtime | see when videos come back | set them, end a break or allow tonight |
 | Calm mode | see a softer picture | turn it on, change it or reset it |
 | Next video | starts by itself, unless calm mode is on | can turn it off |
@@ -75,7 +75,7 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Under 3:** the questions about feelings and hobbies are left out when only children under 3 are watching. So are the stars, the prize and the last 7 days, on Home and on the end screen.
 - **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list. Instruments such as the piano or the guitar bring cartoons and songs with them; tutorials and lessons are left out.
-- **How are you feeling?** Nine faces, each with fitting videos. A second tap takes the choice back:
+- **How are you feeling?** Nine faces in one row, each with fitting videos. A second tap takes the choice back:
 
 | Face | What it shows |
 |---|---|
@@ -90,8 +90,8 @@ A video is shown to children when all of these are true. A video picked by a par
 | 😴 Sleepy | bedtime stories up to 20 minutes; the next one doesn't start by itself |
 
   The list opens with three videos from different channels, when there are enough. For Sad, Upset, Worried, Calm and Sleepy, the app leaves out fast channels and titles about fights, crying, monsters or witches. It reads only titles, so it can't tell the tone of a video. The choice lasts while the app is open and isn't kept in the statistics. To change a feeling, edit `MOODS` in `app/app.js`.
-- **🎲 Surprise me:** under the faces, plays one random video that passes the parents' filter and the age. The last 60 surprises don't come again while there are others. From 19:00 to 6:00 and in calm mode it chooses only from Calm and Sleepy, and the next video waits.
-- **Stars:** a green bar shows how much viewing time is left, without numbers. Stopping before it runs out wins a star.
+- **Time bar:** at the top of Home, a green bar and the minutes left today, at every age. It appears when this device has a daily limit, set under **Parents > Viewing time**.
+- **Stars:** stopping before the time runs out wins a star. Stars need a daily limit too.
 - **Progress:** Home and the end screen show the stars, the prize and the last 7 days as pictures: ⭐ star won, 🌙 time ran out, 🔒 grounded. A prize that was won stands out, and the prizes already given are counted.
 - **Grounded:** the child sees it clearly, with the day it is ("Day 2 of 3"), when videos come back and the stars that are still theirs.
 - When videos stop for the day, the screen suggests three things to do instead.
@@ -317,7 +317,7 @@ These are suggestions, not medical advice.
 - [Movement breaks](https://pmc.ncbi.nlm.nih.gov/articles/PMC7764645) helped preschoolers' self-regulation.
 - [Often using devices to calm children aged 3 to 5](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2799042) went together with stronger emotional reactions, so the app advises leaving videos for later when a child is crying.
 - [Evening screen use](https://pmc.ncbi.nlm.nih.gov/articles/PMC3124101) went together with more sleep problems.
-- [Stopping at a natural end](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/) went more smoothly than a two-minute warning, so children see no countdown.
+- [Stopping at a natural end](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/) went more smoothly than a two-minute warning, so nothing counts down or warns during a video. The minutes left are only on Home.
 - The World Health Organization advises [no screen time before 2, and at most 60 minutes a day from 2 to 4](https://www.who.int/news/item/24-04-2019-to-grow-up-healthy-children-need-to-sit-less-and-play-more). It gives no number from 5 up. The other values in the age table, and all the picture settings, are our starting points.
 - Studies of [fast-paced shows](https://pmc.ncbi.nlm.nih.gov/articles/PMC11044375) have mixed results, so calm mode is a careful choice, not a proven treatment. Which channels are calm or fast comes from parents' guides; nobody measured them for this app.
 - The American Academy of Ophthalmology advises [against using screens in a dark room](https://aao.org/newsroom/news-releases/detail/ophthalmologists-anticipate-eye-strain-complaints).

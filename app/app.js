@@ -410,7 +410,7 @@ function drawTongues() {
   $('#hellos').replaceChildren(...['', ...Object.keys(LANGUAGES)].map(code => {
     const l = LANGUAGES[code];
     const b = el('button', { onclick: () => setWatch(S.watch === code ? '' : code) },
-      el('b', l ? { textContent: l.hello, lang: code, translate: false } : { textContent: '🌍 All' }), el('small', l ? { textContent: l.own, lang: code, translate: false } : { textContent: 'languages' }));
+      ...(l ? [el('b', { textContent: l.hello, lang: code, translate: false }), el('span', { textContent: l.own, lang: code, translate: false })] : ['🌍 All']));
     b.setAttribute('aria-pressed', String(S.watch === code));
     return b;
   }));
@@ -672,12 +672,14 @@ function drawHomeAge() {
 function drawMoods() {
   const on = topic >= 0 && topics()[topic];
   $('#moods').hidden = !on || !!on.directory || onlyBabies();
-  $('#faces').replaceChildren(...MOODS.map(m => {
+  const row = $('#faces'), before = row.scrollLeft;
+  row.replaceChildren(...MOODS.map(m => {
     const b = el('button', { onclick: () => on.key === m.key ? leaveMood() : openMood(m) }, el('span', { textContent: m.face, ariaHidden: 'true' }), m.name);
     b.setAttribute('aria-pressed', String(on.key === m.key));
     b.dataset.mood = m.key;
     return b;
   }));
+  row.scrollLeft = before; // the row stays where the child left it
 }
 // The feeling is kept only while the app is open: no record, no statistics.
 let beforeMood = ''; // the topic to go back to
@@ -696,31 +698,6 @@ function leaveMood() {
   openTopic(back < 0 ? firstTopic() : back);
   scrollTo(0, y);
 }
-
-// One video at random, from the feelings that are always welcome. In the evening and in calm mode, only quiet ones.
-const quietNow = () => { const h = new Date().getHours(); return S.calm || h >= 19 || h < 6; };
-const shuffle = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const SURPRISES = 60; // the last ones don't come again
-$('#surprise').addEventListener('click', async () => {
-  const button = $('#surprise');
-  if (button.disabled) return;
-  button.disabled = true;
-  const lately = store.get('surprised') || [], all = [];
-  for (const key of shuffle(quietNow() ? ['calm', 'sleepy'] : ['energy', 'playful', 'curious', 'bored', 'calm'])) {
-    const list = await fetchList('mood:' + key).catch(() => null);
-    if (!list) continue;
-    all.push(...visible(list));
-    if (all.some(v => !lately.includes(v.id))) break;
-  }
-  button.disabled = false;
-  if ($('#home').hidden) return; // the child went somewhere else meanwhile
-  const ids = new Set(), some = shuffle(all.filter(v => !ids.has(v.id) && ids.add(v.id)));
-  const mix = [...some.filter(v => !lately.includes(v.id)), ...some.filter(v => lately.includes(v.id))];
-  if (!mix.length) { toast('No videos here now. Try another feeling.'); return; }
-  store.set('surprised', [mix[0].id, ...lately.filter(id => id !== mix[0].id)].slice(0, SURPRISES));
-  mix.waits = quietNow();
-  play(mix[0], mix);
-});
 
 // One minute of slow breathing. Each breath colours one petal.
 const BREATHS = 6, IN = 4000, OUT = 6000;
@@ -1668,7 +1645,7 @@ let warm = false;
 async function warmUp() {
   if (warm) return;
   warm = true;
-  ['jobs', 'music'].forEach(k => localStorage.removeItem(k)); // what older versions kept about the missions and the instruments
+  ['jobs', 'music', 'surprised'].forEach(k => localStorage.removeItem(k)); // what older versions kept about the missions, the instruments and the surprises
   Object.keys(localStorage).filter(k => /^(list|feed:en):/.test(k)).forEach(k => localStorage.removeItem(k)); // lists from older versions
   startPlayer().catch(() => {});
   if (navigator.connection && navigator.connection.saveData) return;
@@ -2035,9 +2012,10 @@ function drawTime() {
   const text = !S.limit ? '' : watched().done ? 'The child chose to stop for today' : left > 0 ? minutes(left) + ' left today' : "Today's time is over";
   $('#time-now').hidden = !S.limit;
   $('#time-now span').textContent = text;
+  drawTimeBar(left);
   drawStars();
   drawToday();
-  $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now.';
+  $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now, so Home has no time bar. Stars need a limit too.';
   $('#time-state').hidden = !!S.limit; // said next to the buttons
   $('#time-box summary').textContent = 'Viewing time' + forWhom() + ': ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
   $('#limits').replaceChildren(...[...new Set([...LIMITS, S.limit])].sort((a, b) => a - b).map(m => {
@@ -2045,6 +2023,15 @@ function drawTime() {
     b.setAttribute('aria-pressed', String(m === S.limit));
     return b;
   }));
+}
+// The bar at the top of Home: how much of today's time is left. It is there at every age, unlike the stars.
+function drawTimeBar(left) {
+  $('#time-left').hidden = !S.limit;
+  if (!S.limit) return;
+  const part = Math.max(0, Math.min(100, Math.round(left / (S.limit * 60 + watched().extra || 1) * 100)));
+  $('#time-say').textContent = '⏳ ' + minutes(left) + ' left today';
+  $('#fuel').firstElementChild.style.width = part + '%';
+  $('#fuel').setAttribute('aria-valuenow', part);
 }
 function setLimit(m) {
   S.limit = m;
@@ -2255,12 +2242,8 @@ function drawStars() {
   $('#star-card').hidden = onlyBabies() || !(S.limit || rewards().stars || rewards().given) || !on || !!on.directory;
   if ($('#star-card').hidden) return;
   const lost = (allDays()[today()] || {}).reached;
-  for (const s of ['.fuel-row', '#star-say', '#done-open']) $(s).hidden = !S.limit;
-  const all = S.limit * 60 + watched().extra || 1;
-  const left = Math.max(0, Math.min(100, Math.round(secondsLeft() / all * 100)));
-  $('#fuel').firstElementChild.style.width = left + '%';
-  $('#fuel').setAttribute('aria-valuenow', left);
-  $('#star-say').textContent = lost ? 'No star today. Tomorrow is a new chance!' : 'Stop while there is still green, and win a star!';
+  for (const s of ['#star-say', '#done-open']) $(s).hidden = !S.limit;
+  $('#star-say').textContent = lost ? 'No star today. Tomorrow is a new chance!' : 'Stop before your time runs out, and win a star!';
   $('#star-row').replaceChildren(starRow(), prizeLine());
   $('#star-week').replaceChildren(...weekStrip());
   const r = rewards();
@@ -2400,7 +2383,8 @@ function drawStats() {
 }
 function drawPrize() {
   const { stars } = rewards();
-  $('#prize-now').replaceChildren(starRow(), el('p', { textContent: stars + (stars === 1 ? ' star' : ' stars') + (prizeWon() ? '. The prize is won!' : ', ' + (S.prizeStars - stars) + ' more to go.') }));
+  $('#prize-now').replaceChildren(starRow(), el('p', { textContent: stars + (stars === 1 ? ' star' : ' stars') + (prizeWon() ? '. The prize is won!' : ', ' + (S.prizeStars - stars) + ' more to go.') }),
+    ...(onlyBabies() ? [el('p', { className: 'small', textContent: 'Home does not show the stars while only children under 3 are watching.' })] : []));
   $('#prize-in').value = S.prize;
   $('#prize-given').hidden = !prizeWon();
   $('#prize-size').replaceChildren(...[3, 5, 7, 10].map(n => {
