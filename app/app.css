@@ -197,8 +197,29 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #ended p { font-size: 26px; font-weight: 700; margin: 0 0 6px; }
 #ended .wide { width: 220px; background: #fff; color: #17191c; margin: 8px auto 0; }
 #ended .plain { background: none; color: #fff; border-color: #ffffff66; }
-#calm h3 { font-size: 17px; margin: 22px 0 4px; }
-#calm .small { font-size: 15px; color: var(--soft); }
+#calm h3, #calm-fold h3 { font-size: 17px; margin: 22px 0 4px; }
+#calm .small, #calm-fold .small { font-size: 15px; color: var(--soft); }
+#kids { margin: 0; padding: 0; list-style: none; }
+#kids li { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+#kids select { flex: 1; min-width: 0; margin: 0; }
+#kids .pill { flex: none; }
+#add-kid { margin: 2px 0 8px; }
+[data-who] { margin: 0 0 22px; padding: 12px 16px 14px; border-radius: 14px; background: var(--chip); }
+[data-who] h3 { margin: 0 0 10px !important; font-size: 17px; }
+[data-who] .pill { background: var(--paper); }
+[data-who] .pill[aria-pressed=true] { background: var(--act); color: var(--on-act); }
+[data-who] p { margin: 10px 0 0; font-size: 15px; color: var(--soft); }
+#age-videos h3 { margin: 18px 0 6px; }
+#age-videos { margin: 0 0 18px; }
+#age-videos .small { margin-top: 14px; }
+#age-mine { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.set-age { display: block; border: 0; padding: 6px 0; min-height: 32px; background: none; color: var(--act); font-size: 14.5px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+#age-title { margin: -8px 0 14px; color: var(--ink); font-size: 15px; }
+#age-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#age-groups label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 12px; background: var(--chip); font-weight: 500; }
+#age-groups input { width: 22px; height: 22px; accent-color: var(--act); }
+.ask > #age-save, .ask > #reset-yes { display: block; min-height: 52px; margin: 14px 0 10px; background: var(--act); color: var(--on-act); text-align: center; font-weight: 600; }
+.ask > #age-auto { margin-bottom: 10px; }
 #advice { margin: 12px 0 0; padding: 4px 16px 16px; border-radius: 14px; background: var(--chip); }
 #advice h3 { margin: 12px 0 6px; }
 #advice ul { margin: 0 0 10px; padding: 0; list-style: none; }
@@ -206,7 +227,10 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #advice li small { display: block; color: var(--soft); font-size: 14.5px; }
 #advice .done:empty { display: none; }
 #advice .done { margin: 12px 0 0; }
-#calm-options.dim { opacity: .55; }
+#calm-card { margin: 0 0 22px; }
+#calm-card .bigswitch { margin: 0; }
+#calm-reset { margin-top: 18px; }
+#reset { margin-top: 28px; }
 #sample { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; stroke: none; }
 .tips { margin: 0 0 14px; padding-left: 20px; }
 .tips li { margin-bottom: 7px; }

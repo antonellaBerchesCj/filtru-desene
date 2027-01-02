@@ -6,12 +6,20 @@ const PREFIX = 'feed:ro:';
 const TOPICS = [
   { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
   { name: 'Channels', icon: '📺', q: '', directory: true }, // the list in channels.js
-  { name: 'Songs', icon: '🎵', q: 'cântece pentru copii' },
+  { name: 'Songs', icon: '🎵', q: 'cântece pentru copii', upTo: 2 },
   { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
-  { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn', keepPlaying: true },
-  { name: 'Cars', icon: '🚗', q: 'desene animate cu mașini pentru copii' },
+  { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn', keepPlaying: true, upTo: 2 },
+  { name: 'Cars', icon: '🚗', q: 'desene animate cu mașini pentru copii', upTo: 2 },
   { name: 'Animals', icon: '🐻', q: 'animale pentru copii' },
-  { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii' }
+  { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii', upTo: 1 }
+];
+// Added when a child is old enough. The numbers are places in LEVELS.
+const OLDER = [
+  { name: 'Experiments', icon: '🧪', q: 'experimente științifice pentru copii', levels: [2, 3] },
+  { name: 'Discover', icon: '🔍', q: 'curiozități despre animale și natură pentru copii', levels: [2] },
+  { name: 'Space', icon: '🪐', q: 'spațiul și planetele pentru copii documentar', levels: [3] },
+  { name: 'History', icon: '🏛️', q: 'istorie pentru copii documentar', levels: [3] },
+  { name: 'Human body', icon: '🫀', q: 'corpul uman explicat pentru copii', levels: [3] }
 ];
 // Children's channels, from channels.js, and the kinds they are grouped by.
 let CHANNELS = [];
@@ -60,8 +68,12 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], age: null, fitAge: true, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
-const load = raw => ({ ...OWN, ...FD.withDefaults(raw), calmSet: { ...OWN.calmSet, ...(raw && raw.calmSet) } });
+const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+function load(raw) {
+  const { age = null, age2 = null, ...rest } = raw || {}; // versions 36 and 37 had one or two ages
+  const kids = rest.kids || [age, age2].filter(a => a !== null).map((a, i) => ({ id: i + 1, age: a, here: true }));
+  return { ...OWN, ...FD.withDefaults(rest), kids, calmSet: { ...OWN.calmSet, ...rest.calmSet } };
+}
 let S = load(store.get('settings'));
 joinChannels();
 let matcher = FD.createMatcher(S);
@@ -73,6 +85,7 @@ function save() {
   matcher = FD.createMatcher(S);
   joinChannels();
   reasons.clear();
+  levelCache.clear();
 }
 
 // ---------- YouTube ----------
@@ -163,9 +176,9 @@ async function uploadsPage(channel, token) {
 }
 // A mood mixes its search with the newest videos of its channels: two from the search, one from the channels.
 const QUIET = { key: 'quiet', calm: true }; // the calm channels
-const moodOf = q => q === 'mood:quiet' ? QUIET : MOODS.find(m => 'mood:' + m.key === q);
+const moodOf = q => q === 'mood:quiet' ? QUIET : q.startsWith(AGE_TOPIC) ? { key: 'age', age: true } : MOODS.find(m => 'mood:' + m.key === q);
 async function moodPage(mood) {
-  const channels = CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c)).map(c => c.id);
+  const channels = (mood.age ? ageChannels() : CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c))).map(c => c.id);
   const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels)]);
   const ids = [];
   for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += 2), ...own.slice(b, b += 1));
@@ -264,6 +277,8 @@ function reasonFor(v) {
   if (listed && channelOff(listed)) return channelOff(listed);
   const r = matcher.video({ ...v, handle: '' });
   if (r) return r;
+  const other = wrongAge(v);
+  if (other) return other;
   if (S.onlyKids && !v.kids && !(listed && listed.unmarked)) return 'not marked "made for kids"';
   return '';
 }
@@ -350,9 +365,16 @@ let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
 const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
-  ...(S.calm ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', quiet: true }] : []),
-  ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...TOPICS, ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
+  ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
+  ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
+  ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics(), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
+// Topics that are only for younger children go away, and older ones get their own.
+function ageTopics() {
+  const child = childLevels();
+  if (!child.length) return TOPICS;
+  return [...TOPICS.filter(t => child[0] <= (t.upTo === undefined ? 3 : t.upTo)), ...OLDER.filter(t => child.some(l => t.levels.includes(l)))];
+}
 
 
 function drawChips() {
@@ -373,7 +395,7 @@ function drawChips() {
 
 // ---------- what the child likes ----------
 
-const plain = t => t.q && !t.mood && !t.likes && !t.quiet; // topics that are an ordinary search
+const plain = t => t.q && !t.mood && !t.likes && !t.own; // topics that are an ordinary search
 function drawLikes() {
   const on = topic >= 0 && topics()[topic];
   const chosen = likes();
@@ -525,6 +547,139 @@ const MESSAGES = {
   key: 'YouTube did not accept the key. A parent can change it in settings.'
 };
 
+// ---------- ages ----------
+
+// The parent enters exact ages. Videos are sorted into four age groups, and one video can be in several.
+const LEVELS = [
+  { from: 0, to: 2, name: 'Under 3', what: 'Songs, simple pictures and first words.' },
+  { from: 3, to: 5, name: '3–5', what: 'Songs, simple stories, animals, letters and numbers.' },
+  { from: 6, to: 8, name: '6–8', what: 'Experiments, mini documentaries and stories with more detail.' },
+  { from: 9, to: 12, name: '9–12', what: 'Longer documentaries: history, space, the human body and why things happen.' }
+];
+const levelOf = age => LEVELS.findIndex(l => age <= l.to);
+const party = () => S.kids.filter(k => k.here); // the children watching now
+const childAges = () => party().map(k => k.age).sort((a, b) => a - b);
+// The youngest child from two years up decides the time, the breaks and calm mode.
+const lead = () => [...party()].sort((a, b) => (a.age < 2) - (b.age < 2) || a.age - b.age)[0];
+// Groups of the children that watch here. Empty when no age is set or the parent turned it off.
+const childLevels = () => S.fitAge ? [...new Set(childAges().filter((a, i, all) => a >= 2 || all.every(b => b < 2)).map(levelOf))].sort() : [];
+// A group counts when at least half of its years fit. Two-year-olds count as "under 3".
+const levelsBetween = (from, to) => LEVELS.map((l, i) => i).filter(i => i ? Math.min(to, LEVELS[i].to) - Math.max(from, LEVELS[i].from) + 1 >= 2 : from <= 2);
+function channelLevels(c) { // null when a parent added it without an age
+  if (!c.age) return null;
+  const [from, end] = c.age.match(/\d+/g).map(Number);
+  const to = end || (from < 9 ? from + 6 : 99); // "5+"
+  const all = levelsBetween(from, to);
+  // Under 3 is a small selection: songs, calm cartoons and channels made only for little ones.
+  const tiny = to <= 5 || c.calm || (to <= 8 && (c.cat === 'Songs' || /\bsongs\b/i.test(c.about)));
+  return tiny ? all : all.filter(i => i);
+}
+
+// Ages written in the title, or after "ages", "for" or "pentru" in the description.
+const SPAN = '(\\d{1,2})\\s*(?:-|–|—|to|and|la|și|si)\\s*(\\d{1,2})';
+const IN_TITLE = [new RegExp('\\b(?:ages?|aged|v[âa]rst[ae])\\s*:?\\s*' + SPAN, 'i'), new RegExp('\\b' + SPAN + '\\s*(?:de\\s+)?(?:ani|years?|yrs?|year[- ]olds?)\\b(?!\\s*(?:ago|în urmă|in urma))', 'i')];
+const IN_TEXT = [IN_TITLE[0], new RegExp('\\b(?:for|pentru|copii)\\b[^.\\n]{0,40}?' + SPAN + '\\s*(?:ani|years?|yrs?|year[- ]olds?)\\b', 'i')];
+const spread = (from, to) => { const l = levelsBetween(from, to); return l.length ? l : [...new Set([from, Math.min(to, 12)].map(levelOf))]; };
+function writtenAges(v) {
+  for (const [text, rules] of [[v.title, IN_TITLE], [v.description || '', IN_TEXT]]) {
+    for (const r of rules) {
+      const m = r.exec(text);
+      if (m && +m[1] <= 12 && +m[2] <= 18 && +m[1] < +m[2]) return spread(+m[1], +m[2]);
+    }
+  }
+  const one = /\b(?:ages?|for|pentru copii de)\s+(\d{1,2})(?:\s*\+|[- ]years?[- ]olds?\b|\s*ani\b)/i.exec(v.title) || /\b(?:de la|peste|over)\s+(\d{1,2})\s*(?:ani|years)\b/i.exec(v.title);
+  if (one && +one[1] <= 12) return /\+|de la|peste|over/i.test(one[0]) ? spread(+one[1], +one[1] + 6) : [levelOf(+one[1])];
+  const t = FD.normalize(v.title);
+  const grade = /\bgrades? (\d)\b/.exec(t) || /\b(\d)(?:st|nd|rd|th) grade\b/.exec(t);
+  if (grade) return [+grade[1] <= 3 ? 2 : 3];
+  if (/\bclasa (?:pregatitoare|0|i|1|a ii a|a 2 a|ii)\b/.test(t)) return [2];
+  if (/\bclasa (?:a )?(?:iii|iv|v|vi|3|4|5|6)\b/.test(t)) return [3];
+  if (/\b(?:primele cuvinte|first words|baby sensory)\b/.test(t)) return [0];
+  if (/\b(?:toddlers?|bebelus\w*)\b/.test(t)) return [0, 1];
+  if (/\b(?:prescolar\w*|gradinit\w*|preschool\w*|kindergarten)\b/.test(t)) return [1];
+  return null;
+}
+
+// What the title is about. Used for factual channels and for channels that are not in the list.
+const HARD = /\b(?:secet\w*|drought|clima\w*|climate|incalzirea globala|global warming|poluar\w*|pollution|razboi\w*|war|wars|revoluti\w*|revolution|imperiu\w*|empire|econom\w*|adn|dna|chimi\w*|chemistry|algebra|ecosistem\w*|ecosystems?|extinct\w*|disparitie)\b/;
+const DEEP = /\b(?:istori\w*|history|ancient|antic\w*|spatiu\w*|spatial\w*|outer space|nasa|galaxi\w*|galaxy|galaxies|planet\w*|sistemul solar|solar system|black holes?|corpul uman|human body|creier\w*|brain|celul\w*|cells?|vulcan\w*|volcano\w*|geografi\w*|geography|documentar\w*|documentary)\b/;
+const TRY = /\b(?:experiment\w*|experient\w*|science|stiinta)\b/;
+const BEASTS = /\b(?:animal\w*|giraf\w*|giraffes?|elefan\w*|elephants?|urs\w*|bears?|lei|leu\w*|lions?|pisic\w*|cats?|cain\w*|caini\w*|dogs?|pasari\w*|birds?|pesti\w*|fish|delfin\w*|dolphins?|pinguin\w*|penguins?|maimut\w*|monkeys?|fluturi\w*|butterfl\w*|cai|horses?)\b/;
+const SUNG = /\b(?:cantec\w*|cantece\w*|songs?|rhymes?|lullab\w*|leagan)\b/;
+const BASIC = /\b(?:alfabet\w*|alphabet|abc|phonics|liter\w*|letters?|culori\w*|colou?rs?|cifre\w*|numer\w*|numbers?|counting|form(?:e|ele)|shapes?)\b/;
+function subject(v, listed) {
+  const t = FD.normalize(v.title);
+  const sung = !listed && SUNG.test(t);
+  if (sung) return HARD.test(t) || DEEP.test(t) ? [1, 2] : [0, 1];
+  if (HARD.test(t)) return [3];
+  if (DEEP.test(t)) return v.time >= 600 ? [3] : [2, 3];
+  if (TRY.test(t)) return [2, 3];
+  if (listed && listed.cat === 'Science and nature' && parseInt(listed.age) <= 6 && BEASTS.test(t) && v.time < 480) return [1, 2]; // a short film about an animal
+  return !listed && BASIC.test(t) ? [1] : null;
+}
+const FACTUAL = ['Science and nature', 'Curious facts', 'Lessons'];
+const levelCache = new Map();
+// Age groups of a video, or null when nothing tells: first the parent's own choice, then ages that
+// the video itself gives, then its subject together with its channel, then only its channel.
+function levelsOf(v) {
+  if (S.videoAges[v.id]) return S.videoAges[v.id];
+  if (!levelCache.has(v.id)) levelCache.set(v.id, guessLevels(v));
+  return levelCache.get(v.id);
+}
+function guessLevels(v) {
+  const listed = CHANNEL.get(v.channelId);
+  const base = listed ? channelLevels(listed) : null;
+  const written = writtenAges(v);
+  if (written && written.length) return written;
+  const about = !base || FACTUAL.includes(listed.cat) ? subject(v, base && listed) : null;
+  if (!base || !about) return base && base.length ? base : about;
+  const both = about.filter(i => base.includes(i));
+  if (about[0] === 1 && both.length) return about; // animals, one group below the channel too
+  return both.length ? both : about[0] > base[base.length - 1] ? about : base;
+}
+function levelsText(levels) {
+  const all = [...levels].sort();
+  const joined = all.every((l, i) => !i || l === all[i - 1] + 1);
+  return !joined ? all.map(l => LEVELS[l].name).join(', ') : all.length === 1 ? LEVELS[all[0]].name : (LEVELS[all[0]].from || 2) + '–' + LEVELS[all[all.length - 1]].to;
+}
+const ageText = v => { const l = levelsOf(v); return !l ? '' : l.length === 1 && !l[0] ? 'Under 3' : 'Age ' + levelsText(l); };
+const shared = (levels, child) => child.filter(l => levels.includes(l)).length;
+const otherAge = c => { const l = channelLevels(c), child = childLevels(); return !!l && !!child.length && !shared(l, child); };
+const byParent = v => !!(CHANNEL.get(v.channelId) || {}).mine; // from a channel the parent added
+function wrongAge(v) {
+  const child = childLevels();
+  if (!child.length) return '';
+  const l = levelsOf(v);
+  if (!l) return S.agesOnly && !byParent(v) ? 'no known age' : '';
+  if (S.allFit && shared(l, child) < child.length) return 'for another age, it does not fit all children';
+  return shared(l, child) ? '' : 'for another age, ' + levelsText(l);
+}
+// For brothers and sisters, videos that fit all of them come first. Videos without a known age come last,
+// and for little ones long videos come after the short ones.
+function byAge(videos) {
+  const child = childLevels();
+  if (!child.length) return videos;
+  const little = child.every(l => l < 2);
+  const score = v => { const l = levelsOf(v); return (l ? shared(l, child) : byParent(v) ? child.length : 0) - (little && v.time > 1200 ? .5 : 0); };
+  return videos.map(v => [v, score(v)]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+// Channels for the "For your age" topic. The rest of each age's channels follow when a child scrolls on.
+const BEST = [
+  ['Ms Rachel', 'Oița Mița', 'Super Simple Songs', 'Cântece Copilași', 'Puffin Rock', 'Alinușca', 'Little Baby Bum'],
+  ['Oița Mița', 'Super Simple Songs', 'Alphablocks', 'Numberblocks', 'Căsuța Dianei (Grădinița Virtuală)', 'Povești Animate', 'Pocoyo România', 'Puffin Rock'],
+  ['BBC Earth Kids', 'SciShow Kids', 'Paxi (ESA Education)', 'MiniExperiențe', 'Why & Wow? – Română', 'Povești și Basme Românești (Louie)', 'Octonauts', 'Art for Kids Hub'],
+  ['Young Ocean Explorers', 'NASA Space Place', 'Science Max', 'Nat Geo Kids', 'Operation Ouch', 'Peekaboo Kidz', 'Istoria pe șleau', 'Homeschool Pop']
+];
+const AGE_TOPIC = 'mood:age';
+function ageChannels() {
+  const child = childLevels();
+  const names = [];
+  for (let n = 0; n < 8; n++) child.forEach(l => { if (BEST[l][n]) names.push(BEST[l][n]); });
+  const fit = CHANNELS.filter(c => channelShown(c) && shared(channelLevels(c) || [], child));
+  const rank = c => { const i = names.indexOf(c.name); return (c.mine ? -2000 : i < 0 ? 1000 : i) - 100 * shared(channelLevels(c), child); };
+  return fit.map(c => [c, rank(c)]).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0]);
+}
+
 // ---------- channel list ----------
 
 // A parent checks the channels; until then the Romanian and English ones are checked.
@@ -537,9 +692,8 @@ function noneChosen() {
   if (none === null) none = !CHANNELS.some(c => isChosen(c) && !switchedOff(c));
   return none;
 }
-const tooOld = c => S.age !== null && S.fitAge && !c.mine && !!c.age && +c.age.match(/\d+/)[0] > S.age; // for older children
 const tooFast = c => S.calm && S.calmSet.gentle && c.fast;
-const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooOld(c) ? 'for older children, ages ' + c.age : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
+const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
 // Channels are hidden by the name that YouTube shows, which can differ from the one in the list.
 const realNames = store.get('names') || {};
 const youtubeName = c => realNames[c.id] || c.title || c.name;
@@ -549,14 +703,8 @@ function keepName(v) {
   store.set('names', realNames);
 }
 const channelWord = c => matcher.video({ id: '', title: c.name, channel: youtubeName(c), channelId: c.id, keywords: [], description: '', handle: '' });
-const channelShown = c => !channelOff(c) && !channelWord(c);
-const ageText = id => (CHANNEL.get(id) || {}).age ? 'Age ' + CHANNEL.get(id).age : '';
-const AGES = [['1 to 3', 1, 3], ['4 to 6', 4, 6], ['7 to 10', 7, 10], ['11 and over', 11, 99]];
-function suits(c, ages) { // "2–6", "3+", or '' when a parent added it without an age
-  if (!c.age) return !ages;
-  const [from, to] = c.age.match(/\d+/g).map(Number);
-  return !ages || (from <= ages[2] && (to || 99) >= ages[1]);
-}
+const channelShown = c => !channelOff(c) && !otherAge(c) && !channelWord(c);
+const suits = (c, level) => level === null || (channelLevels(c) || []).includes(level);
 function channelBox(c, tag, props, ...more) {
   return el(tag, { className: 'ch', ...props }, avatar({ channel: c.name, channelId: c.id }),
     el('span', {}, el('b', { textContent: c.name }), el('span', { textContent: c.about }), el('small', { textContent: c.mine ? '' : c.lang }), ...more),
@@ -566,12 +714,12 @@ const openKinds = new Set(['Songs']); // parts of the list that are open
 let listAges = null;
 function drawDirectory() {
   const all = CHANNELS.filter(c => channelShown(c) && suits(c, listAges));
-  const pill = (name, ages) => {
-    const b = el('button', { className: 'pill', textContent: name, onclick: () => { listAges = ages; drawDirectory(); } });
-    b.setAttribute('aria-pressed', String(listAges === ages));
+  const pill = (name, level) => {
+    const b = el('button', { className: 'pill', textContent: name, onclick: () => { listAges = level; drawDirectory(); } });
+    b.setAttribute('aria-pressed', String(listAges === level));
     return b;
   };
-  const bar = el('div', { className: 'choices', ariaLabel: 'Age' }, pill('All ages', null), ...AGES.map(a => pill(a[0], a)));
+  const bar = el('div', { className: 'choices', ariaLabel: 'Age' }, pill('All ages', null), ...LEVELS.map((l, i) => pill(l.name, i)));
   $('#directory').replaceChildren(
     el('p', { textContent: 'The numbers are the ages a channel suits. Tap a channel to see its videos.' }), bar,
     ...Object.entries(KINDS).map(([kind, face]) => {
@@ -643,7 +791,7 @@ function thumb(v, first) {
   if (first) img.fetchPriority = 'high';
   img.onerror = () => { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg'; };
   img.src = 'https://i.ytimg.com/vi_webp/' + v.id + '/hqdefault.webp';
-  const age = ageText(v.channelId);
+  const age = ageText(v);
   return el('span', { className: 'thumb' }, img, ...(age ? [el('span', { className: 'age', textContent: age })] : []), el('span', { className: 'dur', textContent: clock(v.time) }));
 }
 function card(v, list, first) {
@@ -655,9 +803,14 @@ const blank = () => el('div', { className: 'card wait' }, el('span', { className
   el('span', { className: 'meta' }, el('span', { className: 'ava' }), el('span', {}, el('i'), el('i'))));
 
 function draw(list, append) {
-  const videos = visible(list);
+  let videos = visible(list);
   const have = append ? current.length : 0;
-  const same = append && videos.slice(0, have).every((v, i) => v.id === current[i].id);
+  if (!list.local) { // videos already on screen keep their place
+    const seen = new Set(append ? current.map(v => v.id) : []);
+    const kept = append ? current.filter(v => videos.some(x => x.id === v.id)) : [];
+    videos = [...kept, ...byAge(videos.filter(v => !seen.has(v.id)))];
+  }
+  const same = append && videos.length >= have && videos.slice(0, have).every((v, i) => v.id === current[i].id);
   if (same) {
     const added = videos.slice(have);
     current.push(...added);
@@ -900,10 +1053,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') setFull(fals
 
 function describe(v) {
   $('#now-title').textContent = v.title;
-  $('#now-info').textContent = [ageText(v.channelId), info(v)].filter(Boolean).join(' · ');
+  $('#now-info').textContent = [ageText(v), info(v)].filter(Boolean).join(' · ');
   $('#now-channel').textContent = v.channel;
   $('#now-ava').replaceChildren(avatar(v));
   $('#hide-open span').textContent = isHiddenVideo(v) || isHiddenChannel(v) ? 'Unhide' : 'Hide';
+  $('#age-open').hidden = !unlocked; // only in a parent's preview
   if ($('#hide-box').open) $('#hide-box').close();
 }
 
@@ -1077,11 +1231,23 @@ function watched() {
   const w = store.get('watched');
   return w && w.day === today() ? w : { day: today(), seconds: 0, extra: 0 };
 }
+// With more children each one has their own time. What they watch together counts for everyone who is there.
+const times = () => { const t = store.get('times'); return t && t.day === today() ? t.of : {}; };
+const timeOf = id => times()[id] || { seconds: 0, extra: 0 };
+function shareTime() {
+  const first = lead();
+  if (!first) return;
+  const { day, base, ...w } = watched(); // base: where the time stood when these children started
+  const of = { ...times(), [first.id]: w };
+  for (const k of party()) if (k.id !== first.id) of[k.id] = { ...timeOf(k.id), seconds: timeOf(k.id).seconds + Math.max(0, w.seconds - (base || 0)) };
+  store.set('times', { day, of });
+  store.set('watched', { day, ...w, base: w.seconds });
+}
 const secondsLeft = () => { const w = watched(); return S.limit * 60 + w.extra - w.seconds; };
 const isOff = day => !!S.off && day >= S.off.from && day <= S.off.until; // a break set by the parent
 // Why children can't watch now: 'off' (break), 'done' (the child chose to stop), 'time' (limit), or '' if they can.
 // 'young' (under two), 'night' (an hour before bed), 'rest' (a break after one sitting) come from the calm mode page.
-const stopReason = () => unlocked ? '' : S.young && S.age !== null && S.age < 2 ? 'young' : isOff(today()) ? 'off' : watched().done ? 'done'
+const stopReason = () => unlocked ? '' : S.young && childAges().length && childAges().every(a => a < 2) ? 'young' : isOff(today()) ? 'off' : watched().done ? 'done'
   : S.limit && secondsLeft() <= 0 ? 'time' : isNight() ? 'night' : sitting().until > Date.now() ? 'rest' : '';
 const clockText = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const toMinutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
@@ -1107,7 +1273,7 @@ function drawTime() {
   drawToday();
   $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now.';
   $('#time-acts').hidden = !S.limit;
-  $('#time-box summary').textContent = 'Viewing time: ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
+  $('#time-box summary').textContent = 'Viewing time' + forWhom() + ': ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
   $('#limits').replaceChildren(...[...new Set([...LIMITS, S.limit])].sort((a, b) => a - b).map(m => {
     const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => { setLimit(m); if (m) toast('Timer set: ' + minutes(m * 60) + ' from now'); } });
     b.setAttribute('aria-pressed', String(m === S.limit));
@@ -1116,6 +1282,7 @@ function drawTime() {
 }
 function setLimit(m) {
   S.limit = m;
+  shareTime();
   store.set('watched', { day: today(), seconds: 0, extra: 0 }); // the chosen time always counts from now
   save();
   $('#limit-in').value = $('#limit-msg').textContent = '';
@@ -1177,12 +1344,12 @@ setInterval(() => {
   if (playing && wasPlaying) { count.w += passed; count.o += passed; }
   else if (!unlocked && !document.hidden && $('#setup').hidden && $('#timeup').hidden) count.o += Math.min(2, passed);
   if (count.o >= 10) saveCount();
-  if (S.limit && playing && wasPlaying) {
-    const before = secondsLeft();
+  if ((S.limit || S.kids.length > 1) && playing && wasPlaying) {
+    const before = S.limit ? secondsLeft() : 1;
     const w = watched();
     w.seconds += passed;
     store.set('watched', w);
-    const left = secondsLeft();
+    const left = S.limit ? secondsLeft() : 1;
     if (before > 0 && left <= 0) editDay(today(), r => { r.reached = true; r.limit = S.limit; });
     if (before > 0 && left <= 0 && mayFinish()) lastOne = now;
     if (left <= 0 && (lastOne !== now || left <= -FINISH)) endTime();
@@ -1498,6 +1665,8 @@ $('#lock').addEventListener('submit', async e => {
 });
 
 function drawPanel() {
+  $('#calm-fold').open = false;
+  drawCalm();
   drawCalmCard();
   drawPause();
   drawChosen();
@@ -1521,10 +1690,12 @@ function adviceFor(age) {
   if (age <= 6) return { limit: 60, session: 20, calm: true, color: 80, speed: 1 };
   return { limit: age <= 9 ? 90 : 120, session: 30, calm: false };
 }
+const forWhom = () => S.kids.length > 1 ? ', age ' + years(lead().age) : '';
 const years = a => a === 0 ? 'under 1' : String(a);
 function drawCalmCard() {
-  $('#calm-text').textContent = 'Calm mode ' + (S.calm ? 'on' : 'off') + (S.age === null ? '' : ', age ' + years(S.age));
-  $('#calm-more').textContent = S.age === null ? "Enter your child's age to get fitting settings." : 'Picture, breaks, bedtime and settings by age';
+  const ages = childAges().map(years);
+  $('#calm-text').textContent = !ages.length ? "Your child's age" : ages.length > 1 ? 'Ages ' + ages.slice(0, -1).join(', ') + ' and ' + ages[ages.length - 1] : 'Age ' + ages[0];
+  $('#calm-more').textContent = !ages.length ? 'Enter it to get fitting videos and settings' : 'Children, videos by age, breaks and bedtime';
 }
 function drawPause() {
   unlocked = false; // what the children would see now
@@ -1545,12 +1716,13 @@ function pills(box, items, value, set) {
 }
 function drawCalm() {
   const c = S.calmSet;
-  const ageBox = $('#child-age');
-  if (!ageBox.options.length) ageBox.append(new Option('Choose the age', ''), ...Array.from({ length: 13 }, (_, a) => new Option(a === 0 ? 'Under 1 year' : a === 1 ? '1 year' : a + ' years', a)));
-  ageBox.value = S.age === null ? '' : S.age;
+  drawKids();
+  drawWho();
+  drawAgeVideos();
   drawAdvice();
   $('#calm-on').checked = S.calm;
-  $('#calm-options').classList.toggle('dim', !S.calm);
+  $('#calm-fold').hidden = !S.calm;
+  $('#calm-fold > summary').textContent = 'Calm mode settings' + forWhom();
   pills('#calm-color', [['Normal', 100], ['Softer, −20%', 80], ['Very soft, −40%', 60]], c.color, v => { c.color = v; });
   pills('#calm-speed', [['Normal', 1], ['0.9×', 0.9], ['0.8×', 0.8]], c.speed, v => { c.speed = v; });
   pills('#calm-volume', [['Normal', 100], ['Softer', 70], ['Quiet', 50]], c.volume, v => { c.volume = v; });
@@ -1566,9 +1738,11 @@ function drawCalm() {
 }
 function drawAdvice() {
   const box = $('#advice');
-  box.hidden = S.age === null;
-  if (S.age === null) return;
-  const a = adviceFor(S.age);
+  box.hidden = !lead();
+  if (!lead()) return;
+  const older = childAges().filter(x => x >= 2);
+  const age = lead().age;
+  const a = adviceFor(age);
   const row = (name, want, have) => el('li', {}, el('b', { textContent: name + ': ' }), want, ...(have && have !== want ? [el('small', { textContent: 'Now: ' + have })] : []));
   const use = el('button', { className: 'big', textContent: a ? 'Use these settings' : 'Turn videos off' });
   const say = el('p', { className: 'done' });
@@ -1581,7 +1755,7 @@ function drawAdvice() {
   }
   const time = m => m ? m + ' min' : 'none';
   use.onclick = () => {
-    Object.assign(S, { session: a.session, calm: a.calm, autoNext: false, fitAge: true, young: false });
+    Object.assign(S, { session: a.session, calm: a.calm || S.calm, autoNext: false, young: false });
     if (a.calm) Object.assign(S.calmSet, { ...OWN.calmSet, color: a.color, speed: a.speed });
     store.set('sitting', null);
     setLimit(a.limit);
@@ -1589,16 +1763,152 @@ function drawAdvice() {
     drawCalmCard();
     $('#advice .done').textContent = 'Done. These settings are on, and the time for today starts now.';
   };
-  box.replaceChildren(el('h3', { textContent: 'Suggested at ' + S.age + ' years' }), el('ul', {},
+  box.replaceChildren(el('h3', { textContent: 'Suggested at ' + age + ' years' }), ...(childAges().length > 1 ? [el('p', { textContent: older.length > 1 ? 'The time and breaks follow the youngest child.' : 'Before 2 years the World Health Organization advises no screen time, so this is for the older child.' })] : []), el('ul', {},
     row('Viewing time a day', 'at most ' + time(a.limit), S.limit ? 'at most ' + time(S.limit) : 'no limit'),
     row('One sitting', a.session + ' min, then a 30 min break', S.session ? S.session + ' min, then a 30 min break' : 'no breaks'),
     row('Calm mode', a.calm ? 'on' : 'your choice', a.calm ? S.calm ? 'on' : 'off' : ''),
-    row('Next video', 'does not start by itself', S.autoNext && !S.calm ? 'starts by itself' : ''),
-    row('Channels', 'those for older children are left out', S.fitAge ? '' : 'all ages')),
-  el('p', { className: 'small', textContent: S.age < 5 ? 'The World Health Organization advises at most 60 minutes a day at this age, and less is better. The rest is our starting point.' : 'From 5 years up there is no official number of minutes. Keep enough time for sleep, movement and play. These values are our starting point.' }), use, say);
+    row('Next video', 'does not start by itself', S.autoNext && !S.calm ? 'starts by itself' : '')),
+  el('p', { className: 'small', textContent: age < 5 ? 'The World Health Organization advises at most 60 minutes a day at this age, and less is better. The rest is our starting point.' : 'From 5 years up there is no official number of minutes. Keep enough time for sleep, movement and play. These values are our starting point.' }), use, say);
 }
-$('#child-age').addEventListener('change', () => { S.age = $('#child-age').value === '' ? null : +$('#child-age').value; if (S.age === null || S.age >= 2) S.young = false; save(); drawCalm(); drawCalmCard(); });
-$('#calm-on').addEventListener('change', () => { S.calm = $('#calm-on').checked; save(); drawCalm(); drawCalmCard(); });
+// Every child has an age and is watching now or not. The list is always replaced, never changed in place,
+// so that the settings and the time of the child who decides can be put away and brought back.
+const PLAN = ['limit', 'session', 'calm', 'calmSet', 'autoNext', 'bedtime', 'young'];
+function changeKids(kids) {
+  const old = lead();
+  shareTime();
+  if (old) S.plans = { ...S.plans, [old.id]: Object.fromEntries(PLAN.map(k => [k, S[k]])) };
+  S.kids = kids;
+  S.plans = Object.fromEntries(Object.entries(S.plans).filter(([id]) => kids.some(k => String(k.id) === id)));
+  const next = lead();
+  if (old && next && old.id !== next.id) {
+    usePlan(next);
+    store.set('watched', { day: today(), ...timeOf(next.id), base: timeOf(next.id).seconds });
+    store.set('sitting', null);
+    toast('Settings for age ' + years(next.age) + ' are on.');
+  }
+  if (!childAges().length || childAges().some(a => a >= 2)) S.young = false;
+  save();
+  drawCalm();
+  drawCalmCard();
+  drawTime();
+  restart();
+}
+// The child's own settings, or the suggested ones the first time.
+function usePlan(kid) {
+  const a = adviceFor(kid.age);
+  if (S.plans[kid.id]) Object.assign(S, S.plans[kid.id]);
+  else if (a) Object.assign(S, { limit: a.limit, session: a.session, calm: a.calm, calmSet: { ...OWN.calmSet, ...(a.calm ? { color: a.color, speed: a.speed } : {}) }, autoNext: false, young: false });
+}
+const MAX_KIDS = 6;
+let adding = false; // an empty row waits for an age
+function drawKids() {
+  const rows = [...S.kids, ...(adding || !S.kids.length ? [null] : [])];
+  $('#kids').replaceChildren(...rows.map((kid, i) => {
+    const pick = el('select', { id: 'child-age' + (i ? i + 1 : '') }, new Option('Choose the age', ''),
+      ...Array.from({ length: 13 }, (_, a) => new Option(a === 0 ? 'Under 1 year' : a === 1 ? '1 year' : a + ' years', a)));
+    pick.setAttribute('aria-label', 'Age of child ' + (i + 1));
+    pick.value = kid ? kid.age : '';
+    const without = () => S.kids.filter(k => k !== kid);
+    pick.onchange = () => {
+      const age = pick.value === '' ? null : +pick.value;
+      if (!kid) adding = false;
+      changeKids(age === null ? wake(without()) : kid ? S.kids.map(k => k === kid ? { ...k, age } : k) : [...S.kids, { id: Date.now(), age, here: true }]);
+    };
+    const gone = el('button', { type: 'button', className: 'pill', textContent: 'Remove', hidden: rows.length < 2, onclick: () => { if (kid) changeKids(wake(without())); else { adding = false; drawCalm(); } } });
+    gone.setAttribute('aria-label', 'Remove child ' + (i + 1));
+    return el('li', {}, pick, gone);
+  }));
+  $('#add-kid').hidden = adding || !S.kids.length || S.kids.length >= MAX_KIDS;
+}
+const wake = kids => kids.some(k => k.here) ? kids : kids.map(k => ({ ...k, here: true })); // somebody is always watching
+$('#add-kid').addEventListener('click', () => { adding = true; drawCalm(); $('#kids li:last-child select').focus(); });
+// Who is watching now: on the parents' page and on the age page.
+function drawWho() {
+  document.querySelectorAll('[data-who]').forEach(box => {
+    box.hidden = S.kids.length < 2;
+    box.replaceChildren(el('h3', { textContent: 'Who is watching now?' }), el('div', { className: 'choices' }, ...S.kids.map(kid => {
+      const b = el('button', { type: 'button', className: 'pill', textContent: kid.age ? 'Age ' + kid.age : 'Under 1', onclick: () => {
+        const next = S.kids.map(k => k === kid ? { ...k, here: !k.here } : k);
+        if (next.some(k => k.here)) changeKids(next);
+        else toast('At least one child has to be chosen.');
+      } });
+      b.setAttribute('aria-pressed', String(kid.here));
+      return b;
+    })), el('p', { className: 'small', textContent: party().length > 1 ? 'Time, breaks and calm mode follow the youngest: age ' + years(lead().age) + '.' : 'Tap another age to add that child. Each child has their own time, breaks and calm mode.' }));
+  });
+}
+// What the children see at these ages, and the videos whose age the parent set.
+function drawAgeVideos() {
+  $('#age-videos').hidden = !lead();
+  if (!lead()) return;
+  const levels = [...new Set(childAges().map(levelOf))].sort();
+  $('#age-what').replaceChildren(...levels.map(l => el('li', {}, el('b', { textContent: LEVELS[l].name + ': ' }), LEVELS[l].what)), ...(levels.every(l => l < 2) ? [el('li', { textContent: 'Videos over 20 minutes come after the shorter ones.' })] : []));
+  $('#age-both').hidden = levels.length < 2 || S.allFit;
+  $('#all-fit').hidden = levels.length < 2;
+  document.querySelectorAll('[data-age]').forEach(i => { i.checked = S[i.dataset.age]; i.onchange = () => { S[i.dataset.age] = i.checked; save(); drawCalm(); restart(); }; });
+  $('[data-age=agesOnly]').disabled = $('[data-age=allFit]').disabled = !S.fitAge;
+  const n = Object.keys(S.videoAges).length;
+  $('#age-mine').hidden = !n;
+  $('#age-mine span').textContent = 'You set the age of ' + n + (n === 1 ? ' video.' : ' videos.');
+}
+$('#age-mine button').addEventListener('click', () => { const before = S.videoAges; S.videoAges = {}; save(); drawCalm(); toast('Ages are automatic again.', 'Undo', () => { S.videoAges = before; save(); drawCalm(); }); });
+// A parent can correct the age of one video, for one or more groups.
+let aging = null;
+function askAge(v) {
+  aging = v;
+  const now = levelsOf(v) || [];
+  $('#age-title').textContent = v.title;
+  $('#age-groups').replaceChildren(...LEVELS.map((l, i) => el('label', {}, el('input', { type: 'checkbox', value: i, checked: now.includes(i) }), l.name)));
+  $('#age-how').textContent = S.videoAges[v.id] ? 'You set this.' : now.length ? 'Estimated from the title and the channel. Correct it if needed.' : 'The app could not tell the age. Set it here.';
+  $('#age-auto').hidden = !S.videoAges[v.id];
+  $('#age-box').showModal();
+}
+function setAge(levels) {
+  const v = aging;
+  const { [v.id]: old, ...others } = S.videoAges;
+  S.videoAges = levels && levels.length ? { ...others, [v.id]: levels } : others;
+  save();
+  $('#age-box').close();
+  repaintPicks();
+  if (now === v) describe(v);
+  toast(levels && levels.length ? 'Age saved: ' + levelsText(levels) : 'Age is automatic again.');
+}
+$('#age-save').addEventListener('click', () => setAge([...document.querySelectorAll('#age-groups input:checked')].map(i => +i.value)));
+$('#age-auto').addEventListener('click', () => setAge(null));
+$('#age-cancel').addEventListener('click', () => $('#age-box').close());
+$('#age-box').addEventListener('click', e => { if (e.target === $('#age-box')) $('#age-box').close(); });
+$('#age-open').addEventListener('click', () => askAge(now));
+// Turning it on opens its settings right below; a tap on their title closes them.
+$('#calm-on').addEventListener('change', () => { S.calm = $('#calm-on').checked; save(); drawCalm(); $('#calm-fold').open = S.calm; restart(); });
+$('#calm-reset').addEventListener('click', () => {
+  const before = S.calmSet;
+  const a = lead() ? adviceFor(lead().age) : null;
+  S.calmSet = { ...OWN.calmSet, ...(a && a.calm ? { color: a.color, speed: a.speed } : {}) };
+  save();
+  drawCalm();
+  toast('Calm mode settings are reset.', 'Undo', () => { S.calmSet = before; save(); drawCalm(); });
+});
+// Back to the first settings. What the parent wrote, picked or hid stays, so nothing scary comes back.
+const KEPT = ['key', 'pin', 'words', 'exceptions', 'hiddenIds', 'channels', 'allowIds', 'picks', 'topics', 'hobbies', 'myChannels', 'videoAges', 'off', 'prize', 'prizeStars'];
+function useSettings(next) {
+  S = next;
+  save();
+  applyTheme();
+  drawSettings();
+  restart();
+}
+$('#reset').addEventListener('click', () => $('#reset-box').showModal());
+$('#reset-no').addEventListener('click', () => $('#reset-box').close());
+$('#reset-box').addEventListener('click', e => { if (e.target === $('#reset-box')) $('#reset-box').close(); });
+$('#reset-yes').addEventListener('click', () => {
+  const before = S;
+  useSettings(load(Object.fromEntries(KEPT.filter(k => k in S).map(k => [k, S[k]]))));
+  store.set('sitting', null);
+  store.set('nightPass', null);
+  store.set('times', null);
+  $('#reset-box').close();
+  toast('Settings are reset.', 'Undo', () => useSettings(before));
+});
 $('#bedtime').addEventListener('change', () => { S.bedtime = $('#bedtime').value; store.set('nightPass', null); save(); drawCalm(); });
 $('#to-calm').addEventListener('click', () => { go('calm'); drawCalm(); });
 
@@ -1621,9 +1931,9 @@ function setChannels(list, on) {
 }
 function channelsShown() {
   const words = FD.normalize($('#channel-find').value).split(' ').filter(Boolean);
-  const ages = AGES[$('#channel-age').value];
+  const level = $('#channel-age').value === '' ? null : +$('#channel-age').value;
   return CHANNELS.filter(c => (!$('#channel-lang').value || c.lang === $('#channel-lang').value) && (!$('#channel-kind').value || c.cat === $('#channel-kind').value)
-    && suits(c, ages) && words.every(w => FD.normalize(c.name + ' ' + c.about + ' ' + c.lang + ' ' + c.cat).includes(w)));
+    && suits(c, level) && words.every(w => FD.normalize(c.name + ' ' + c.about + ' ' + c.lang + ' ' + c.cat).includes(w)));
 }
 function paintChannels() {
   const off = switchedOff;
@@ -1632,7 +1942,7 @@ function paintChannels() {
     i.checked = isOn(c) && !off(c);
     i.disabled = off(c);
     const word = channelWord(c);
-    i.closest('label').querySelector('.why').textContent = off(c) ? 'Christian channels are off' : byHand(c) ? 'You hid this channel' : isOn(c) && tooOld(c) ? 'Left out: for older children' : isOn(c) && tooFast(c) ? 'Left out: fast, and calm mode is on' : isOn(c) && word ? 'Hidden by your filter: ' + word : '';
+    i.closest('label').querySelector('.why').textContent = off(c) ? 'Christian channels are off' : byHand(c) ? 'You hid this channel' : isOn(c) && otherAge(c) ? 'Left out: for another age' : isOn(c) && tooFast(c) ? 'Left out: fast, and calm mode is on' : isOn(c) && word ? 'Hidden by your filter: ' + word : '';
   });
   $('#christian').checked = S.christian;
   const filtered = FILTERS.some(id => $(id).value);
@@ -1674,7 +1984,7 @@ function fillFilters() {
   };
   fill('#channel-lang', 'All languages', [...new Set(CHANNELS.map(c => c.lang))]);
   fill('#channel-kind', 'All kinds', Object.keys(KINDS).filter(k => k !== 'Christian')); // these have their own switch
-  fill('#channel-age', 'All ages', AGES.map((a, i) => ['Ages ' + a[0], i]));
+  fill('#channel-age', 'All ages', LEVELS.map((l, i) => [i ? 'Ages ' + l.name : l.name, i]));
 }
 $('#to-channels').addEventListener('click', () => { go('channels'); for (const id of FILTERS) $(id).value = ''; drawChannels(); });
 const FILTERS = ['#channel-find', '#channel-lang', '#channel-kind', '#channel-age'];
@@ -1818,7 +2128,8 @@ function drawHidden() {
   S.hiddenIds.forEach(h => seen.delete(h.id)); // these have their own list
   drawMine();
   // Videos stopped by a word come first, they are the ones worth checking.
-  const rows = [...seen.values()].sort((a, b) => a[1].startsWith('not marked') - b[1].startsWith('not marked'));
+  const dull = r => /^(not marked|for another age|no known age)/.test(r[1]);
+  const rows = [...seen.values()].sort((a, b) => dull(a) - dull(b));
   $('#hidden-box').firstElementChild.textContent = 'Hidden by the filter (' + rows.length + ')';
   $('#hidden').replaceChildren(...rows.slice(0, 100).map(([v, r]) => el('li', {},
     el('div', {}, v.title, el('small', { textContent: 'Reason: ' + r })),
@@ -1878,8 +2189,13 @@ function pickNote(text) { $('#pick-note').textContent = text; $('#pick-note').hi
 
 function pickCard(v) {
   const reason = el('small', { className: 'why' });
+  const look = el('button', { className: 'look', onclick: () => play(v, [v]) }, thumb(v));
+  const ages = el('button', { className: 'set-age', onclick: () => askAge(v) });
   const b = el('button', { className: 'pill' });
   const paint = () => {
+    ages.textContent = (ageText(v) || 'No known age') + (S.videoAges[v.id] ? ', set by you' : '') + ' (change)';
+    ages.setAttribute('aria-label', 'Change the age of ' + v.title);
+    look.replaceChildren(thumb(v));
     const on = isPicked(v.id);
     b.textContent = on ? 'Added' : 'Add';
     b.setAttribute('aria-pressed', String(on));
@@ -1889,10 +2205,9 @@ function pickCard(v) {
   };
   b.onclick = () => { setPick(v, !isPicked(v.id)); paint(); drawPicks(); };
   paint();
-  const look = el('button', { className: 'look', onclick: () => play(v, [v]) }, thumb(v));
   look.setAttribute('aria-label', 'Watch: ' + v.title);
   const card = el('li', { className: 'pc' }, look, el('div', { className: 'meta' }, avatar(v),
-    el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), ...(ageText(v.channelId) ? [] : [el('small', { textContent: 'No recommended age' })]), reason), b));
+    el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), ages, reason), b));
   card.repaint = paint;
   return card;
 }

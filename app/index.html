@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=36">
-<link rel="icon" href="icons/192.png?v=36">
-<link rel="apple-touch-icon" href="icons/180.png?v=36">
+<link rel="manifest" href="manifest.webmanifest?v=38">
+<link rel="icon" href="icons/192.png?v=38">
+<link rel="apple-touch-icon" href="icons/180.png?v=38">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=36">
-<script src="../core.js?v=36" defer></script>
-<script src="config.js?v=36" defer></script>
-<script src="channels.js?v=36" defer></script>
-<script src="hobbies.js?v=36" defer></script>
-<script src="app.js?v=36" defer></script>
+<link rel="stylesheet" href="app.css?v=38">
+<script src="../core.js?v=38" defer></script>
+<script src="config.js?v=38" defer></script>
+<script src="channels.js?v=38" defer></script>
+<script src="hobbies.js?v=38" defer></script>
+<script src="app.js?v=38" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=36" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=38" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -108,6 +108,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <div class="acts">
         <button class="pill act" id="hide-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.500 5.300A10 10 0 0 1 12 5c5 0 8.500 4 10 7a17 17 0 0 1-3 4M6 7.500A16 16 0 0 0 2 12c1.500 3 5 7 10 7a10 10 0 0 0 4.500-1M10 10a3 3 0 0 0 4 4"/></svg><span>Hide</span></button>
         <button class="pill act" id="full-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button>
+        <button class="pill act" id="age-open" aria-haspopup="dialog" hidden>Age</button>
       </div>
       <div class="about">
         <h1 id="now-title"></h1>
@@ -135,7 +136,51 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div id="pause-now" class="banner" hidden><span></span><div><button class="pill" id="pause-end"></button></div></div>
     <button id="to-stats" class="opener"><span><b id="today-text"></b><span id="today-bar"></span><small>Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button id="to-calm" class="opener"><span><b id="calm-text"></b><small id="calm-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div data-who hidden></div>
     <button id="to-channels" class="opener"><span><b id="channels-text"></b><small id="channels-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div id="calm-card">
+      <label class="bigswitch"><span>🍃 Calm mode<small>Softer picture and sound, a dark quiet screen, and no next video by itself.</small></span><input type="checkbox" role="switch" id="calm-on"></label>
+      <details class="fold" id="calm-fold" hidden><summary>Calm mode settings</summary>
+        <div class="columns">
+          <div>
+        <svg id="sample" viewBox="0 0 320 180" role="img" aria-label="Sample picture with the chosen colors"><rect width="320" height="180" fill="#28b4ff"/><circle cx="262" cy="42" r="24" fill="#ffe600"/><path d="M0 130q80-40 160 0t160 0v50H0z" fill="#22d32e"/><rect x="60" y="84" width="62" height="52" fill="#ff2e63"/><path d="M50 86l41-34 41 34z" fill="#8a2be2"/><rect x="82" y="106" width="18" height="30" fill="#fff"/><circle cx="208" cy="112" r="24" fill="#ff8a00"/><circle cx="200" cy="107" r="3.500" fill="#111"/><circle cx="216" cy="107" r="3.500" fill="#111"/><path d="M199 119q9 8 18 0" stroke="#111" stroke-width="3" fill="none"/></svg>
+        <h3>Colors</h3>
+        <div id="calm-color" class="choices" role="group" aria-label="Colors"></div>
+        <div class="switches">
+          <label><span>Warmer colors<small>Less blue in the picture.</small></span><input type="checkbox" role="switch" data-calm="warm"></label>
+          <label><span>Dimmer in the evening<small>A little darker from 18:00, more from 20:00.</small></span><input type="checkbox" role="switch" data-calm="evening"></label>
+          <label><span>Softer contrast<small>Flashes look less harsh, but they are not removed.</small></span><input type="checkbox" role="switch" data-calm="soft"></label>
+        </div>
+          </div>
+          <div>
+        <h3>Speed</h3>
+        <div id="calm-speed" class="choices" role="group" aria-label="Speed"></div>
+        <h3>Sound</h3>
+        <div id="calm-volume" class="choices" role="group" aria-label="Sound"></div>
+        <p class="small">On iPhone and iPad, set the volume with the side buttons.</p>
+        <div class="switches">
+          <label><span>Quiet screen<small>Dark around the video, without other videos beside it.</small></span><input type="checkbox" role="switch" data-calm="screen"></label>
+          <label><span>Leave out fast channels<small>For example CoComelon, Blippi and PAW Patrol.</small></span><input type="checkbox" role="switch" data-calm="gentle"></label>
+        </div>
+          <button id="calm-reset" class="wide plain">Reset calm mode settings</button>
+          </div>
+          <div>
+      <h3>How to recognise a calm cartoon</h3>
+      <ul class="tips">
+        <li><b>Pace:</b> one shot lasts long. Count the seconds between cuts.</li>
+        <li><b>Camera:</b> slow, without sudden zooms or flashes.</li>
+        <li><b>Picture:</b> natural or pastel colors and a simple background.</li>
+        <li><b>Sound:</b> even volume, soft music and moments of silence.</li>
+        <li><b>Story:</b> simple, with clear speech and time to understand.</li>
+      </ul>
+      <table class="pace"><tr><th scope="col">One shot lasts</th><th scope="col">Pace</th></tr><tr><td>1 to 4 seconds</td><td>fast</td></tr><tr><td>5 to 8 seconds</td><td>moderate</td></tr><tr><td>8 to 15 seconds</td><td>calm</td></tr><tr><td>over 15 seconds</td><td>very calm</td></tr></table>
+      <p class="small">This is a rule of thumb, not a medical standard.</p>
+      <details class="fold"><summary>In the room</summary><ul class="tips"><li>Keep a soft light on. Avoid watching in the dark.</li><li>Turn the screen so that lamps and windows don't reflect in it.</li><li>Take breaks and look at something far away.</li></ul></details>
+      <details class="fold"><summary>What the app can't change</summary><ul class="tips"><li>How often the scenes change. Calm mode leaves out channels known as fast.</li><li>Flashes and sudden sounds inside a video.</li><li>Ads, which YouTube adds to its player.</li></ul></details>
+          </div>
+        </div>
+      </details>
+    </div>
     <h1>Choose videos</h1>
     <p>Search YouTube and add what you like to the kids' Home screen.</p>
     <form id="pick-start" class="searchbox" role="search">
@@ -216,6 +261,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </details>
     </div>
   </div>
+  <button id="reset" class="wide plain">Reset settings</button>
   <p id="version" class="version"></p>
 </main>
 
@@ -270,11 +316,27 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 
 <main id="calm" class="view sheet" hidden>
   <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="icon theme" data-theme-switch></button></header>
-  <h1>Calm mode and age</h1>
+  <h1>Age, breaks and bedtime</h1>
   <div class="columns">
     <div>
-      <h2>Your child's age</h2>
-      <select id="child-age" aria-label="Your child's age"></select>
+      <h2>Your children</h2>
+      <ul id="kids"></ul>
+      <button id="add-kid" class="wide plain" hidden>Add a child</button>
+      <div data-who hidden></div>
+      <div id="age-videos" hidden>
+        <h3>What they see</h3>
+        <ul id="age-what" class="tips"></ul>
+        <p id="age-both">Videos that fit all of them come first.</p>
+        <div class="switches">
+          <label><span>Leave out videos for other ages</span><input type="checkbox" role="switch" data-age="fitAge"></label>
+          <label id="all-fit"><span>Only videos that fit all of them<small>Good when they watch together and the ages are far apart.</small></span><input type="checkbox" role="switch" data-age="allFit"></label>
+          <label><span>Leave out videos without a known age<small>When off, they come last.</small></span><input type="checkbox" role="switch" data-age="agesOnly"></label>
+        </div>
+        <p class="small">The app estimates the age of each video from its title, description and channel. To correct one, open Parents, find the video and tap its age.</p>
+        <p id="age-mine" hidden><span></span> <button class="pill">Clear</button></p>
+      </div>
+    </div>
+    <div>
       <div id="advice" hidden></div>
       <h2>Breaks</h2>
       <p>After one sitting, videos pause for 30 minutes.</p>
@@ -282,42 +344,6 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <h2>Bedtime</h2>
       <select id="bedtime" aria-label="Bedtime"></select>
       <p id="bed-say" class="small"></p>
-    </div>
-    <div>
-      <label class="bigswitch"><span>🍃 Calm mode<small>Softer picture and sound, a dark quiet screen, and no next video by itself.</small></span><input type="checkbox" role="switch" id="calm-on"></label>
-      <div id="calm-options">
-        <svg id="sample" viewBox="0 0 320 180" role="img" aria-label="Sample picture with the chosen colors"><rect width="320" height="180" fill="#28b4ff"/><circle cx="262" cy="42" r="24" fill="#ffe600"/><path d="M0 130q80-40 160 0t160 0v50H0z" fill="#22d32e"/><rect x="60" y="84" width="62" height="52" fill="#ff2e63"/><path d="M50 86l41-34 41 34z" fill="#8a2be2"/><rect x="82" y="106" width="18" height="30" fill="#fff"/><circle cx="208" cy="112" r="24" fill="#ff8a00"/><circle cx="200" cy="107" r="3.500" fill="#111"/><circle cx="216" cy="107" r="3.500" fill="#111"/><path d="M199 119q9 8 18 0" stroke="#111" stroke-width="3" fill="none"/></svg>
-        <h3>Colors</h3>
-        <div id="calm-color" class="choices" role="group" aria-label="Colors"></div>
-        <div class="switches">
-          <label><span>Warmer colors<small>Less blue in the picture.</small></span><input type="checkbox" role="switch" data-calm="warm"></label>
-          <label><span>Dimmer in the evening<small>A little darker from 18:00, more from 20:00.</small></span><input type="checkbox" role="switch" data-calm="evening"></label>
-          <label><span>Softer contrast<small>Flashes look less harsh, but they are not removed.</small></span><input type="checkbox" role="switch" data-calm="soft"></label>
-        </div>
-        <h3>Speed</h3>
-        <div id="calm-speed" class="choices" role="group" aria-label="Speed"></div>
-        <h3>Sound</h3>
-        <div id="calm-volume" class="choices" role="group" aria-label="Sound"></div>
-        <p class="small">On iPhone and iPad, set the volume with the side buttons.</p>
-        <div class="switches">
-          <label><span>Quiet screen<small>Dark around the video, without other videos beside it.</small></span><input type="checkbox" role="switch" data-calm="screen"></label>
-          <label><span>Leave out fast channels<small>For example CoComelon, Blippi and PAW Patrol.</small></span><input type="checkbox" role="switch" data-calm="gentle"></label>
-        </div>
-      </div>
-    </div>
-    <div>
-      <h2>How to recognise a calm cartoon</h2>
-      <ul class="tips">
-        <li><b>Pace:</b> one shot lasts long. Count the seconds between cuts.</li>
-        <li><b>Camera:</b> slow, without sudden zooms or flashes.</li>
-        <li><b>Picture:</b> natural or pastel colors and a simple background.</li>
-        <li><b>Sound:</b> even volume, soft music and moments of silence.</li>
-        <li><b>Story:</b> simple, with clear speech and time to understand.</li>
-      </ul>
-      <table class="pace"><tr><th scope="col">One shot lasts</th><th scope="col">Pace</th></tr><tr><td>1 to 4 seconds</td><td>fast</td></tr><tr><td>5 to 8 seconds</td><td>moderate</td></tr><tr><td>8 to 15 seconds</td><td>calm</td></tr><tr><td>over 15 seconds</td><td>very calm</td></tr></table>
-      <p class="small">This is a rule of thumb, not a medical standard.</p>
-      <details class="fold"><summary>In the room</summary><ul class="tips"><li>Keep a soft light on. Avoid watching in the dark.</li><li>Turn the screen so that lamps and windows don't reflect in it.</li><li>Take breaks and look at something far away.</li></ul></details>
-      <details class="fold"><summary>What the app can't change</summary><ul class="tips"><li>How often the scenes change. Calm mode leaves out channels known as fast.</li><li>Flashes and sudden sounds inside a video.</li><li>Ads, which YouTube adds to its player.</li></ul></details>
     </div>
   </div>
 </main>
@@ -365,6 +391,24 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   <p id="done-say"></p>
   <button id="done-yes" class="wide">⭐ Yes, I'm done</button>
   <button id="done-no" class="wide plain">Keep watching</button>
+</dialog>
+
+<dialog id="reset-box" class="ask" aria-labelledby="reset-head">
+  <h2 id="reset-head">Reset settings?</h2>
+  <p><b>Goes back to how it was at the start:</b> children's ages, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen.</p>
+  <p><b>Stays:</b> PIN, YouTube key, your hidden words, videos and channels, videos you picked, channels you added, topics, hobbies, stars, prize and statistics.</p>
+  <button id="reset-yes" class="big">Reset settings</button>
+  <button id="reset-no" class="wide plain">Cancel</button>
+</dialog>
+
+<dialog id="age-box" class="ask" aria-labelledby="age-head">
+  <h2 id="age-head">Which ages is it for?</h2>
+  <p id="age-title"></p>
+  <div id="age-groups" role="group" aria-label="Ages"></div>
+  <p id="age-how"></p>
+  <button id="age-save" class="big">Save</button>
+  <button id="age-auto" class="wide plain">Back to automatic</button>
+  <button id="age-cancel" class="wide plain">Cancel</button>
 </dialog>
 
 <dialog id="hide-box" class="ask" aria-labelledby="hide-head">

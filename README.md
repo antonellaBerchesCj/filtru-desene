@@ -25,7 +25,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 ### For children
 
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
-- **Age next to videos:** a small yellow label shows the recommended age, when the video comes from a channel in the list.
+- **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list.
 - **How are you feeling?** Five faces, each with fitting videos:
 
@@ -46,7 +46,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 Everything here is behind the PIN.
 
-- **Channels:** 246 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
+- **Channels:** 250 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
 - **Christian channels:** one switch turns all 41 of them on or off, together with their videos and the Bible hobbies. They are on at first.
 - **Choose videos:** search YouTube and add videos to the kids' Home screen. Picked videos show even if the filter would hide them.
@@ -54,9 +54,9 @@ Everything here is behind the PIN.
 - **Viewing time:** a daily limit in minutes. When it runs out, videos stop until the next day, unless a parent adds more time. A last video that ends within 10 minutes may finish; this can be turned off.
 - **Background:** light, dark or the same as the phone.
 
-### Calm mode and age
+### Age
 
-Open **Parents** and tap **Calm mode**. Parents enter the child's age and get suggested settings, which are used only after they tap **Use these settings**.
+Open **Parents** and tap **Your child's age**. Enter the age, and add up to 6 children. Suggested settings are used after you tap **Use these settings**.
 
 | Age | Viewing time a day | One sitting | Calm mode |
 |---|---|---|---|
@@ -68,7 +68,36 @@ Open **Parents** and tap **Calm mode**. Parents enter the child's age and get su
 | 7 to 9 | at most 90 min | 30 min | your choice |
 | 10 and over | at most 120 min | 30 min | your choice |
 
-The age also leaves out listed channels meant for older children. After one sitting, videos pause for 30 minutes. With a bedtime set, videos stop an hour before it and come back at 06:00.
+After one sitting, videos pause for 30 minutes. With a bedtime set, videos stop an hour before it and come back at 06:00.
+
+The age also decides which videos are shown:
+
+| Videos for | What they are |
+|---|---|
+| under 3 | songs, simple pictures and first words |
+| 3 to 5 | songs, simple stories, animals, letters and numbers |
+| 6 to 8 | experiments, mini documentaries and stories with more detail |
+| 9 to 12 | longer documentaries: history, space, the human body and why things happen |
+
+- Each video has its own age, and can fit several groups. A short film about giraffes can be for 3 to 8, and a report about drought from the same channel only for 9 to 12.
+- The app estimates the age from the title, the description, the length and the channel. Nobody checks every video, so mistakes happen. Parents can correct one: find the video under **Parents**, tap its age and check one or more groups.
+- When several children watch, videos that fit all of them come first. **Only videos that fit all of them** leaves out the rest, which is good when the ages are far apart.
+- Videos without a known age come last, or can be left out.
+- **For your age** is a topic with videos from channels for that age. It uses no search.
+- Topics follow the age: Experiments from 6, and Space, History and Human body from 9. Songs, Lullabies and Cars go away from 9, and Learning (colors and digits) from 6.
+
+### Several children
+
+With two or more children, **Who is watching now?** appears under **Parents**. Tap the ages of those who are watching.
+
+- Each child has their own viewing time, breaks, bedtime, calm mode and autoplay. They come back when that child is chosen again. The first time, the suggested settings for the age are used.
+- When several watch together, the settings of the youngest apply, from 2 years up. The minutes count for everyone who is there.
+- The choice is behind the PIN, so a child can't switch to an older age.
+- Hidden words, channels, stars, grounding and statistics are shared by all children on the device.
+
+### Calm mode
+
+Turn it on with the switch under **Parents**. Its settings open right below and close with a tap on their title. **Reset calm mode settings** brings back the suggested ones.
 
 Calm mode changes these, and each can be set separately:
 
@@ -80,6 +109,10 @@ Calm mode changes these, and each can be set separately:
 - a **Calm cartoons** topic with channels that parents' guides describe as calm, and without the ones described as fast
 
 It can't change how often scenes cut, remove flashes, even out sudden sounds or remove ads, because YouTube's player doesn't allow it.
+
+### Reset
+
+**Parents > Settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen. The PIN, the YouTube key, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
 
 ### Statistics
 

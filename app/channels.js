@@ -140,6 +140,10 @@ UCXVCgDuD_QCkI7gTKU7-tpg | Nat Geo Kids |  | English | Science and nature | 6–
 UCQJDFI9j8UeNoqra37p5OkA | Operation Ouch |  | English | Science and nature | 6–12 | The human body, shown with real demonstrations.
 UCxlJ45KjG4XVcQ_hd8j227A | Peekaboo Kidz |  | English | Science and nature | 6–12 | Dr. Binocs explains the body, nature and space.
 UCRFIPG2u1DxKLNuE3y2SjHA | SciShow Kids |  | English | Science and nature | 6–12 | Science questions and demonstrations.
+UCRMglfYUoxL1GQKoARmWNAg | Paxi (ESA Education) | ESA Education | English | Science and nature | 6–12 | Paxi the alien and the European Space Agency explain space and Earth, in several languages. | unmarked
+UCgubQciObMej1k8VJBk1kog | Young Ocean Explorers |  | English | Science and nature | 7–13 | A girl and her father film the ocean and its animals, and how to protect them. | unmarked
+UCMRzqb0rmcil3OxeVFVRIMw | NASA Space Place |  | English | Science and nature | 8–13 | NASA explains space and Earth for older primary school children. | unmarked
+UCbprhISv-0ReKPPyhf7-Dtw | Science Max | Science Max - Scholastic | English | Science and nature | 7–13 | Home experiments built at a huge size. | unmarked
 UC6NK5gGgPre8ziihPGl2eIA | Turn & Learn |  | English | Science and nature | 6–12 | Discovery games about animals and objects.
 UCewxcWJd20P0dzo-Fk0xWdg | Listener Kids |  | English | Christian | 2–6 | Animated Christian songs for little ones.
 UC_oVYDT613F6viE3JENV-Yg | Minno – Bible Stories for Kids |  | English | Christian | 4–9 | Animated Bible stories and songs.
