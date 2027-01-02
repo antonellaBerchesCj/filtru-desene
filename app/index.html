@@ -15,22 +15,23 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=42">
-<link rel="icon" href="icons/192.png?v=42">
-<link rel="apple-touch-icon" href="icons/180.png?v=42">
+<link rel="manifest" href="manifest.webmanifest?v=44">
+<link rel="icon" href="icons/192.png?v=44">
+<link rel="apple-touch-icon" href="icons/180.png?v=44">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=42">
-<script src="../core.js?v=42" defer></script>
-<script src="config.js?v=42" defer></script>
-<script src="channels.js?v=42" defer></script>
-<script src="hobbies.js?v=42" defer></script>
-<script src="app.js?v=42" defer></script>
+<link rel="stylesheet" href="app.css?v=44">
+<script src="../core.js?v=44" defer></script>
+<script src="config.js?v=44" defer></script>
+<script src="channels.js?v=44" defer></script>
+<script src="hobbies.js?v=44" defer></script>
+<script src="app.js?v=44" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=42" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=44" alt="" width="30" height="30">Shoo Monsters</button>
+    <button id="home-age" data-parent></button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -38,6 +39,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="corner"><button class="icon theme" data-theme-switch></button><button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
   </header>
   <nav id="chips" class="chipbar" aria-label="Topics"></nav>
+  <div id="free-now" role="status" hidden><span aria-hidden="true">🎉</span><div><b>You're not grounded any more!</b>You can watch videos again.</div><button class="pill">OK</button></div>
   <section id="star-card" aria-label="Stars" hidden>
     <div class="fuel-row"><span aria-hidden="true">⭐</span><div id="fuel" role="progressbar" aria-label="Viewing time left" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
     <p id="star-say"></p>
@@ -121,6 +123,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="now">
       <div class="acts">
         <button class="pill act" id="hide-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.500 5.300A10 10 0 0 1 12 5c5 0 8.500 4 10 7a17 17 0 0 1-3 4M6 7.500A16 16 0 0 0 2 12c1.500 3 5 7 10 7a10 10 0 0 0 4.500-1M10 10a3 3 0 0 0 4 4"/></svg><span>Hide</span></button>
+        <button class="pill act" id="fade" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg><span></span></button>
         <button class="pill act" id="full-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</button>
         <button class="pill act" id="age-open" aria-haspopup="dialog" hidden>Age</button>
       </div>
@@ -129,7 +132,6 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
         <div class="by"><span id="now-ava"></span><div><b id="now-channel"></b><small id="now-info"></small></div></div>
       </div>
     </div>
-    <div id="fade-row" class="switches" hidden><label><span>Fade out<small></small></span><input type="checkbox" role="switch" id="fade"></label></div>
   </div>
   <div id="next" class="list"></div>
 </main>
@@ -195,13 +197,21 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
         </div>
       </details>
     </div>
+    <div id="off-card">
+      <label class="bigswitch"><span><span id="off-card-name" role="status"></span><small id="off-card-text"></small></span><input type="checkbox" role="switch" id="off-on"></label>
+      <div id="off-card-set" class="choices" role="group" aria-label="Grounded for how long" hidden></div>
+    </div>
     <button id="to-channels" class="opener"><span><b id="channels-text"></b><small id="channels-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <details class="fold" id="mine-box"><summary>Hidden by you</summary>
       <p>Videos and channels that you or your child hid with the Hide button under a video. Unhide brings them back.</p>
       <p id="mine-none">Nothing is hidden now.</p>
       <ul id="mine" class="log"></ul>
-      <p class="apart">To hide a channel from here, type its exact name.</p>
-      <form id="channel-form" class="row"><input id="channel-in" type="text" autocomplete="off" aria-label="Channel name" placeholder="Channel name"><button>Hide</button></form>
+      <details id="hide-list"><summary>Hide a channel</summary>
+        <p>These are all the channels your children can see now. Tap Hide and all videos from that channel disappear.</p>
+        <input id="seen-find" type="text" autocomplete="off" aria-label="Find in the list" placeholder="Find in the list">
+        <p id="seen-count" class="small" role="status"></p>
+        <ul id="seen" class="log"></ul>
+      </details>
     </details>
     <h1>Add videos by hand</h1>
     <p><b>This is optional.</b> Children already get videos by themselves, through your filter. Use this when you want them to see a certain video.</p>
@@ -428,6 +438,14 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   <p id="done-say"></p>
   <button id="done-yes" class="wide">⭐ Yes, I'm done</button>
   <button id="done-no" class="wide plain">Keep watching</button>
+</dialog>
+
+<dialog id="free-box" class="ask" aria-labelledby="free-head">
+  <p class="big-face" aria-hidden="true">✅</p>
+  <h2 id="free-head">Not grounded any more</h2>
+  <p>Your child can watch videos again. Home tells them too.</p>
+  <button id="free-ok" class="big">OK</button>
+  <button id="free-undo" class="wide plain">Undo, keep grounded</button>
 </dialog>
 
 <dialog id="reset-box" class="ask" aria-labelledby="reset-head">

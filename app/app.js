@@ -44,6 +44,7 @@ const DOCS = [
 ];
 const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
 const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, sounds: true }; // a page of its own, only with a child under 3
+const LULLABIES = TOPICS.find(t => t.keepPlaying); // right after white noise when a child under 3 is watching
 const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
 
 // Children's channels, from channels.js, and the kinds they are grouped by.
@@ -414,12 +415,12 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
-const topics = () => [...(hasBaby() ? [NOISE] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
+const topics = () => [...(hasBaby() ? [NOISE, LULLABIES] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
   ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
-  ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics(), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
+  ...(likes().length && !onlyBabies() ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics().filter(t => t !== LULLABIES || !hasBaby()), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
-const firstTopic = () => topics().findIndex(t => !t.sounds); // Home opens with this one, white noise is a page of its own
+const firstTopic = () => topics().findIndex(t => !t.sounds && t !== LULLABIES); // Home opens with this one, not with sleep
 // Topics that are only for younger children go away, and older ones get their own.
 function ageTopics() {
   const child = childLevels();
@@ -439,6 +440,9 @@ function drawChips() {
   [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
   drawMoods();
   drawLikes();
+  drawHomeAge();
+  $('#free-now').hidden = !store.get('wasOff') || isOff(today());
+  applyCalm(); // the pictures in the lists too
   $('#to-search').hidden = !S.search;
   $('#bar-form').style.visibility = S.search ? '' : 'hidden';
   $('#bar-in').value = topic < 0 ? query : '';
@@ -450,7 +454,7 @@ const plain = t => t.q && !t.mood && !t.likes && !t.own; // topics that are an o
 function drawLikes() {
   const on = topic >= 0 && topics()[topic];
   const chosen = likes();
-  $('#ask-likes').hidden = !on || !!on.directory || !!chosen.length;
+  $('#ask-likes').hidden = !on || !!on.directory || !!chosen.length || onlyBabies();
   $('#my-likes').hidden = !(on && on.likes);
   $('#themes-row').hidden = !(on && on.docs);
   if (on && on.docs) drawDocs();
@@ -536,9 +540,18 @@ $('#ask-likes').addEventListener('click', askLikes);
 $('#likes-clear').addEventListener('click', clearLikes);
 $('#likes-done').addEventListener('click', () => { $('#toast').hidden = true; history.back(); });
 
+// Home says for which age the videos are. A tap leads to the parents' page, behind the PIN.
+$('#free-now button').addEventListener('click', () => { store.set('wasOff', false); $('#free-now').hidden = true; });
+function drawHomeAge() {
+  const ages = S.fitAge ? childAges() : []; // youngest first
+  const short = a => a ? String(a) : 'under 1';
+  const all = ages.map(short).join(', ');
+  $('#home-age').textContent = !ages.length ? 'All ages' : ages.length === 1 ? ages[0] ? 'Age ' + ages[0] : 'Under 1' : ages.length === 2 ? 'Ages ' + ages.join(', ') : 'Ages ' + ages[0] + '–' + ages[ages.length - 1];
+  $('#home-age').setAttribute('aria-label', 'Videos for ' + (ages.length ? 'age ' + all : 'all ages') + '. Parents can change it.');
+}
 function drawMoods() {
   const on = topic >= 0 && topics()[topic];
-  $('#moods').hidden = !on || !!on.directory;
+  $('#moods').hidden = !on || !!on.directory || onlyBabies();
   $('#faces').replaceChildren(...MOODS.map(m => {
     const b = el('button', { onclick: () => openMood(m) }, el('span', { textContent: m.face, ariaHidden: 'true' }), m.name);
     b.setAttribute('aria-pressed', String(on.key === m.key));
@@ -813,6 +826,7 @@ $('#all-channels').addEventListener('click', () => history.back());
 // Made here in the browser, not on YouTube: no ads, no search, no picture, and it works without internet.
 // Shown only when a child under 3 is watching. It isn't a video, so it doesn't use up the viewing time,
 // and it can be opened from the "time is up" screen too.
+const onlyBabies = () => party().length > 0 && party().every(k => k.age < 3); // too small for feelings and hobbies
 const hasBaby = () => party().some(k => k.age < 3);
 const SOUNDS = [['white', 'White noise', '⚪'], ['rain', 'Rain', '🌧️'], ['waves', 'Waves', '🌊'], ['fan', 'Fan', '💨'], ['heart', 'Heartbeat', '💗'], ['shush', 'Shhh', '🤫'],
   ['brush', 'ASMR brushing', '🖌️'], ['taps', 'ASMR tapping', '🪵'], ['drops', 'ASMR water drops', '💧']];
@@ -1244,6 +1258,7 @@ function applyCalm() {
   page.classList.toggle('calm', S.calm);
   page.classList.toggle('calm-screen', S.calm && S.calmSet.screen);
   page.classList.toggle('fading', fading());
+  page.style.setProperty('--pictures', S.calm ? calmFilter() : 'none');
   page.style.setProperty('--calm', [...(S.calm ? [calmFilter()] : []), ...(fading() ? ['brightness(' + (1 - 0.75 * fadePart()).toFixed(3) + ')'] : [])].join(' ') || 'none');
 }
 // YouTube's own speed and sound are left alone until calm mode or a fade-out changes them. YouTube can remember the
@@ -1267,11 +1282,17 @@ const fadePart = () => now && now.time && playerReady && player.getCurrentTime ?
 const fadeVolume = () => (1 - fadePart()) ** 1.5 * (softly ? 0.5 * Math.min(1, player.getCurrentTime() / 15) : 1);
 setInterval(() => { if (fading() && playerReady && player.getPlayerState() === 1) calmPlayer(); }, 1000);
 function drawFade() {
-  $('#fade-row').hidden = !(now && queue.keepPlaying);
-  $('#fade').checked = S.fade;
-  $('#fade-row small').textContent = isIos ? 'The picture gets darker until the end. On iPhone and iPad, lower the sound with the side buttons.' : 'The sound gets softer and the picture darker, from the start to the end.';
+  $('#fade').hidden = !(now && queue.keepPlaying);
+  $('#fade span').textContent = S.fade ? 'Fade out: on' : 'Fade out: off';
+  $('#fade').setAttribute('aria-pressed', String(S.fade));
 }
-$('#fade').addEventListener('change', () => { S.fade = $('#fade').checked; save(); calmPlayer(); });
+$('#fade').addEventListener('click', () => {
+  S.fade = !S.fade;
+  save();
+  drawFade();
+  calmPlayer();
+  toast(!S.fade ? 'Fade out is off.' : isIos ? 'The picture gets darker until the end. Lower the sound with the side buttons.' : 'The sound gets softer and the picture darker, until the end.');
+});
 
 // Instead of YouTube's own suggestions after a video.
 function theEnd(on) {
@@ -1729,6 +1750,7 @@ function drawStop() {
     : reason === 'night' ? ['🌜', 'Screens are sleeping', 'Videos come back tomorrow. Now it is time to get ready for bed.']
     : reason === 'done' ? ['🌟', 'Great choice!', won ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
     : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
+  if (reason === 'off') store.set('wasOff', true); // so that Home can say when it is over
   $('#stop-sounds').hidden = !hasBaby();
   $('#stop-face').textContent = face;
   $('#stop-title').textContent = title;
@@ -1840,16 +1862,41 @@ function drawPrize() {
 }
 $('#prize-form').addEventListener('submit', e => { e.preventDefault(); S.prize = $('#prize-in').value.trim(); save(); $('#prize-in').blur(); drawPrize(); toast('Saved'); });
 $('#prize-given').addEventListener('click', () => { const r = rewards(); store.set('rewards', { ...r, stars: Math.max(0, r.stars - S.prizeStars), given: (r.given || 0) + 1 }); drawPrize(); });
+// Shown in two places: a switch on the parents' page and under Stars and prize.
 function drawOff() {
   const on = isOff(today());
-  $('#off-now').textContent = !on ? 'Not grounded. Videos are allowed.' : S.off.until > '9000' ? 'Grounded until you end it.' : S.off.until === today() ? 'Grounded today.' : 'Grounded until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
-  const set = until => { settle(); S.off = until ? { from: on && until ? S.off.from : today(), until } : null; save(); drawStats(); drawTime(); };
-  $('#off-set').replaceChildren(...[['Today', today()], ['3 days', shift(today(), 2)], ['1 week', shift(today(), 6)], ['Until I end it', '9999-12-31']].map(([name, until]) => {
-    const b = el('button', { className: 'pill', textContent: name, onclick: () => set(until) });
+  const text = !on ? '' : S.off.until > '9000' ? 'Grounded until you end it.' : S.off.until === today() ? 'Grounded today.' : 'Grounded until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
+  $('#off-now').textContent = on ? text : 'Not grounded. Videos are allowed.';
+  const pills = () => [['Today', today()], ['3 days', shift(today(), 2)], ['1 week', shift(today(), 6)], ['Until I end it', '9999-12-31']].map(([name, until]) => {
+    const b = el('button', { className: 'pill', textContent: name, onclick: () => ground(until) });
     b.setAttribute('aria-pressed', String(on && S.off.until === until));
     return b;
-  }), ...(on ? [el('button', { className: 'pill end', textContent: 'End it now', onclick: () => set('') })] : []));
+  });
+  $('#off-set').replaceChildren(...pills(), ...(on ? [el('button', { className: 'pill end', textContent: 'End it now', onclick: () => ground('') })] : []));
+  $('#off-on').checked = on;
+  $('#off-card').classList.toggle('on', on);
+  $('#off-card-name').textContent = on ? '🔒 Grounded' : '✅ Not grounded';
+  $('#off-card-text').textContent = on ? (S.off.until === today() ? 'Today. ' : text.replace('Grounded u', 'U') + ' ') + 'No videos. Turn this off to end it now.' : 'Videos are allowed. Turn on to stop them for a while.';
+  $('#off-card-set').hidden = !on;
+  $('#off-card-set').replaceChildren(...pills());
 }
+function ground(until) {
+  const before = isOff(today()) ? S.off : null;
+  settle();
+  S.off = until ? { from: isOff(today()) ? S.off.from : today(), until } : null;
+  save();
+  drawOff();
+  if (!$('#stats').hidden) drawStats();
+  drawTime();
+  drawToday();
+  if (before && !S.off) { // ended: said clearly, in the middle of the screen
+    $('#free-undo').onclick = () => { $('#free-box').close(); S.off = before; ground(before.until); };
+    $('#free-box').showModal();
+  } else if (!before && S.off) toast('Grounded. Videos are stopped.');
+}
+$('#free-ok').addEventListener('click', () => $('#free-box').close());
+$('#free-box').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$('#off-on').addEventListener('change', () => ground($('#off-on').checked ? today() : ''));
 
 // ---------- parents ----------
 
@@ -1868,6 +1915,9 @@ $('#lock').addEventListener('submit', async e => {
 });
 
 function drawPanel() {
+  drawOff();
+  if (isOff(today())) $('#panel').prepend($('#off-card')); // first thing to see while it is on
+  else $('#calm-card').after($('#off-card'));
   $('#calm-fold').open = false;
   drawPickAges();
   drawCalm();
@@ -2371,22 +2421,50 @@ function drawMine() {
   const count = S.hiddenIds.length + S.channels.length;
   $('#mine-box').firstElementChild.textContent = 'Hidden videos and channels (' + count + ')';
   const row = (img, name, kind, unhide) => el('li', {}, ...img, el('div', {}, name, el('small', { textContent: kind })),
-    el('button', { textContent: 'Unhide', onclick: () => { unhide(); save(); drawMine(); repaintPicks(); toast(kind + ' is no longer hidden'); } }));
+    el('button', { textContent: 'Unhide', onclick: () => { unhide(); save(); drawMine(); drawSeen(true); drawChosen(); repaintPicks(); toast(kind + ' is no longer hidden'); } }));
   $('#mine').replaceChildren(
     ...S.hiddenIds.map(h => row([small(h.id)], h.title || h.id, 'Video', () => unhideVideo(h.id))).reverse(),
     ...S.channels.map(c => row([], c, 'Channel', () => unhideChannel(c))).reverse());
   $('#mine-none').hidden = !!count;
 }
-$('#channel-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = $('#channel-in').value.trim();
-  if (!FD.normalize(v)) return;
-  if (!S.channels.includes(v)) S.channels.push(v);
-  save();
-  $('#channel-in').value = '';
-  drawMine();
-  repaintPicks();
-});
+// Every channel the children can see now: the checked ones from the list and those of the videos already loaded.
+function seenChannels() {
+  const all = new Map();
+  CHANNELS.filter(channelShown).forEach(c => all.set(youtubeName(c), { channel: youtubeName(c), channelId: c.id, about: [c.mine ? '' : c.lang, c.cat].filter(Boolean).join(', ') }));
+  Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => visible(store.get(k) || { videos: [] }).forEach(v => {
+    if (v.channel && !all.has(v.channel)) all.set(v.channel, { channel: v.channel, channelId: v.channelId, about: 'From a search' });
+  }));
+  return [...all.values()].sort((a, b) => a.channel.localeCompare(b.channel, 'ro'));
+}
+let seen = [];
+function drawSeen(again) {
+  if (!$('#hide-list').open) return;
+  if (again) seen = seenChannels();
+  const words = FD.normalize($('#seen-find').value).split(' ').filter(Boolean);
+  const list = seen.filter(c => words.every(w => FD.normalize(c.channel).includes(w)));
+  $('#seen-count').textContent = list.length ? list.length + (list.length === 1 ? ' channel' : ' channels') : 'No channel with this name here.';
+  $('#seen').replaceChildren(...list.map(c => {
+    const b = el('button', { type: 'button', textContent: 'Hide', onclick: () => {
+      const set = on => {
+        S.channels = on ? [...S.channels.filter(n => n !== c.channel), c.channel] : S.channels.filter(n => n !== c.channel);
+        save();
+        const at = $('#seen').scrollTop;
+        drawMine();
+        drawSeen(true);
+        $('#seen').scrollTop = at;
+        drawChosen();
+        repaintPicks();
+      };
+      set(true);
+      toast(c.channel + ' is hidden.', 'Undo', () => set(false));
+    } });
+    b.setAttribute('aria-label', 'Hide ' + c.channel);
+    return el('li', {}, avatar(c), el('div', {}, c.channel, el('small', { textContent: c.about })), b);
+  }));
+  loadAvatars(list);
+}
+$('#hide-list').addEventListener('toggle', () => { $('#seen-find').value = ''; drawSeen(true); });
+$('#seen-find').addEventListener('input', () => drawSeen());
 
 // ---------- parents choose videos ----------
 
