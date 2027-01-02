@@ -257,6 +257,8 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #to-settings small { display: block; font-size: 15px; line-height: 1.4; }
 #to-settings svg { stroke: currentColor; flex: none; }
 #filter { margin: 14px 0 34px; padding: 4px 16px 8px; border: 2px solid var(--act); border-radius: 16px; }
+#hidden details { border-top: 1px solid var(--line); }
+#hidden summary { min-height: 48px; padding: 12px 0; font-weight: 500; cursor: pointer; }
 #filter .columns > div:last-child > .fold:last-child { border-bottom: 0; }
 #christian-card { margin: 4px 0 18px; padding: 14px 16px; border: 2px solid var(--act); border-radius: 16px; }
 #christian-card h2 { margin: 0 0 10px; }
@@ -384,6 +386,7 @@ html.calm-screen #watch small { color: #a3a8b0; }
 /* two small cards side by side, so the settings below stay close */
 .duo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
 .duo .pc { display: flex; flex-direction: column; contain-intrinsic-size: auto 210px; }
+.duo .pc.rest { display: none; }
 .duo .thumb { border-radius: 10px; }
 .duo .meta { flex: 1; flex-direction: column; gap: 8px; padding: 8px 0 0; }
 .duo .meta > span:not(.ava) { width: 100%; }
@@ -507,8 +510,6 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   .dock { display: none; }
   #home:not([hidden]) ~ #toast { bottom: 14px; }
 }
-@media (max-width: 619px) { .duo .pc:nth-child(n+7) { display: none; } }
-@media (min-width: 620px) and (max-width: 999px) { .duo .pc:nth-child(n+13) { display: none; } }
 @media (min-width: 860px) {
   /* each column grows on its own, so opening one section leaves no gaps in the others */
   .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 0 48px; align-items: start; }

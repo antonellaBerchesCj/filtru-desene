@@ -2442,17 +2442,34 @@ function drawHidden() {
   });
   S.hiddenIds.forEach(h => seen.delete(h.id)); // these have their own list
   drawMine();
-  // Videos stopped by a word come first, they are the ones worth checking.
-  const dull = r => /^(not marked|for another age|no known age)/.test(r[1]);
-  const rows = [...seen.values()].sort((a, b) => dull(a) - dull(b));
-  $('#hidden-box').firstElementChild.textContent = 'Hidden by the filter (' + rows.length + ')';
-  $('#hidden').replaceChildren(...rows.slice(0, 100).map(([v, r]) => el('li', {},
-    el('div', {}, v.title, el('small', { textContent: 'Reason: ' + r })),
-    el('button', { textContent: 'Allow', onclick: () => {
-      S.allowIds.push({ id: v.id, title: v.title });
-      save();
-      drawHidden();
-    } }))));
+  // By reason, so that it is clear which setting hides what. Only the first two belong to the filter page.
+  const groups = { words: [], kids: [], age: [], channels: [] };
+  for (const row of seen.values()) groups[hiddenBy(...row)].push(row);
+  $('#hidden-box').firstElementChild.textContent = 'Hidden by the filter (' + (groups.words.length + groups.kids.length) + ')';
+  const open = [...document.querySelectorAll('#hidden details')].map(d => d.open);
+  $('#hidden').replaceChildren(...[
+    ['words', 'Scary topics and your words', (Object.values(S.cats).some(Boolean) || S.words.length ? 'No loaded video has them.' : 'Nothing is chosen under What to hide, and you have no hidden words.')],
+    ['kids', 'Not marked "made for kids"', S.onlyKids ? 'Nothing.' : 'Nothing. This rule is off.'],
+    ['age', 'Left out by age, not by this filter', 'Nothing.'],
+    ['channels', 'Left out because the channel is off', 'Nothing.']
+  ].map(([key, name, empty], i) => {
+    const rows = groups[key];
+    const box = el('details', { open: open.length ? open[i] : !i }, el('summary', { textContent: name + ' (' + rows.length + ')' }));
+    if (!rows.length) box.append(el('p', { textContent: empty }));
+    else box.append(el('ul', { className: 'log' }, ...rows.slice(0, 100).map(([v, r]) => el('li', {},
+      el('div', {}, v.title, el('small', { textContent: 'Reason: ' + r })),
+      el('button', { textContent: 'Allow', onclick: () => {
+        S.allowIds.push({ id: v.id, title: v.title });
+        save();
+        drawHidden();
+      } })))));
+    return box;
+  }));
+}
+function hiddenBy(v, reason) {
+  const listed = CHANNEL.get(v.channelId);
+  if ((listed && channelOff(listed) === reason) || reason.startsWith('channel: ')) return 'channels';
+  return /^not marked/.test(reason) ? 'kids' : /^(for another age|no known age)/.test(reason) ? 'age' : 'words';
 }
 
 // Videos and channels hidden with the Hide button.
@@ -2596,13 +2613,22 @@ async function drawSuggest() {
   }
   const rows = lists.map(l => l.videos.filter(v => v.ok && !isPicked(v.id) && fitsPick(v, true)));
   const out = [];
-  // Enough for a wide screen; smaller screens show only the first ones (see app.css).
+  // Enough for two rows on a wide screen; twoRows hides the rest.
   for (let i = 0; out.length < 24 && rows.some(r => r[i]); i++) {
     for (const r of rows) if (r[i] && out.length < 24 && !out.some(v => v.id === r[i].id)) out.push(r[i]);
   }
   $('#suggest').replaceChildren(...out.map(pickCard));
   $('#suggest-none').hidden = !!out.length;
+  twoRows();
 }
+// At most two full rows, however many videos fit in one. "Show more videos" opens the rest.
+function twoRows() {
+  const box = $('#suggest');
+  if (!box.offsetWidth) return; // not on the screen yet
+  const columns = getComputedStyle(box).gridTemplateColumns.split(' ').length;
+  [...box.children].forEach((card, i) => card.classList.toggle('rest', i >= columns * 2));
+}
+new ResizeObserver(twoRows).observe($('#suggest'));
 
 function drawPickChips() {
   $('#pick-chips').replaceChildren(...topics().filter(plain).map(t => {
