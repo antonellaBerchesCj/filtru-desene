@@ -65,6 +65,9 @@ function joinChannels() {
 let none = null; // whether no channel is checked, worked out when needed
 const KINDS = { Songs: '🎵', Cartoons: '🎬', Stories: '📖', Christian: '🕊️', 'Arts and activities': '🎨', 'Letters and numbers': '🔤', Lessons: '🎒', 'Science and nature': '🔬', 'Curious facts': '💡' };
 
+// Parts of the app that are turned off for now. true brings one back, with everything it had.
+const SHOW = { feelings: false }; // "How are you feeling?" on Home
+
 // The faces on the kids' screen. Each feeling mixes a search (q) with the newest videos of a few channels from channels.js.
 // gentle: leaves out fast channels and titles about fights, tears or monsters. short: nothing longer than MOOD_SHORT.
 // stop: the next video waits, even when it usually starts by itself. breathe: starts with the flower.
@@ -535,7 +538,7 @@ const topics = () => withMissions([...(hasBaby() ? [NOISE, LULLABIES] : []), ...
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
   ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
   ...(likes().length && !onlyBabies() ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics().filter(t => t !== LULLABIES || !hasBaby()), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
-  ...MOODS.map(m => ({ ...m, q: 'mood:' + m.key, mood: true }))]); // moods come last and have faces instead of buttons
+  ...(SHOW.feelings ? MOODS : []).map(m => ({ ...m, q: 'mood:' + m.key, mood: true }))]); // moods come last and have faces instead of buttons
 // The missions and the music come second and third, right after the topic that Home opens with.
 function withMissions(list) {
   list.splice(list.findIndex(t => !t.page && t !== LULLABIES) + 1, 0, ...(jobsOn() ? [MISSIONS] : []), ...(musicOn() ? [MUSIC] : []));
@@ -676,7 +679,8 @@ function drawHomeAge() {
 }
 function drawMoods() {
   const on = topic >= 0 && topics()[topic];
-  $('#moods').hidden = !on || !!on.directory || onlyBabies();
+  $('#moods').hidden = !SHOW.feelings || !on || !!on.directory || onlyBabies();
+  if (!SHOW.feelings) return;
   const row = $('#faces'), before = row.scrollLeft;
   row.replaceChildren(...MOODS.map(m => {
     const b = el('button', { onclick: () => on.key === m.key ? leaveMood() : openMood(m) }, el('span', { textContent: m.face, ariaHidden: 'true' }), m.name);
@@ -1776,6 +1780,9 @@ function startPlayer() {
 let playerReady = false;
 
 // ---------- full screen ----------
+
+// iPhone and iPad ignore the viewport setting that stops zooming with two fingers, so the gesture is stopped here.
+['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 
 // The page lays the video out over the whole screen by itself, and also asks the browser to hide its bars.
 // On iPhones the second part is not available, the first still works.

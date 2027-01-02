@@ -37,7 +37,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Breaks and bedtime | see when videos come back | set them, end a break or allow tonight |
 | Calm mode | see a softer picture | turn it on, change it or reset it |
 | Next video | starts by itself, unless calm mode is on | can turn it off |
-| Hobbies and feelings | from 3 years, choose what they like and how they feel | hide a hobby by hiding its word |
+| Hobbies | from 3 years, choose what they like | hide a hobby by hiding its word |
 | Stars and prize | from 3 years, win a star for a day under the limit | choose the prize and give it |
 | Grounding | see that they are grounded, for how long, and when it is over | turn it on and off with a switch |
 | When I grow up… | from 3 years, videos about jobs | turn the page on or off, keep it open or closed while grounded, look at the videos |
@@ -69,13 +69,14 @@ A video is shown to children when all of these are true. A video picked by a par
 - **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** a box on Home, under the age on phones. By name, filtered like everything else. Recent searches are kept on the device.
 - **Hide:** a button under every video hides it or its whole channel. **Undo** is offered for 4 seconds; later only a parent can bring it back.
-- **Full screen, light or dark background:** buttons on the screen.
+- **Full screen, light or dark background:** buttons on the screen. One tap makes the video full screen and one tap makes it small again.
+- **No zooming:** on phones and tablets the page can't be made bigger with two fingers or a double tap, so children don't do it by accident. The magnifier in the phone's accessibility settings still works.
 - **Lullabies fade out:** from the start to the end of each lullaby, the sound gets softer and the picture darker. The next one comes in softly, at half the loudness at most. It is on at first; the **Fade out** button next to **Hide** and **Full screen** turns it off. On iPhone and iPad only the picture changes, because apps can't set the sound there.
 - **Age on Home:** a yellow label next to the app's name shows the age the videos are chosen for, or "All ages". A tap leads to the parents' page, behind the PIN.
-- **Under 3:** the questions about feelings and hobbies are left out when only children under 3 are watching. So are the stars, the prize and the last 7 days, on Home and on the end screen.
+- **Under 3:** the question about hobbies is left out when only children under 3 are watching. So are the stars, the prize and the last 7 days, on Home and on the end screen.
 - **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. The question stands under the videos on **Picked for you**, or on the first tab when a parent picked none. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list. Instruments such as the piano or the guitar bring cartoons and songs with them; tutorials and lessons are left out.
-- **How are you feeling?** Nine faces in one row, each with fitting videos. A second tap takes the choice back:
+- **How are you feeling?** Turned off for now, so it isn't on Home. To bring it back, write `feelings: true` in `SHOW` in `app/app.js` and raise the `v=` numbers in `app/index.html`. It has nine faces in one row, each with fitting videos. A second tap takes the choice back:
 
 | Face | What it shows |
 |---|---|
@@ -399,7 +400,7 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The age of a video is an estimate, and some videos show none. Some listed channels are for a wider audience, and the filter may hide most of their videos.
 - Eldad Kids doesn't mark most of its videos "made for kids", so the app shows them without the mark. Hidden words still apply.
 - Few videos on some hobbies, such as chess or origami, are marked "made for kids" on YouTube. The app then adds videos from the same group of hobbies.
-- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and one per face and one or two per chosen hobby every 3 days. A language chosen on Home uses one for each topic that is opened in it, every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
+- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, and one or two per chosen hobby every 3 days. A language chosen on Home uses one for each topic that is opened in it, every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
 - The texts and activities of **When I grow up…** were written for this app, not taken from a school program. The activities use no heat, blades or water to swim in, and those with food or flour ask for a grown-up. Scissors and small things such as beans, buttons and coins still need an eye on younger children.

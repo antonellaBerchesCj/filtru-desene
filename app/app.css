@@ -14,7 +14,9 @@
 [hidden] { display: none !important; }
 body { margin: 0; font-size: 16px; line-height: 1.45; }
 button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; touch-action: manipulation; }
+/* Small hands zoom the page by accident, so fingers can only scroll it. app.js does the same for iPhone and iPad. */
+html, button { touch-action: pan-x pan-y; }
+button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 h1 { font-size: 25px; line-height: 1.2; margin: 0 0 10px; }
