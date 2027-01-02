@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=38">
-<link rel="icon" href="icons/192.png?v=38">
-<link rel="apple-touch-icon" href="icons/180.png?v=38">
+<link rel="manifest" href="manifest.webmanifest?v=39">
+<link rel="icon" href="icons/192.png?v=39">
+<link rel="apple-touch-icon" href="icons/180.png?v=39">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=38">
-<script src="../core.js?v=38" defer></script>
-<script src="config.js?v=38" defer></script>
-<script src="channels.js?v=38" defer></script>
-<script src="hobbies.js?v=38" defer></script>
-<script src="app.js?v=38" defer></script>
+<link rel="stylesheet" href="app.css?v=39">
+<script src="../core.js?v=39" defer></script>
+<script src="config.js?v=39" defer></script>
+<script src="channels.js?v=39" defer></script>
+<script src="hobbies.js?v=39" defer></script>
+<script src="app.js?v=39" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=38" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=39" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -44,6 +44,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="star-foot"><div id="star-row"></div><button class="pill" id="done-open">I'm done for today</button></div>
     <div id="star-week"></div>
   </section>
+  <div id="themes-row" class="choices" role="group" aria-label="Themes" hidden></div>
   <div id="my-likes" class="choices" role="group" aria-label="What I like" hidden></div>
   <section id="moods" aria-labelledby="moods-head">
     <h2 id="moods-head">How are you feeling?</h2>
@@ -83,6 +84,19 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   <h1 id="breathe-say" role="status"></h1>
   <div id="breathe-done" hidden><button class="wide" id="breathe-next">🎵 Calm songs</button><button class="wide plain" id="breathe-again">Breathe again</button></div>
   <p><b>For grown-ups:</b> if your child is crying, leave videos for later. Stay close, say what you see ("You look sad"), and breathe together.</p>
+</main>
+
+<main id="sounds" class="view" hidden>
+  <header><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></header>
+  <h1>White noise</h1>
+  <p id="sound-left" role="status"></p>
+  <div id="sound-tiles" class="hobbies"></div>
+  <button id="sound-stop" class="wide" hidden>Stop</button>
+  <h2>How loud</h2>
+  <div id="sound-level" class="choices" role="group" aria-label="How loud"></div>
+  <h2>Stops by itself after</h2>
+  <div id="sound-time" class="choices" role="group" aria-label="Stops by itself after"></div>
+  <p class="small">For parents: start with the quietest. Keep the phone at least 2 meters from the baby and out of the bed, and turn the screen down. There are no ads, and it works without internet.</p>
 </main>
 
 <main id="likes" class="view" hidden>
@@ -272,6 +286,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <p id="stop-text"></p>
     <div id="stop-days"></div>
     <div id="stop-stars"></div>
+    <button id="stop-sounds" class="wide plain" hidden>🌧️ White noise</button>
     <h2>What could you do now?</h2>
     <ul id="ideas"></ul>
     <button class="wide plain" data-parent>Parents</button>

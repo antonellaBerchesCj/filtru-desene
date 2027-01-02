@@ -25,6 +25,8 @@ The extension and the TV module only filter. The phone app, which also runs in a
 ### For children
 
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
+- **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories and BBC Newsround are checked only after the ages of the children are entered. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
+- **White noise:** only when a child under 3 is chosen. White noise, rain, waves, fan, heartbeat and shhh, made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list.
 - **How are you feeling?** Five faces, each with fitting videos:
@@ -46,7 +48,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 Everything here is behind the PIN.
 
-- **Channels:** 250 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
+- **Channels:** 256 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
 - **Christian channels:** one switch turns all 41 of them on or off, together with their videos and the Bible hobbies. They are on at first.
 - **Choose videos:** search YouTube and add videos to the kids' Home screen. Picked videos show even if the filter would hide them.
@@ -84,7 +86,7 @@ The age also decides which videos are shown:
 - When several children watch, videos that fit all of them come first. **Only videos that fit all of them** leaves out the rest, which is good when the ages are far apart.
 - Videos without a known age come last, or can be left out.
 - **For your age** is a topic with videos from channels for that age. It uses no search.
-- Topics follow the age: Experiments from 6, and Space, History and Human body from 9. Songs, Lullabies and Cars go away from 9, and Learning (colors and digits) from 6.
+- Topics follow the age: Experiments from 6, and the History, Human body and How things work themes of Documentaries from 6. Songs, Lullabies and Cars go away from 9, and Learning (colors and digits) from 6.
 
 ### Several children
 

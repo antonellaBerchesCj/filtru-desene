@@ -6,6 +6,8 @@ const PREFIX = 'feed:ro:';
 const TOPICS = [
   { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
   { name: 'Channels', icon: '📺', q: '', directory: true }, // the list in channels.js
+  { name: 'Documentaries', icon: '🎥', q: 'mood:docs', docs: true, own: true, not: 0 }, // the themes in DOCS
+  { name: 'White noise', icon: '🌧️', q: '', own: true, sounds: true }, // only with a child under 3
   { name: 'Songs', icon: '🎵', q: 'cântece pentru copii', upTo: 2 },
   { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
   { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn', keepPlaying: true, upTo: 2 },
@@ -14,13 +16,36 @@ const TOPICS = [
   { name: 'Learning', icon: '🔤', q: 'învățăm culorile și cifrele copii', upTo: 1 }
 ];
 // Added when a child is old enough. The numbers are places in LEVELS.
-const OLDER = [
-  { name: 'Experiments', icon: '🧪', q: 'experimente științifice pentru copii', levels: [2, 3] },
-  { name: 'Discover', icon: '🔍', q: 'curiozități despre animale și natură pentru copii', levels: [2] },
-  { name: 'Space', icon: '🪐', q: 'spațiul și planetele pentru copii documentar', levels: [3] },
-  { name: 'History', icon: '🏛️', q: 'istorie pentru copii documentar', levels: [3] },
-  { name: 'Human body', icon: '🫀', q: 'corpul uman explicat pentru copii', levels: [3] }
+const OLDER = [{ name: 'Experiments', icon: '🧪', q: 'experimente științifice pentru copii', levels: [2, 3] }];
+
+// The themes under Documentaries. Each one mixes a search with the newest videos of its channels.
+// only: channels where every video fits the theme. From the other channels, a video comes in when its title
+// has one of the words. from: the youngest age group (a place in LEVELS) that the theme is offered to.
+// videos: chosen by hand, shown first. Their ages are in VIDEO_AGES.
+// To add a channel: put it in channels.js, then write its name here.
+const DOCS = [
+  { key: 'animals', name: 'Animals', face: '🦁', from: 1, q: 'documentar animale pentru copii', only: ['BBC Earth Kids', 'Wild Kratts', 'Earth Rangers', 'ZooMoo', 'Wilde Tierwelt (Annas und Paulas Tiere)'], channels: ['Academia lui Rio', "Smithsonian's National Zoo", 'Nat Geo Kids', 'Maddie Moate', 'Monterey Bay Aquarium Kids', 'Happy Learning Español', 'SciShow Kids', 'FreeSchool', 'Turn & Learn'],
+    videos: ['JjsrY-hL30o', 'OHuLbRmaz_s', 'yDtxtOhDKis', 'aAeBbNTAZEI', 'oDwf5ByWmPA'],
+    words: /\b(?:animal\w*|documentar\w*|conservation|pandas?|zebr\w*|giraf\w*|leii?|leul|tigr\w*|elefan\w*|lup\w*|wild\w*|bears?|lions?|tigers?|elephants?|giraffes?|wolf|wolves|birds?|insects?|bugs?|bees?|spiders?|snakes?|frogs?|cats?|dogs?|horses?|monkeys?|penguins?|owls?|bats?|urs\w*|pasari\w*|insect\w*|albin\w*)\b/ },
+  { key: 'ocean', name: 'Ocean', face: '🐋', from: 1, q: 'documentar ocean animale marine pentru copii', only: ['Young Ocean Explorers', 'Monterey Bay Aquarium Kids'], channels: ['Earth Rangers', 'BBC Earth Kids', 'Nat Geo Kids', 'SciShow Kids', 'FreeSchool', 'NASA Space Place'],
+    words: /\b(?:oceans?|seas?|marine|underwater|otters?|seals?|penguins?|sharks?|whales?|dolphins?|fish\w*|octopus\w*|turtles?|jellyfish|corals?|reefs?|ocean\w*|mare|marin\w*|balen\w*|delfin\w*|rechin\w*)\b/ },
+  { key: 'dinosaurs', name: 'Dinosaurs', face: '🦕', from: 1, q: 'dinozauri documentar pentru copii', only: [], channels: ['Nat Geo Kids', 'SciShow Kids', 'BBC Earth Kids', 'FreeSchool', 'Peekaboo Kidz', 'Homeschool Pop'],
+    words: /\b(?:dino\w*|fossils?|t rex|tyrannosaur\w*|triceratops|prehistoric|jurassic|fosil\w*|preistori\w*)\b/ },
+  { key: 'space', name: 'Space', face: '🪐', from: 1, q: 'spațiul și planetele pentru copii documentar', only: ['NASA Space Place', 'Paxi (ESA Education)'], channels: ['SciShow Kids', 'Crash Course Kids', 'Peekaboo Kidz', 'FreeSchool', 'Homeschool Pop', 'Learn Bright'],
+    videos: ['XIBlVNtzymU'],
+    words: /\b(?:space|planets?|moon|sun|stars?|solar|galax\w*|rockets?|astronauts?|mars|comets?|asteroids?|universe|gravity|spatiu\w*|spatial\w*|planet\w*|luna|soare\w*|stele\w*|univers\w*|racheta|astronaut\w*)\b/ },
+  { key: 'nature', name: 'Earth and nature', face: '🌋', from: 1, q: 'documentar natură vulcani vreme pentru copii', only: [], channels: ['Crash Course Kids', 'SciShow Kids', 'Nat Geo Kids', 'Earth Rangers', 'FreeSchool', 'Maddie Moate', 'NASA Space Place', 'Peekaboo Kidz', 'BBC Newsround', 'CNTV Infantil', 'Happy Learning Español'],
+    words: /\b(?:earth|nature|volcano\w*|earthquakes?|weather|rain\w*|snow\w*|storms?|tornado\w*|plants?|trees?|forests?|rainforests?|rivers?|mountains?|deserts?|rocks?|seasons?|climate|water cycle|pamant\w*|natur\w*|vulcan\w*|cutremur\w*|vreme\w*|ploai\w*|padur\w*|munti\w*|plante\w*)\b/ },
+  { key: 'history', name: 'History', face: '🏛️', from: 2, q: 'istorie pentru copii documentar', only: ['Istoria pe șleau', 'Horrible Histories', 'A Kid Explains History', 'The Daily Bell Ringer', 'Mundo Zamba'], channels: ['FreeSchool', 'Homeschool Pop', 'Learn Bright', 'Atenție, cad mere!', 'Peekaboo Kidz'],
+    words: /\b(?:histor\w*|ancient|egypt\w*|rom(?:e|ans?)|gree(?:ce|ks?)|vikings?|knights?|castles?|pyramids?|kings?|queens?|pharaohs?|medieval|presidents?|explorers?|istori\w*|antic\w*|egipt\w*|roman\w*|dac(?:i|ii|ia)|cetat\w*|castel\w*|rege\w*|domnitor\w*|piramid\w*)\b/ },
+  { key: 'body', name: 'Human body', face: '🫀', from: 2, q: 'corpul uman explicat pentru copii', only: [], channels: ['Operation Ouch', 'Peekaboo Kidz', 'SciShow Kids', 'Crash Course Kids', 'FreeSchool', 'Learn Bright'],
+    words: /\b(?:body|bodies|brain|heart|bones?|skeleton|blood|lungs?|stomach|skin|teeth|tooth|eyes?|ears?|muscles?|germs?|digest\w*|sleep|corp\w*|creier\w*|inima|oase\w*|schelet\w*|sange\w*|plaman\w*|dinti\w*|piele\w*)\b/ },
+  { key: 'how', name: 'How things work', face: '⚙️', from: 2, q: 'cum se fac lucrurile documentar pentru copii', only: ['Science Max', 'Checker Welt', 'C’est pas sorcier', 'Why & Wow? – Română'], channels: ['Maddie Moate', 'SciShow Kids', 'Crash Course Kids', 'Atenție, cad mere!'],
+    words: /\b(?:how|why|made|make|works?|machines?|factory|factories|engines?|inventions?|inventors?|build|built|cum|ce|de ce|fabric\w*|masin\w*|motor\w*|invent\w*)\b/ }
 ];
+const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
+const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
+
 // Children's channels, from channels.js, and the kinds they are grouped by.
 let CHANNELS = [];
 let CHANNEL = new Map();
@@ -176,17 +201,25 @@ async function uploadsPage(channel, token) {
 }
 // A mood mixes its search with the newest videos of its channels: two from the search, one from the channels.
 const QUIET = { key: 'quiet', calm: true }; // the calm channels
-const moodOf = q => q === 'mood:quiet' ? QUIET : q.startsWith(AGE_TOPIC) ? { key: 'age', age: true } : MOODS.find(m => 'mood:' + m.key === q);
+const moodOf = q => q === 'mood:quiet' ? QUIET : q.startsWith(AGE_TOPIC) ? { key: 'age', age: true } : q.startsWith(DOC_TOPIC) ? docMood(q.slice(DOC_TOPIC.length + 1)) : MOODS.find(m => 'mood:' + m.key === q);
+const docsShown = () => DOCS.filter(d => (!childLevels().length || childLevels().some(l => l >= d.from)) && !matcher.text(d.name) && !matcher.text(d.q));
+function docMood(key) {
+  const d = DOCS.find(x => x.key === key);
+  const themes = d ? [d] : docsShown();
+  return { key: 'docs', docs: true, each: d ? 25 : 8, first: themes.flatMap(x => x.videos || []), q: d ? d.q : 'documentare pentru copii în română', channels: [...new Set(themes.flatMap(x => [...x.only, ...(d ? x.channels : x.channels.slice(0, 2))]))],
+    fits: v => { const c = (CHANNEL.get(v.channelId) || {}).name, t = FD.normalize(v.title); return themes.some(x => x.only.includes(c) || x.words.test(t)); } };
+}
 async function moodPage(mood) {
   const channels = (mood.age ? ageChannels() : CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c))).map(c => c.id);
-  const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels)]);
-  const ids = [];
-  for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += 2), ...own.slice(b, b += 1));
-  return { ids, next: found.next, used: channels };
+  const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels, mood.each)]);
+  const ids = [...(mood.first || [])];
+  const [x, y] = mood.docs ? [1, 2] : [2, 1]; // documentaries lean on their channels
+  for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += x), ...own.slice(b, b += y));
+  return { ids, next: found.next, used: channels, sure: new Set([...found.ids, ...ids.slice(0, (mood.first || []).length)]) };
 }
 // A channel's own videos don't count as a search.
-async function channelPage(channels) {
-  const rows = await Promise.all(channels.map(c => api('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.slice(2), maxResults: 25, fields: 'items/contentDetails/videoId' })
+async function channelPage(channels, each = 25) {
+  const rows = await Promise.all(channels.map(c => api('playlistItems', { part: 'contentDetails', playlistId: 'UU' + c.slice(2), maxResults: each, fields: 'items/contentDetails/videoId' })
     .then(r => (r.items || []).map(i => i.contentDetails.videoId), e => { if (e.message === 'offline') throw e; return []; })));
   const ids = [];
   for (let n = 0; n < 25; n++) rows.forEach(r => { if (r[n]) ids.push(r[n]); }); // mix the channels
@@ -243,8 +276,10 @@ async function load1(k, q, more) {
   if (!more && isFresh(old)) return old;
   const list = more ? { ...old, used: [...(old.used || [])] } : { at: Date.now(), next: '', used: channelOf(q) ? [channelOf(q)] : [], videos: [] };
   if (HOBBY_SEARCHES.has(q)) list.days = 3; // hobbies change slowly, and this saves searches
-  const channels = more ? channelsLeft(old).slice(0, 4) : [];
-  let ids;
+  const docs = q.startsWith(DOC_TOPIC) && moodOf(q);
+  if (docs) list.days = 3; // new documentaries are rare
+  const channels = more && !docs ? channelsLeft(old).slice(0, 4) : [];
+  let ids, sure;
   if (channels.length) {
     ids = await channelPage(channels);
     list.used.push(...channels);
@@ -252,6 +287,7 @@ async function load1(k, q, more) {
     const mood = moodOf(q);
     const r = await (channelOf(q) ? uploadsPage(channelOf(q), list.next) : !mood ? searchPage(q, list.next) : more ? searchPage(mood.q, list.next) : moodPage(mood));
     ids = r.ids;
+    sure = r.sure;
     if (r.used) list.used.push(...r.used);
     list.next = r.next;
   }
@@ -259,7 +295,12 @@ async function load1(k, q, more) {
   ids = [...new Set(ids)].filter(id => !have.has(id));
   const parts = [];
   for (let n = 0; n < ids.length; n += 50) parts.push(details(ids.slice(n, n + 50)));
-  list.videos = [...list.videos, ...(await Promise.all(parts)).flat()];
+  let videos = (await Promise.all(parts)).flat();
+  if (docs) {
+    if (sure) videos = videos.filter(v => sure.has(v.id) || docs.fits(v)); // what the search found stays
+    list.more = !!list.next; // only the search goes on, other videos of a channel may be about anything
+  }
+  list.videos = [...list.videos, ...videos];
   feeds.set(k, list);
   store.set(k, { ...list, videos: list.videos.slice(0, 120) });
   return list;
@@ -279,7 +320,7 @@ function reasonFor(v) {
   if (r) return r;
   const other = wrongAge(v);
   if (other) return other;
-  if (S.onlyKids && !v.kids && !(listed && listed.unmarked)) return 'not marked "made for kids"';
+  if (S.onlyKids && !v.kids && !(listed && listed.unmarked) && !VIDEO_AGES[v.id]) return 'not marked "made for kids"';
   return '';
 }
 const isPicked = id => S.picks.some(p => p.id === id);
@@ -287,7 +328,7 @@ const visible = list => list.videos.filter(v => v.ok && !why(v));
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'breathe', 'likes', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'setup'];
+const VIEWS = ['home', 'find', 'breathe', 'sounds', 'likes', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'setup'];
 const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'calm', 'pick'];
 const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
@@ -297,6 +338,7 @@ function show(name) {
   if (['home', 'find', 'breathe', 'likes', 'watch'].includes(name) && stopReason()) name = 'timeup';
   if (name === 'timeup') drawStop();
   if (name !== 'breathe') stopBreathing();
+  if (name !== 'sounds') stopSound();
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
   if (name !== 'watch') { stop(); setFull(false); if ($('#hide-box').open) $('#hide-box').close(); }
   if (name === 'parent' || name === 'settings') $('#toast').hidden = true;
@@ -372,8 +414,9 @@ const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤
 // Topics that are only for younger children go away, and older ones get their own.
 function ageTopics() {
   const child = childLevels();
-  if (!child.length) return TOPICS;
-  return [...TOPICS.filter(t => child[0] <= (t.upTo === undefined ? 3 : t.upTo)), ...OLDER.filter(t => child.some(l => t.levels.includes(l)))];
+  const all = TOPICS.filter(t => !t.sounds || hasBaby());
+  if (!child.length) return all;
+  return [...all.filter(t => child[0] <= (t.upTo === undefined ? 3 : t.upTo) && !(t.docs && child.every(l => l === t.not))), ...OLDER.filter(t => child.some(l => t.levels.includes(l)))];
 }
 
 
@@ -401,6 +444,8 @@ function drawLikes() {
   const chosen = likes();
   $('#ask-likes').hidden = !on || !!on.directory || !!chosen.length;
   $('#my-likes').hidden = !(on && on.likes);
+  $('#themes-row').hidden = !(on && on.docs);
+  if (on && on.docs) drawDocs();
   if (!(on && on.likes)) return;
   const pill = (text, q) => {
     const b = el('button', { className: 'pill', textContent: text, onclick: () => { query = q; render(); } });
@@ -410,6 +455,16 @@ function drawLikes() {
   $('#my-likes').replaceChildren(...(chosen.length > 1 ? [pill('All', LIKES)] : []),
     ...chosen.map(h => pill(h.face + ' ' + h.name, chosen.length > 1 ? LIKES + h.name : LIKES)),
     el('button', { className: 'pill change', textContent: '✏️ Change', onclick: askLikes }), el('button', { className: 'pill clear', textContent: 'Clear', onclick: clearLikes }));
+}
+function drawDocs() {
+  const pill = (text, q) => {
+    const b = el('button', { className: 'pill', textContent: text, onclick: () => { query = q; scrollTo(0, 0); render(); } });
+    b.setAttribute('aria-pressed', String(query === q));
+    return b;
+  };
+  const row = $('#themes-row'), left = row.scrollLeft;
+  row.replaceChildren(pill('All', DOC_TOPIC), ...docsShown().map(d => pill(d.face + ' ' + d.name, DOC_TOPIC + '-' + d.key)));
+  row.scrollLeft = left;
 }
 // One button takes out every hobby; Undo brings them back.
 function clearLikes() {
@@ -530,6 +585,7 @@ $('#breathe-next').addEventListener('click', () => {
 });
 
 function openTopic(i) {
+  if (topics()[i].sounds) { openSounds(); return; }
   if (history.state && history.state.channel) history.replaceState({ v: 'home' }, '');
   topic = i;
   query = topics()[i].q;
@@ -627,6 +683,8 @@ function levelsOf(v) {
   return levelCache.get(v.id);
 }
 function guessLevels(v) {
+  const hand = VIDEO_AGES[v.id];
+  if (hand) return [...new Set([0, 1, 2, 3].filter(i => hand[0] <= LEVELS[i].to && hand[1] >= LEVELS[i].from))];
   const listed = CHANNEL.get(v.channelId);
   const base = listed ? channelLevels(listed) : null;
   const written = writtenAges(v);
@@ -683,7 +741,7 @@ function ageChannels() {
 // ---------- channel list ----------
 
 // A parent checks the channels; until then the Romanian and English ones are checked.
-const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang);
+const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || (!c.older || childLevels().length) && ['Romanian', 'English'].includes(c.lang);
 const isChristian = c => c.cat === 'Christian';
 // Why a listed channel and its videos are left out, or ''.
 const switchedOff = c => isChristian(c) && !S.christian;
@@ -693,7 +751,7 @@ function noneChosen() {
   return none;
 }
 const tooFast = c => S.calm && S.calmSet.gentle && c.fast;
-const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
+const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooFast(c) ? 'too fast for calm mode' : c.older && !isChosen(c) ? 'for older children, a parent has to choose it' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
 // Channels are hidden by the name that YouTube shows, which can differ from the one in the list.
 const realNames = store.get('names') || {};
 const youtubeName = c => realNames[c.id] || c.title || c.name;
@@ -742,6 +800,99 @@ function openChannel(c) {
   render();
 }
 $('#all-channels').addEventListener('click', () => history.back());
+
+// ---------- white noise for babies ----------
+
+// Made here in the browser, not on YouTube: no ads, no search, no picture, and it works without internet.
+// Shown only when a child under 3 is watching. It isn't a video, so it doesn't use up the viewing time,
+// and it can be opened from the "time is up" screen too.
+const hasBaby = () => party().some(k => k.age < 3);
+const SOUNDS = [['white', 'White noise', '⚪'], ['rain', 'Rain', '🌧️'], ['waves', 'Waves', '🌊'], ['fan', 'Fan', '💨'], ['heart', 'Heartbeat', '💗'], ['shush', 'Shhh', '🤫']];
+const LOUD = [['Very quiet', 0.015], ['Quiet', 0.03], ['Louder', 0.07]];
+const SOUND_TIMES = [15, 30, 45, 60];
+const RATE = 22050, LOOP = 60, BLEND = RATE; // one minute that repeats, its last second melts into the start
+function makeSound(kind, level) {
+  const n = RATE * LOOP, x = new Float32Array(n + BLEND);
+  let low = 0, deep = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = (i % n) / RATE, w = Math.random() * 2 - 1;
+    low += 0.45 * (w - low);           // softer white
+    deep = 0.985 * deep + 0.1 * w;     // low rumble
+    b0 = 0.99765 * b0 + w * 0.099046; b1 = 0.963 * b1 + w * 0.2965164; b2 = 0.57 * b2 + w * 1.0526913;
+    const pink = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+    const swell = Math.sin(Math.PI * t / 10) ** 2; // a wave every 10 seconds
+    const beat = (at, d = (t % 1) - at) => d < 0 || d > 0.25 ? 0 : Math.sin(2 * Math.PI * 55 * d) * Math.sin(Math.PI * d / 0.25) ** 2;
+    const hush = Math.min(1, Math.max(0, Math.sin(2 * Math.PI * t / 3) * 1.6)); // every 3 seconds
+    x[i] = kind === 'white' ? low : kind === 'rain' ? pink * 0.8 + (Math.random() < 0.0015 ? w * 1.5 : 0) + low * 0.15
+      : kind === 'waves' ? (pink * 0.8 + deep * 0.4) * (0.12 + 0.88 * swell) : kind === 'fan' ? deep + low * 0.08
+      : kind === 'heart' ? beat(0.05) + 0.7 * beat(0.35) + deep * 0.05 : (w - low) * hush + low * 0.05;
+  }
+  let sum = 0, top = 0;
+  for (let i = 0; i < n; i++) {
+    if (i < BLEND) { const k = i / BLEND; x[i] = x[i] * Math.sqrt(k) + x[n + i] * Math.sqrt(1 - k); }
+    sum += x[i] * x[i];
+    top = Math.max(top, Math.abs(x[i]));
+  }
+  const gain = Math.min(level / Math.sqrt(sum / n), 0.95 / top);
+  const wav = new DataView(new ArrayBuffer(44 + n * 2));
+  const word = (at, s) => [...s].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
+  word(0, 'RIFF'); wav.setUint32(4, 36 + n * 2, true); word(8, 'WAVEfmt '); wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, RATE, true); wav.setUint32(28, RATE * 2, true);
+  wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); word(36, 'data'); wav.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) wav.setInt16(44 + i * 2, x[i] * gain * 32767, true);
+  return new Blob([wav.buffer], { type: 'audio/wav' });
+}
+const noise = new Audio();
+noise.loop = true;
+let sounding = ''; // which one is playing
+let soundEnd = 0;
+const soundSet = () => ({ level: 0.03, time: 30, ...store.get('sound') });
+function startSound(kind) {
+  const old = noise.src;
+  noise.src = URL.createObjectURL(makeSound(kind, soundSet().level));
+  if (old) URL.revokeObjectURL(old);
+  sounding = kind;
+  noise.play().catch(() => stopSound());
+  if (navigator.mediaSession && window.MediaMetadata) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: SOUNDS.find(s => s[0] === kind)[1], artist: 'Shoo Monsters' });
+    ['pause', 'stop'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, stopSound); } catch (e) { /* not known here */ } });
+  }
+}
+function stopSound() {
+  if (!sounding) return;
+  noise.pause();
+  sounding = '';
+  if (!$('#sounds').hidden) drawSounds();
+}
+const checkSound = () => { if (sounding && Date.now() >= soundEnd) stopSound(); else if (sounding) soundLeft(); };
+noise.addEventListener('timeupdate', checkSound); // goes on when the phone is locked, unlike a timer
+function soundLeft() { $('#sound-left').textContent = sounding ? 'Stops in ' + minutes((soundEnd - Date.now()) / 1000) : 'Tap a sound.'; }
+function drawSounds() {
+  const set = soundSet();
+  const change = (key, v) => { store.set('sound', { ...set, [key]: v }); if (sounding && key === 'level') startSound(sounding); if (key === 'time') soundEnd = Date.now() + v * 60000; drawSounds(); };
+  const row = (id, items, value, key) => $(id).replaceChildren(...items.map(([name, v]) => {
+    const b = el('button', { className: 'pill', textContent: name, onclick: () => change(key, v) });
+    b.setAttribute('aria-pressed', String(v === value));
+    return b;
+  }));
+  $('#sound-tiles').replaceChildren(...SOUNDS.map(([kind, name, face]) => {
+    const b = el('button', { className: 'hobby', onclick: () => {
+      if (sounding === kind) { stopSound(); return; }
+      soundEnd = Date.now() + soundSet().time * 60000;
+      startSound(kind);
+      drawSounds();
+    } }, el('span', { textContent: face, ariaHidden: 'true' }), name);
+    b.setAttribute('aria-pressed', String(sounding === kind));
+    return b;
+  }));
+  row('#sound-level', LOUD, set.level, 'level');
+  row('#sound-time', SOUND_TIMES.map(m => [m === 60 ? '1 hour' : m + ' min', m]), set.time, 'time');
+  $('#sound-stop').hidden = !sounding;
+  soundLeft();
+}
+function openSounds() { go('sounds'); drawSounds(); }
+$('#sound-stop').addEventListener('click', stopSound);
+$('#stop-sounds').addEventListener('click', openSounds);
 
 // ---------- cards ----------
 
@@ -834,7 +985,7 @@ function draw(list, append) {
 function fixTopic() {
   if (topic < 0) return;
   const all = topics();
-  const fits = t => !!t && (t.directory ? !query || !!channelOf(query) : t.likes ? !!chosenIn(query).length : t.q === query);
+  const fits = t => !!t && !t.sounds && (t.directory ? !query || !!channelOf(query) : t.likes ? !!chosenIn(query).length : t.docs ? query === t.q || docsShown().some(d => query === DOC_TOPIC + '-' + d.key) : t.q === query);
   if (fits(all[topic])) return;
   const i = all.findIndex(fits);
   if (i < 0) restart();
@@ -1535,6 +1686,7 @@ function drawStop() {
     : reason === 'night' ? ['🌜', 'Screens are sleeping', 'Videos come back tomorrow. Now it is time to get ready for bed.']
     : reason === 'done' ? ['🌟', 'Great choice!', won ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
     : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
+  $('#stop-sounds').hidden = !hasBaby();
   $('#stop-face').textContent = face;
   $('#stop-title').textContent = title;
   $('#stop-text').textContent = text;

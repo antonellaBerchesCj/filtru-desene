@@ -3,6 +3,7 @@
 // One per line: YouTube id | name | exact name on YouTube, if it differs | language | kind | recommended age | what it has.
 // "unmarked" at the end: a children's channel that doesn't mark its videos "made for kids", so they are shown without the mark.
 // "calm" or "fast" at the end: how parents' guides describe its pace. Nobody measured it. Calm mode uses it.
+// "older" at the end: not for little ones, so it is checked only after a parent entered the ages of the children.
 // Ages are a guide, not an official rating. The kind "Christian" follows the Christian channels switch.
 window.SHOO_CHANNELS = `
 UCz74hdkIryFPBt2yuZmmI3w | Oița Mița |  | Romanian | Christian | 2–4 | Christian songs, carols and Bible themes for ages 2 to 4.
@@ -25,6 +26,7 @@ UCfz5rmyvOJK16EBW7ILaahQ | TraLaLa | TraLaLa - Cantece si desene animate pentru 
 UCcT-Q7UFnIFuRMiAqUnfwNA | Atenție, cad mere! |  | Romanian | Curious facts | 11+ | Curious facts and history, for a wider audience.
 UCJqbuoVIEmJhQ-Hr-uJOHdA | Istoria pe șleau |  | Romanian | Curious facts | 11+ | Short documentaries on Romanian history, for a wider audience.
 UCgF6FKjVsXta_27CPaYxOFg | Why & Wow? – Română |  | Romanian | Curious facts | 6–12 | Questions and curious facts in Romanian.
+UCSuznPlszXMuww7dNJuwhSg | Academia lui Rio |  | Romanian | Curious facts | 5–10 | Mini documentaries about animals, and play and learning with Rio. | unmarked
 UCER3it3ijX-2RUYHR9hCs_w | AlaBala |  | Romanian | Cartoons | 3–8 | Leo the truck and other cartoons with vehicles.
 UC33IlmoTLJM__7f5zW1R4bg | Animații TV |  | Romanian | Cartoons | 2–7 | Cartoons and clips for children.
 UC-IKplU_M8NlHcPjJ-FmaUQ | BabyRiki Română | BabyRiki Romana - Desene animate pentru copii | Romanian | Cartoons | 2–7 | Cartoons for preschoolers.
@@ -114,11 +116,11 @@ UCRgRxaGa8Qty3V19soBX2GA | The Bumble Nums |  | English | Cartoons | 3–8 | Car
 UC0qrcKuayvbMtPj-WXNFylA | Thomas & Friends |  | English | Cartoons | 3–8 | Stories about trains and friendship.
 UCpflrigFkDrXkYpgq8UVFvA | Tobee & Friends |  | English | Cartoons | 3–8 | Puppets, songs and play.
 UClGqoNpu7G7uvqAuCl_gI9Q | Treetop Family |  | English | Cartoons | 3–8 | Cartoon stories with animals and songs.
-UCxEmDFo1yUbbxjEb9RjitVA | Wild Kratts |  | English | Cartoons | 3–8 | Cartoon adventures about animals and what they can do.
+UCxEmDFo1yUbbxjEb9RjitVA | Wild Kratts |  | English | Cartoons | 5–9 | Cartoon adventures about animals and what they can do.
 UC3v0yBPHPPrpl35QMNvFTrQ | A Kid Explains History |  | English | Lessons | 7–13 | History told by a young presenter.
 UCJ5dVwsCLKlWuOZyi7WDwfw | BrainPOP |  | English | Lessons | 7–13 | Cartoons about science and other subjects.
 UCJyEBMU1xVP2be1-AoGS1BA | CodeAI (Code.org) |  | English | Lessons | 7–13 | First steps in programming, for pupils and teachers.
-UCebMFnw6WxozGmqGekJHOJg | FreeSchool |  | English | Lessons | 7–13 | Nature, history, art and general knowledge.
+UCebMFnw6WxozGmqGekJHOJg | FreeSchool |  | English | Lessons | 7–12 | Nature, history, art and general knowledge.
 UCfPyVJEBD7Di1YYjTdS2v8g | Homeschool Pop |  | English | Lessons | 7–13 | Science, geography and history lessons.
 UCKCsVSA5THlkHbnkZTPm6-g | Learn Bright |  | English | Lessons | 7–13 | Science, geography and history for pupils.
 UCBuMwlP7kHkNxdPAqtFSJTw | Math Antics | mathantics | English | Lessons | 7–13 | Fractions, percentages, geometry and more maths.
@@ -133,17 +135,22 @@ UC8mWYDxedkJmUReAiA3ze9w | English Fairy Tales |  | English | Stories | 4–9 | 
 UCnBdzaRy-Ky9Vh54XJlFz1Q | Storyline Online | StorylineOnline | English | Stories | 4–9 | Picture books read by actors. | calm
 UCNR06PEAvBj_siYZCBtk1hw | Super Simple Storytime |  | English | Stories | 4–9 | Stories in English for preschoolers.
 UChz5aEi3dfrDVC8-YJsMUDA | T-Series Kids Hut |  | English | Stories | 4–9 | Animated stories and rhymes.
-UCO_DaPp4ifhMAmiyybSLx9w | BBC Earth Kids |  | English | Science and nature | 6–12 | Clips about animals and where they live.
-UCONtPx56PSebXJOxbFv-2jQ | Crash Course Kids |  | English | Science and nature | 6–12 | Ecosystems, matter, engineering and astronomy.
-UCQ0_JQL4wdQd-Xe5hC4PwTg | Maddie Moate |  | English | Science and nature | 6–12 | Technology, nature and how real things work.
+UCO_DaPp4ifhMAmiyybSLx9w | BBC Earth Kids |  | English | Science and nature | 5–12 | Clips about animals and where they live.
+UCONtPx56PSebXJOxbFv-2jQ | Crash Course Kids |  | English | Science and nature | 8–12 | Ecosystems, matter, engineering and astronomy.
+UCQ0_JQL4wdQd-Xe5hC4PwTg | Maddie Moate |  | English | Science and nature | 6–11 | Technology, nature and how real things work.
 UCXVCgDuD_QCkI7gTKU7-tpg | Nat Geo Kids |  | English | Science and nature | 6–12 | Animals, nature and curious facts.
-UCQJDFI9j8UeNoqra37p5OkA | Operation Ouch |  | English | Science and nature | 6–12 | The human body, shown with real demonstrations.
+UCQJDFI9j8UeNoqra37p5OkA | Operation Ouch |  | English | Science and nature | 8–13 | The human body, shown with real demonstrations.
 UCxlJ45KjG4XVcQ_hd8j227A | Peekaboo Kidz |  | English | Science and nature | 6–12 | Dr. Binocs explains the body, nature and space.
-UCRFIPG2u1DxKLNuE3y2SjHA | SciShow Kids |  | English | Science and nature | 6–12 | Science questions and demonstrations.
+UCRFIPG2u1DxKLNuE3y2SjHA | SciShow Kids |  | English | Science and nature | 5–10 | Science questions and demonstrations.
+UC8i_7zLDmtmeg6bIY9VR0CQ | Earth Rangers |  | English | Science and nature | 6–12 | Wild animals, where they live and how to protect them. | unmarked
+UC0Wzfh2IxOlTOAnufFRDnHg | Monterey Bay Aquarium Kids |  | English | Science and nature | 5–10 | Sea otters and other sea animals, filmed at the aquarium. | unmarked
+UCM9o4LFMuM_y0COTi0VO2DA | Smithsonian's National Zoo |  | English | Science and nature | 6–11 | Films from the zoo in Washington, and lessons about protecting animals. | unmarked
+UCUNYSwNARexFwxXp3oPAtvg | Horrible Histories |  | English | Curious facts | 8–13 | History in sketches and songs. Dark humor about battles and deaths. | older unmarked
+UCKlqMc-09XZknXO8jsK-15A | BBC Newsround |  | English | Curious facts | 8–12 | News for children. Some of it is about wars or disasters. | older unmarked
 UCRMglfYUoxL1GQKoARmWNAg | Paxi (ESA Education) | ESA Education | English | Science and nature | 6–12 | Paxi the alien and the European Space Agency explain space and Earth, in several languages. | unmarked
-UCgubQciObMej1k8VJBk1kog | Young Ocean Explorers |  | English | Science and nature | 7–13 | A girl and her father film the ocean and its animals, and how to protect them. | unmarked
-UCMRzqb0rmcil3OxeVFVRIMw | NASA Space Place |  | English | Science and nature | 8–13 | NASA explains space and Earth for older primary school children. | unmarked
-UCbprhISv-0ReKPPyhf7-Dtw | Science Max | Science Max - Scholastic | English | Science and nature | 7–13 | Home experiments built at a huge size. | unmarked
+UCgubQciObMej1k8VJBk1kog | Young Ocean Explorers |  | English | Science and nature | 7–12 | A girl and her father film the ocean and its animals, and how to protect them. | unmarked
+UCMRzqb0rmcil3OxeVFVRIMw | NASA Space Place |  | English | Science and nature | 7–12 | NASA explains space and Earth for older primary school children. | unmarked
+UCbprhISv-0ReKPPyhf7-Dtw | Science Max | Science Max - Scholastic | English | Science and nature | 8–12 | Home experiments built at a huge size. | unmarked
 UC6NK5gGgPre8ziihPGl2eIA | Turn & Learn |  | English | Science and nature | 6–12 | Discovery games about animals and objects.
 UCewxcWJd20P0dzo-Fk0xWdg | Listener Kids |  | English | Christian | 2–6 | Animated Christian songs for little ones.
 UC_oVYDT613F6viE3JENV-Yg | Minno – Bible Stories for Kids |  | English | Christian | 4–9 | Animated Bible stories and songs.
@@ -197,7 +204,7 @@ UCyY3Wd5x85o8AKXjYSoxFAQ | Super Simple Español |  | Spanish | Songs | 2–6 | 
 UCK8CNubAy-JliGzKft-lV5w | Tikitiklip |  | Spanish | Songs | 4–9 | Music and cartoons inspired by art.
 UC2xjgvWb9cx5F637XjsUNxw | Toycantando |  | Spanish | Songs | 2–6 | Songs for preschoolers.
 UC4YImPQT-_0kCh5joATwyhw | Blippi en Español |  | Spanish | Curious facts | 3–7 | Visits and exploring for preschoolers. | fast
-UCau4-kG-esaX6dc3X1g44vg | CNTV Infantil |  | Spanish | Curious facts | 5–12 | Educational programs from Chilean television.
+UCau4-kG-esaX6dc3X1g44vg | CNTV Infantil |  | Spanish | Curious facts | 6–12 | Educational programs from Chilean television.
 UCX16cLWl6dCjlZMgUBxgGkA | CuriosaMente |  | Spanish | Curious facts | 9+ | Illustrated science and general knowledge, for a wider audience.
 UC6JAB3NnDvupyvtswkZJxWg | Mi Señal |  | Spanish | Curious facts | 5–12 | Children's programs from Señal Colombia.
 UCukBByJIAtuW-4BC_XXGfbg | Mundo Zamba |  | Spanish | Curious facts | 7–12 | History of Argentina and Latin America with cartoon characters.
@@ -245,7 +252,7 @@ UCE8fe_e6hU5ngLEA4vFMGmQ | Alelulu Italia |  | Italian | Christian | 3–9 | Son
 UCYwGbiuhMYgfMitSkibHr5w | Bibbia Kids |  | Italian | Christian | 5–11 | Bible content for children in Italian.
 UCY4XJ8dX4PwbThIKF1HZW9Q | Der Elefant |  | German | Cartoons | 3–6 | A preschool magazine with stories and activities.
 UC96SN7JzzCvTdJCEYhBnP_w | Wilde Tierwelt (Annas und Paulas Tiere) |  | German | Science and nature | 6–12 | Reports and explanations about animals.
-UCQtsd17U8NOM1VRI8oxdwiQ | Checker Welt |  | German | Science and nature | 6–12 | Science, jobs and how everyday things work.
+UCQtsd17U8NOM1VRI8oxdwiQ | Checker Welt |  | German | Science and nature | 7–12 | Science, jobs and how everyday things work.
 UCBAb_DK4GYZqZR9MFA7y2Xg | Galinha Pintadinha |  | Portuguese | Songs | 2–7 | Brazilian rhymes and songs.
 UC0cGVh96osM7yqMu0ENSKKQ | Mundo Bita |  | Portuguese | Songs | 2–7 | Animated songs about family, animals and nature.
 UCGs6qb1ohFhDzeHbYeJlsAA | Palavra Cantada |  | Portuguese | Songs | 2–7 | Songs and musical games for children.
@@ -257,5 +264,5 @@ UCWIdqSQekeGmUWlSFeCiEnA | Osratouna TV |  | Arabic | Songs | 2–7 | Songs and 
 UCFYikUxvZ2sxD_P8efgFFvw | Super Simple 日本語 |  | Japanese | Songs | 2–6 | Children's songs in Japanese.
 `.trim().split('\n').map(line => {
   const [id, name, title, lang, cat, age, about, note] = line.split(' | ');
-  return { id, name, title, lang, cat, age, about, unmarked: note === 'unmarked', calm: note === 'calm', fast: note === 'fast' };
+  return { id, name, title, lang, cat, age, about, unmarked: /unmarked/.test(note), older: /older/.test(note), calm: note === 'calm', fast: note === 'fast' };
 });
