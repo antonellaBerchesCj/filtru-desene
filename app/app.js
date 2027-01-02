@@ -94,7 +94,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], fade: true, onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], fade: true, onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
 function load(raw) {
   const { age = null, age2 = null, ...rest } = raw || {}; // versions 36 and 37 had one or two ages
   const kids = rest.kids || [age, age2].filter(a => a !== null).map((a, i) => ({ id: i + 1, age: a, here: true }));
@@ -444,7 +444,7 @@ function drawChips() {
   $('#free-now').hidden = !store.get('wasOff') || isOff(today());
   applyCalm(); // the pictures in the lists too
   $('#to-search').hidden = !S.search;
-  $('#bar-form').style.visibility = S.search ? '' : 'hidden';
+  $('#bar-form').classList.toggle('off', !S.search);
   $('#bar-in').value = topic < 0 ? query : '';
 }
 
@@ -764,14 +764,15 @@ function ageChannels(child) {
 const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang);
 const isChristian = c => c.cat === 'Christian';
 // Why a listed channel and its videos are left out, or ''.
-const switchedOff = c => isChristian(c) && !S.christian;
+const onlyChristian = () => S.christian && S.christianOnly;
+const switchedOff = c => isChristian(c) ? !S.christian : onlyChristian();
 // With no channel checked there is no channel filter: children's videos from everywhere are shown.
 function noneChosen() {
   if (none === null) none = !CHANNELS.some(c => isChosen(c) && !switchedOff(c));
   return none;
 }
 const tooFast = c => S.calm && S.calmSet.gentle && c.fast;
-const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
+const channelOff = c => switchedOff(c) ? isChristian(c) ? 'Christian channels are turned off' : 'only Christian channels are on' : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
 // Channels are hidden by the name that YouTube shows, which can differ from the one in the list.
 const realNames = store.get('names') || {};
 const youtubeName = c => realNames[c.id] || c.title || c.name;
@@ -1411,7 +1412,6 @@ const repaintPicks = () => document.querySelectorAll('.pc').forEach(e => e.repai
 
 // ---------- background ----------
 
-const THEMES = [['light', 'White'], ['dark', 'Black'], ['', 'Same as the phone']];
 const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
@@ -1426,14 +1426,8 @@ function applyTheme() {
     b.onclick = () => { S.theme = black ? 'light' : 'dark'; save(); applyTheme(); drawThemes(); };
   });
 }
-function drawThemes() {
-  $('#theme-box summary').textContent = 'Background: ' + THEMES.find(t => t[0] === S.theme)[1].toLowerCase();
-  $('#themes').replaceChildren(...THEMES.map(([id, name]) => {
-    const b = el('button', { className: 'pill', textContent: name, onclick: () => { S.theme = id; save(); applyTheme(); drawThemes(); } });
-    b.setAttribute('aria-pressed', String(id === S.theme));
-    return b;
-  }));
-}
+function drawThemes() { $('#theme-follow').checked = !S.theme; }
+$('#theme-follow').addEventListener('change', () => { S.theme = $('#theme-follow').checked ? '' : systemDark.matches ? 'dark' : 'light'; save(); applyTheme(); });
 systemDark.addEventListener('change', applyTheme);
 
 // ---------- viewing time ----------
@@ -1487,7 +1481,7 @@ function drawTime() {
   drawStars();
   drawToday();
   $('#time-state').textContent = S.limit ? text + '.' : 'There is no limit now.';
-  $('#time-acts').hidden = !S.limit;
+  $('#time-state').hidden = !!S.limit; // said next to the buttons
   $('#time-box summary').textContent = 'Viewing time' + forWhom() + ': ' + (S.limit ? minutes(S.limit * 60) + ' a day' : 'no limit');
   $('#limits').replaceChildren(...[...new Set([...LIMITS, S.limit])].sort((a, b) => a - b).map(m => {
     const b = el('button', { className: 'pill', textContent: m ? m + ' min' : 'No limit', onclick: () => { setLimit(m); if (m) toast('Timer set: ' + minutes(m * 60) + ' from now'); } });
@@ -1522,12 +1516,6 @@ document.querySelectorAll('[data-off]').forEach(b => b.addEventListener('click',
   setLimit(0);
   toast('Timer is off. Children can watch without a limit.');
 }));
-$('#stop-now').addEventListener('click', () => {
-  const w = watched();
-  w.extra -= Math.max(0, secondsLeft());
-  store.set('watched', w);
-  drawTime();
-});
 
 // Removing the player also closes a full-screen video.
 function endTime() {
@@ -1815,7 +1803,7 @@ function drawStats() {
   $('#now-watched').textContent = spent(t.w);
   $('#now-open').textContent = spent(t.o);
   $('#now-bar').replaceChildren(...(S.limit ? [meter(usedToday(), S.limit * 60 + watched().extra), el('p', { textContent: spent(usedToday()) + ' of the ' + spent(S.limit * 60 + watched().extra) + ' allowed' })]
-    : [el('p', { textContent: 'There is no limit now. Stars need one: choose it under Filter, Viewing time.' })]));
+    : [el('p', { textContent: 'There is no limit now. Stars need one: choose it on the Parents page, Viewing time.' })]));
 
   const week = Array.from({ length: 7 }, (_, i) => shift(today(), i - 6));
   const get = d => ({ w: 0, o: 0, h: {}, ...all[d] });
@@ -1862,17 +1850,14 @@ function drawPrize() {
 }
 $('#prize-form').addEventListener('submit', e => { e.preventDefault(); S.prize = $('#prize-in').value.trim(); save(); $('#prize-in').blur(); drawPrize(); toast('Saved'); });
 $('#prize-given').addEventListener('click', () => { const r = rewards(); store.set('rewards', { ...r, stars: Math.max(0, r.stars - S.prizeStars), given: (r.given || 0) + 1 }); drawPrize(); });
-// Shown in two places: a switch on the parents' page and under Stars and prize.
 function drawOff() {
   const on = isOff(today());
   const text = !on ? '' : S.off.until > '9000' ? 'Grounded until you end it.' : S.off.until === today() ? 'Grounded today.' : 'Grounded until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
-  $('#off-now').textContent = on ? text : 'Not grounded. Videos are allowed.';
   const pills = () => [['Today', today()], ['3 days', shift(today(), 2)], ['1 week', shift(today(), 6)], ['Until I end it', '9999-12-31']].map(([name, until]) => {
     const b = el('button', { className: 'pill', textContent: name, onclick: () => ground(until) });
     b.setAttribute('aria-pressed', String(on && S.off.until === until));
     return b;
   });
-  $('#off-set').replaceChildren(...pills(), ...(on ? [el('button', { className: 'pill end', textContent: 'End it now', onclick: () => ground('') })] : []));
   $('#off-on').checked = on;
   $('#off-card').classList.toggle('on', on);
   $('#off-card-name').textContent = on ? '🔒 Grounded' : '✅ Not grounded';
@@ -1921,6 +1906,7 @@ function drawFilterCard() {
   $('#filter-text').textContent = 'Hides ' + some(topics, 'scary or unsuitable topic') + (words ? ' and ' + some(words, 'word') + ' of yours' : '') + '.' + (S.onlyKids ? ' Only "made for kids" videos.' : ' "Made for kids" only is off.');
 }
 function drawPanel() {
+  drawSettings();
   drawFilterCard();
   drawOff();
   if (isOff(today())) $('#panel').prepend($('#off-card')); // first thing to see while it is on
@@ -1983,6 +1969,8 @@ function drawCalm() {
   drawAdvice();
   $('#calm-on').checked = S.calm;
   $('#calm-fold').hidden = !S.calm;
+  $('[data-set=autoNext]').disabled = S.calm;
+  $('#next-say').textContent = S.calm ? 'Calm mode is on, so the next video waits. Lullabies continue.' : 'Lullabies always continue, even when this is off.';
   $('#calm-fold > summary').textContent = 'Calm mode settings' + forWhom();
   pills('#calm-color', [['Normal', 100], ['Softer, −20%', 80], ['Very soft, −40%', 60]], c.color, v => { c.color = v; });
   pills('#calm-speed', [['Normal', 1], ['0.9×', 0.9], ['0.8×', 0.8]], c.speed, v => { c.speed = v; });
@@ -2196,7 +2184,8 @@ function useSettings(next) {
   S = next;
   save();
   applyTheme();
-  drawSettings();
+  drawPanel();
+  drawTime();
   restart();
 }
 $('#reset').addEventListener('click', () => $('#reset-box').showModal());
@@ -2220,8 +2209,8 @@ const byHand = c => S.channels.includes(youtubeName(c)); // hidden with the Hide
 const isOn = c => isChosen(c) && !byHand(c);
 function drawChosen() {
   const on = CHANNELS.filter(c => isOn(c) && !switchedOff(c)).length;
-  $('#channels-text').textContent = noneChosen() ? 'No channel filter: all children\'s videos' : on + ' of ' + CHANNELS.length + ' channels checked';
-  $('#channels-more').textContent = 'Choose channels. Christian channels are ' + (S.christian ? 'on.' : 'off.');
+  $('#channels-text').textContent = noneChosen() ? 'No channel filter: all children\'s videos' : onlyChristian() ? on + ' Christian ' + (on === 1 ? 'channel' : 'channels') + ' checked' : on + ' of ' + CHANNELS.length + ' channels checked';
+  $('#channels-more').textContent = onlyChristian() ? 'Only Christian channels are on. All others are off.' : 'Choose channels. Christian channels are ' + (S.christian ? 'on.' : 'off.');
 }
 function setChannels(list, on) {
   for (const c of list) {
@@ -2234,7 +2223,7 @@ function setChannels(list, on) {
 function channelsShown() {
   const words = FD.normalize($('#channel-find').value).split(' ').filter(Boolean);
   const level = $('#channel-age').value === '' ? null : +$('#channel-age').value;
-  return CHANNELS.filter(c => (!$('#channel-lang').value || c.lang === $('#channel-lang').value) && (!$('#channel-kind').value || c.cat === $('#channel-kind').value)
+  return CHANNELS.filter(c => (!onlyChristian() || isChristian(c)) && (!$('#channel-lang').value || c.lang === $('#channel-lang').value) && (!$('#channel-kind').value || c.cat === $('#channel-kind').value)
     && suits(c, level) && words.every(w => FD.normalize(c.name + ' ' + c.about + ' ' + c.lang + ' ' + c.cat).includes(w)));
 }
 function paintChannels() {
@@ -2246,7 +2235,13 @@ function paintChannels() {
     const word = channelWord(c);
     i.closest('label').querySelector('.why').textContent = off(c) ? 'Christian channels are off' : byHand(c) ? 'You hid this channel' : isOn(c) && otherAge(c) ? 'Left out: for another age' : isOn(c) && tooFast(c) ? 'Left out: fast, and calm mode is on' : isOn(c) && word ? 'Hidden by your filter: ' + word : '';
   });
-  $('#christian').checked = S.christian;
+  $('#christian').replaceChildren(...[['With the others', 'with'], ['Only Christian', 'only'], ['None', 'none']].map(([name, v]) => {
+    const b = el('button', { type: 'button', className: 'pill', textContent: name, onclick: () => setChristian(v) });
+    b.setAttribute('aria-pressed', String(v === (!S.christian ? 'none' : S.christianOnly ? 'only' : 'with')));
+    return b;
+  }));
+  $('#christian-say').textContent = !S.christian ? 'Christian channels, their videos and the Bible hobbies are left out.' : S.christianOnly ? 'The list below has only Christian channels. All other listed channels are off. Your choices for them come back when you tap another button.' : 'Christian channels are in the list below, together with the others.';
+  $('#channel-kind').hidden = onlyChristian(); // one kind is left
   const filtered = FILTERS.some(id => $(id).value);
   $('#clear-filters').hidden = !filtered;
   $('#check-all').textContent = filtered ? 'Check all shown' : 'Check all';
@@ -2356,7 +2351,7 @@ function foundRow(c) {
     save();
     $('#add-channel').value = '';
     $('#add-found').replaceChildren();
-    $('#add-say').textContent = c.name + ' is in the list now.' + (!listed && kind.value === 'Christian' && !S.christian ? ' Turn on Christian channels to show it.' : '');
+    $('#add-say').textContent = c.name + ' is in the list now.' + (!listed && kind.value === 'Christian' && !S.christian ? ' Turn on Christian channels to show it.' : onlyChristian() && kind.value !== 'Christian' ? ' It is off while only Christian channels are on.' : '');
     fillFilters();
     clearFilters();
   };
@@ -2373,7 +2368,17 @@ function removeChannel(c) {
 $('#channel-form2').addEventListener('submit', e => { e.preventDefault(); $('#channel-find').blur(); });
 $('#check-all').addEventListener('click', () => setChannels(channelsShown().filter(c => !switchedOff(c)), true));
 $('#check-none').addEventListener('click', () => setChannels(channelsShown().filter(c => !switchedOff(c)), false));
-$('#christian').addEventListener('change', () => { S.christian = $('#christian').checked; save(); paintChannels(); });
+function setChristian(v) {
+  S.christian = v !== 'none';
+  S.christianOnly = v === 'only';
+  save();
+  // Lists mixed from channels, such as "For your age", were made with the channels from before.
+  const mixed = PREFIX + 'mood';
+  Object.keys(localStorage).filter(k => k.startsWith(mixed)).forEach(k => localStorage.removeItem(k));
+  [...feeds.keys()].filter(k => k.startsWith(mixed)).forEach(k => feeds.delete(k));
+  if (v === 'only') $('#channel-kind').value = '';
+  listChannels();
+}
 
 function drawSettings() {
   $('#version').textContent = 'Version ' + (/v=(\d+)/.exec($('script[src*="app.js"]').src) || [])[1];
@@ -2391,6 +2396,14 @@ function drawSettings() {
   document.querySelectorAll('[data-list]').forEach(drawList);
   drawHidden();
 }
+function setCats(on) {
+  const before = S.cats;
+  const change = cats => { S.cats = cats; save(); drawSettings(); };
+  change(Object.fromEntries(FD.CATEGORIES.map(c => [c.id, on])));
+  toast(on ? 'Everything in the list is hidden.' : 'Nothing in the list is hidden. Scary videos can appear.', 'Undo', () => change(before));
+}
+$('#cats-all').addEventListener('click', () => setCats(true));
+$('#cats-none').addEventListener('click', () => setCats(false));
 function restart() { topic = firstTopic(); query = topics()[topic].q; }
 
 function drawList(box) {

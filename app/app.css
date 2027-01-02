@@ -31,7 +31,12 @@ p { margin: 0 0 12px; }
 .searchbox { flex: 1; display: flex; max-width: 600px; min-width: 0; height: 42px; border-radius: 21px; background: var(--chip); }
 .searchbox input { flex: 1; min-width: 0; border: 0; background: none; padding: 0 4px 0 18px; font-size: 17px; border-radius: 21px 0 0 21px; }
 .searchbox button { border: 0; background: none; width: 52px; display: grid; place-items: center; border-radius: 0 21px 21px 0; }
-.topbar > .searchbox#bar-form { display: none; }
+.topbar > .searchbox#bar-form.off { display: none; }
+@media (min-width: 700px) { #home > .topbar #home-age { margin-right: 4px; } #home > .topbar .corner { margin-left: auto; } }
+@media (max-width: 699px) { /* on a phone the search box has its own row, under the name and the age */
+  .topbar { flex-wrap: wrap; row-gap: 2px; }
+  .topbar > .searchbox#bar-form { order: 3; flex: 1 0 100%; max-width: none; margin-bottom: 4px; }
+}
 #home > .topbar .corner [data-parent] { display: none; } /* on a phone it is in the bar below */
 .corner { display: flex; align-items: center; }
 .chipbar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px; background: var(--paper); }
@@ -253,7 +258,17 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #to-settings svg { stroke: currentColor; flex: none; }
 #filter { margin: 14px 0 34px; padding: 4px 16px 8px; border: 2px solid var(--act); border-radius: 16px; }
 #filter .columns > div:last-child > .fold:last-child { border-bottom: 0; }
+#christian-card { margin: 4px 0 18px; padding: 14px 16px; border: 2px solid var(--act); border-radius: 16px; }
+#christian-card h2 { margin: 0 0 10px; }
+#christian-card p { margin: 10px 0 0; color: var(--soft); font-size: 15.5px; }
+#channel-kind[hidden] { display: none; }
 #calm-card { margin: 0 0 22px; }
+#time-card { margin: 0 0 22px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; }
+#time-box { border: 0; }
+#time-box > summary { min-height: 56px; padding: 15px 0; }
+#time-now:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 0 0 14px; }
+#time-now > div { display: flex; flex-wrap: wrap; gap: 8px; }
+#others { margin: 0 0 40px; }
 #mine-box { margin: 0 0 30px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; }
 #hide-list { margin: 8px 0 16px; padding-top: 4px; border-top: 1px solid var(--line); }
 #hide-list > summary { min-height: 48px; padding: 12px 0; font-weight: 600; color: var(--act); cursor: pointer; }
@@ -346,8 +361,6 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #days-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 #days-table th { text-align: left; font-weight: 500; color: var(--soft); }
 #days-table td, #days-table th { padding: 7px 6px 7px 0; border-bottom: 1px solid var(--line); }
-#off-now { font-weight: 600; }
-#off-set .end { background: var(--ink); color: var(--paper); }
 #prize-size { margin-top: 12px; }
 
 /* parents choose videos */
@@ -483,13 +496,12 @@ input[role=switch]:checked::after { transform: translateX(22px); }
   .act { flex: none; padding: 0 20px; }
   .ask { width: 440px; margin: auto; border-radius: 20px; padding: 24px; }
   #picks, #mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 40px; }
-  #time-now { width: fit-content; }
   .list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px 16px; padding: 8px 16px; max-width: 2000px; margin: 0 auto; }
   .thumb { border-radius: 12px; }
   .meta { padding: 12px 0 0; }
   .chipbar { padding: 8px 16px 12px; }
   #home { padding-bottom: 32px; }
-  .topbar > .searchbox#bar-form { display: flex; }
+  .topbar > .searchbox#bar-form.off { display: flex; visibility: hidden; }
   #home > .topbar .corner [data-parent] { display: grid; }
   .topbar { padding-left: 16px; padding-right: 16px; }
   .dock { display: none; }

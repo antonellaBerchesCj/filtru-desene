@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=46">
-<link rel="icon" href="icons/192.png?v=46">
-<link rel="apple-touch-icon" href="icons/180.png?v=46">
+<link rel="manifest" href="manifest.webmanifest?v=47">
+<link rel="icon" href="icons/192.png?v=47">
+<link rel="apple-touch-icon" href="icons/180.png?v=47">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=46">
-<script src="../core.js?v=46" defer></script>
-<script src="config.js?v=46" defer></script>
-<script src="channels.js?v=46" defer></script>
-<script src="hobbies.js?v=46" defer></script>
-<script src="app.js?v=46" defer></script>
+<link rel="stylesheet" href="app.css?v=47">
+<script src="../core.js?v=47" defer></script>
+<script src="config.js?v=47" defer></script>
+<script src="channels.js?v=47" defer></script>
+<script src="hobbies.js?v=47" defer></script>
+<script src="app.js?v=47" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=46" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=47" alt="" width="30" height="30">Shoo Monsters</button>
     <button id="home-age" data-parent></button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
@@ -149,10 +149,24 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   </form>
 
   <div id="panel" hidden>
-    <button id="to-settings"><span aria-hidden="true">🛡️</span><span><b>Filter</b><small id="filter-text"></small><small>Also viewing time, PIN and other settings</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div id="time-now" class="banner" hidden><span></span><div><button class="pill" data-extra>15 more minutes</button><button class="pill" data-off>Turn off timer</button></div></div>
+    <button id="to-settings"><span aria-hidden="true">🛡️</span><span><b>Filter</b><small id="filter-text"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="pause-now" class="banner" hidden><span></span><div><button class="pill" id="pause-end"></button></div></div>
-    <button id="to-stats" class="opener"><span><b id="today-text"></b><span id="today-bar"></span><small>Only on this <span data-device>device</span>. Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="to-stats" class="opener"><span><b id="today-text"></b><span id="today-bar"></span><small>Only on this <span data-device>device</span>. Statistics, stars and prize</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div id="time-card">
+    <details class="fold" id="time-box"><summary>Viewing time</summary>
+      <p>How long children can watch each day. Choosing a time starts it now, from the full amount. When it is over, videos stop until the next day.</p>
+      <p><b>This timer is only for this <span data-device>device</span>.</b> Every phone, tablet or computer has its own.</p>
+      <div id="limits" class="choices" role="group" aria-label="Minutes a day"></div>
+      <form id="limit-form" class="row">
+        <input id="limit-in" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Other number of minutes a day" placeholder="Other, in minutes">
+        <button>Set</button>
+      </form>
+      <p id="limit-msg" class="error" role="status"></p>
+      <p id="time-state" role="status"></p>
+      <div class="switches"><label><span>Let the last video finish<small>If it ends within 10 minutes. Children accept a natural ending more easily than a cut. Longer videos stop at once.</small></span><input type="checkbox" role="switch" data-set="finish"></label></div>
+    </details>
+    <div id="time-now" hidden><span></span><div><button class="pill" data-extra>15 more minutes</button><button class="pill" data-off>Turn off timer</button></div></div>
+    </div>
     <button id="to-calm" class="opener"><span><b id="calm-text"></b><small id="calm-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div data-who hidden></div>
     <div id="calm-card">
@@ -214,6 +228,36 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
         <ul id="seen" class="log"></ul>
       </details>
     </details>
+    <section id="others" aria-labelledby="others-head">
+    <h2 id="others-head">Other settings</h2>
+    <div class="columns">
+    <div>
+    <details class="fold"><summary>Kids' screen</summary><div class="switches">
+      <label><span>Children can search</span><input type="checkbox" role="switch" data-set="search"></label>
+      <label><span>Play the next video automatically<small id="next-say"></small></span><input type="checkbox" role="switch" data-set="autoNext"></label>
+      <label><span>Background like the phone<small>Light or dark together with the phone. The sun or moon button at the top chooses one by hand.</small></span><input type="checkbox" role="switch" id="theme-follow"></label>
+    </div></details>
+    <details class="fold"><summary>Buttons on Home</summary>
+      <p>Add your own buttons at the top of the kids' screen. Each one shows videos about what you write.</p>
+      <div data-list="topics" data-hint="e.g. Paw Patrol"></div>
+    </details>
+    </div>
+    <div>
+    <details class="fold"><summary>Set up another phone</summary>
+      <p>The setup link copies these settings and your YouTube key. Send it only to your own phones.</p>
+      <button id="share" class="wide plain">Copy setup link</button>
+      <p id="share-msg" class="done" role="status"></p>
+    </details>
+    <details class="fold"><summary>PIN and YouTube key</summary>
+      <form id="pin-form" class="row"><input id="pin-new" type="password" inputmode="numeric" autocomplete="off" aria-label="New PIN" placeholder="New PIN, at least 4 digits"><button>Save PIN</button></form>
+      <p id="pin-done" class="done" role="status"></p>
+      <button id="rekey" class="wide plain">Change YouTube key</button>
+    </details>
+    </div>
+    </div>
+    <button id="reset" class="wide plain">Reset settings</button>
+    <p id="version" class="version"></p>
+    </section>
     <h1>Add videos by hand</h1>
     <p><b>This is optional.</b> Children already get videos by themselves, through your filter. Use this when you want them to see a certain video.</p>
     <ul class="tips">
@@ -244,7 +288,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="columns">
     <div>
     <div class="switches"><label><span>Only videos marked "made for kids"<small>Safest when on. When off, videos made for everyone can appear too. The video's creator sets this mark on YouTube.</small></span><input type="checkbox" role="switch" data-set="onlyKids"></label></div>
-    <details class="fold"><summary>What to hide</summary><div id="cats" class="switches"></div></details>
+    <details class="fold"><summary>What to hide</summary><div class="choices"><button type="button" class="pill" id="cats-all">Hide all</button><button type="button" class="pill" id="cats-none">Hide none</button></div><div id="cats" class="switches"></div></details>
     </div>
     <div>
     <details class="fold"><summary>Hide a word</summary>
@@ -259,53 +303,6 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </div>
     </div>
   </section>
-  <h2>Other settings</h2>
-  <div class="columns">
-    <div>
-    <details class="fold" id="time-box"><summary>Viewing time</summary>
-      <p>How long children can watch each day. Choosing a time starts it now, from the full amount. When it is over, videos stop until the next day.</p>
-      <p><b>This timer is only for this <span data-device>device</span>.</b> Every phone, tablet or computer has its own.</p>
-      <div id="limits" class="choices" role="group" aria-label="Minutes a day"></div>
-      <form id="limit-form" class="row">
-        <input id="limit-in" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Other number of minutes a day" placeholder="Other, in minutes">
-        <button>Set</button>
-      </form>
-      <p id="limit-msg" class="error" role="status"></p>
-      <p id="time-state" role="status"></p>
-      <div class="switches"><label><span>Let the last video finish<small>If it ends within 10 minutes. Children accept a natural ending more easily than a cut. Longer videos stop at once.</small></span><input type="checkbox" role="switch" data-set="finish"></label></div>
-      <div class="choices" id="time-acts">
-        <button class="pill" data-extra>15 more minutes today</button>
-        <button class="pill" data-off>Turn off timer</button>
-        <button class="pill" id="stop-now">Stop for today</button>
-      </div>
-    </details>
-    <details class="fold" id="theme-box"><summary>Background</summary>
-      <div id="themes" class="choices" role="group" aria-label="Background"></div>
-    </details>
-    <details class="fold"><summary>Kids' screen</summary><div class="switches">
-      <label><span>Children can search</span><input type="checkbox" role="switch" data-set="search"></label>
-      <label><span>Play the next video automatically<small>Lullabies always continue, even when this is off.</small></span><input type="checkbox" role="switch" data-set="autoNext"></label>
-    </div></details>
-    </div>
-    <div>
-    <details class="fold"><summary>Topics</summary>
-      <p>Topics are the buttons at the top of the kids' screen.</p>
-      <div data-list="topics" data-hint="e.g. Paw Patrol"></div>
-    </details>
-    <details class="fold"><summary>Set up another phone</summary>
-      <p>The setup link copies these settings and your YouTube key. Send it only to your own phones.</p>
-      <button id="share" class="wide plain">Copy setup link</button>
-      <p id="share-msg" class="done" role="status"></p>
-    </details>
-    <details class="fold"><summary>PIN and YouTube key</summary>
-      <form id="pin-form" class="row"><input id="pin-new" type="password" inputmode="numeric" autocomplete="off" aria-label="New PIN" placeholder="New PIN, at least 4 digits"><button>Save PIN</button></form>
-      <p id="pin-done" class="done" role="status"></p>
-      <button id="rekey" class="wide plain">Change YouTube key</button>
-    </details>
-    </div>
-  </div>
-  <button id="reset" class="wide plain">Reset settings</button>
-  <p id="version" class="version"></p>
 </main>
 
 <main id="timeup" class="view" hidden>
@@ -358,10 +355,6 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <form id="prize-form" class="row"><input id="prize-in" type="text" maxlength="60" autocomplete="off" aria-label="Prize" placeholder="Prize, e.g. a trip to the park"><button>Save</button></form>
       <p class="apart">Best is something away from screens, done together.</p>
       <div id="prize-size" class="choices" role="group" aria-label="Stars for a prize"></div>
-      <h2>Grounded</h2>
-      <p>No videos and no star for these days. The stars already won stay. Your child sees that they are grounded, how many days are left and their stars.</p>
-      <p id="off-now" role="status"></p>
-      <div id="off-set" class="choices" role="group" aria-label="Grounded for how long"></div>
     </div>
   </div>
 </main>
@@ -407,7 +400,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="icon theme" data-theme-switch></button></header>
   <h1>Channels</h1>
   <p>Checked channels appear in the kids' Channels list. Unchecked ones disappear, together with their videos. With nothing checked, children see all children's videos. Hidden words always apply.</p>
-  <label class="bigswitch"><span>🕊️ Christian channels<small>Turn off to remove all of them, their videos and the Bible hobbies with one tap.</small></span><input type="checkbox" role="switch" id="christian"></label>
+  <div id="christian-card"><h2>🕊️ Christian channels</h2><div id="christian" class="choices" role="group" aria-label="Christian channels"></div><p id="christian-say" role="status"></p></div>
   <h2>Add a channel</h2>
   <p>On YouTube, open the channel, tap Share and copy the link. Paste it here. A link to one of its videos or the channel's name also works.</p>
   <form id="add-form" class="row"><input id="add-channel" type="text" autocomplete="off" aria-label="Channel link or name" placeholder="Channel link or name"><button>Find</button></form>
