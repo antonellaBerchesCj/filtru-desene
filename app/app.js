@@ -46,6 +46,7 @@ const DOCS = [
 const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
 const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, page: 'sounds' }; // a page of its own, only with a child under 3
 const MISSIONS = { name: 'Today I am…', icon: '🚀', q: '', own: true, page: 'jobs' }; // also a page of its own, see jobs.js
+const MUSIC = { name: 'Kingdom of music', icon: '🎻', q: '', own: true, page: 'music' }; // and this one, see music.js
 const LULLABIES = TOPICS.find(t => t.keepPlaying); // right after white noise when a child under 3 is watching
 const DOC_SEARCH = 'documentare pentru copii în română';
 const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
@@ -97,7 +98,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, jobs: null, jobsWhenOff: false, christian: true, hiddenIds: [], fade: true, lang: 'en', watch: '', onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, jobs: null, jobsWhenOff: false, music: null, musicWhenOff: false, christian: true, hiddenIds: [], fade: true, lang: 'en', watch: '', onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
 function load(raw) {
   const { age = null, age2 = null, ...rest } = raw || {}; // versions 36 and 37 had one or two ages
   const kids = rest.kids || [age, age2].filter(a => a !== null).map((a, i) => ({ id: i + 1, age: a, here: true }));
@@ -418,16 +419,18 @@ function setWatch(code) {
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'breathe', 'sounds', 'likes', 'jobs', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'jobset', 'setup'];
-const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'jobset'];
-const places = { home: 0, pick: 0, parent: 0, jobs: 0, jobset: 0 }; // scroll positions, to come back to the same spot
+const VIEWS = ['home', 'find', 'breathe', 'sounds', 'likes', 'jobs', 'music', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'jobset', 'musicset', 'setup'];
+const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'jobset', 'musicset'];
+const places = { home: 0, pick: 0, parent: 0, jobs: 0, jobset: 0, music: 0, musicset: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
-  if (name === 'home' || name === 'find' || name === 'jobs' || name === 'setup') unlocked = false;
+  if (name === 'home' || name === 'find' || name === 'jobs' || name === 'music' || name === 'setup') unlocked = false;
   if (['home', 'find', 'breathe', 'likes', 'watch'].includes(name) && stopReason()) name = 'timeup';
   if (name === 'jobs' && !jobsOpen()) name = jobsStop() ? 'timeup' : 'home';
+  if (name === 'music' && !musicOpen()) name = musicStop() ? 'timeup' : 'home';
   if (name === 'timeup') drawStop();
+  if (name !== 'music') quiet();
   if (name !== 'breathe') stopBreathing();
   if (name !== 'sounds') stopSound();
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
@@ -456,6 +459,7 @@ addEventListener('popstate', e => {
     if (unlocked && v === 'channels') drawChannels();
     if (unlocked && v === 'calm') drawCalm();
     if (unlocked && v === 'jobset') drawJobSet();
+    if (unlocked && v === 'musicset') drawMusicSet();
     if (unlocked && v === 'pick') repaintPicks();
     scrollTo(0, unlocked && places[v] || 0);
     return;
@@ -468,6 +472,13 @@ addEventListener('popstate', e => {
     if ($('#jobs').hidden) { if (!$('#home').hidden) render(); return; }
     drawJobs(next || e.state);
     scrollTo(0, next || e.state.job ? 0 : places.jobs);
+    return;
+  }
+  if (v === 'music') {
+    show('music');
+    if ($('#music').hidden) { if (!$('#home').hidden) render(); return; }
+    drawMusic(e.state);
+    scrollTo(0, e.state.at ? 0 : places.music);
     return;
   }
   if (v === 'watch' && kidsVideo && !why(kidsVideo.v)) { // back from Parents to the video that was playing
@@ -513,9 +524,9 @@ const topics = () => withMissions([...(hasBaby() ? [NOISE, LULLABIES] : []), ...
   ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
   ...(likes().length && !onlyBabies() ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics().filter(t => t !== LULLABIES || !hasBaby()), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]); // moods come last and have faces instead of buttons
-// The missions are the second button, right after the topic that Home opens with.
+// The missions and the music come second and third, right after the topic that Home opens with.
 function withMissions(list) {
-  if (jobsOn()) list.splice(list.findIndex(t => !t.page && t !== LULLABIES) + 1, 0, MISSIONS);
+  list.splice(list.findIndex(t => !t.page && t !== LULLABIES) + 1, 0, ...(jobsOn() ? [MISSIONS] : []), ...(musicOn() ? [MUSIC] : []));
   return list;
 }
 const firstTopic = () => topics().findIndex(t => !t.page && t !== LULLABIES); // Home opens with this one, not with sleep
@@ -706,7 +717,7 @@ $('#breathe-next').addEventListener('click', () => {
 
 function openTopic(i) {
   const own = topics()[i].page;
-  if (own) { if (own === 'jobs') openJobs(); else openSounds(); return; }
+  if (own) { if (own === 'jobs') openJobs(); else if (own === 'music') openMusic(); else openSounds(); return; }
   if (history.state && history.state.channel) history.replaceState({ v: 'home' }, '');
   topic = i;
   query = topics()[i].q;
@@ -1047,16 +1058,18 @@ const STEPS = 5;
 const jobLanguage = () => (window.SHOO_JOB_TEXT || {})[S.lang] ? S.lang : 'en';
 const jobTexts = () => (window.SHOO_JOB_TEXT || {})[jobLanguage()];
 const jobText = id => jobTexts().jobs[id];
-const jobFiles = new Map();
-function loadJobTexts(code) {
-  if ((window.SHOO_JOB_TEXT || {})[code]) return Promise.resolve();
-  if (!jobFiles.has(code)) jobFiles.set(code, new Promise((done, fail) => {
-    const gone = () => { jobFiles.delete(code); s.remove(); fail(new ApiError('offline')); };
-    const s = el('script', { src: 'jobs/' + code + '.js?' + (I18N.version || ''), onload: () => (window.SHOO_JOB_TEXT || {})[code] ? done() : gone(), onerror: gone });
+// Files that are loaded only when their page is opened. there: says whether the file did its work.
+const scripts = new Map();
+function loadScript(file, there) {
+  if (there()) return Promise.resolve();
+  if (!scripts.has(file)) scripts.set(file, new Promise((done, fail) => {
+    const gone = () => { scripts.delete(file); s.remove(); fail(new ApiError('offline')); };
+    const s = el('script', { src: file + '?' + (I18N.version || ''), onload: () => there() ? done() : gone(), onerror: gone });
     document.head.append(s);
   }));
-  return jobFiles.get(code);
+  return scripts.get(file);
 }
+const loadJobTexts = code => loadScript('jobs/' + code + '.js', () => !!(window.SHOO_JOB_TEXT || {})[code]);
 const jobTextsReady = () => loadJobTexts(S.lang).catch(() => loadJobTexts('en'));
 
 // These videos were chosen by hand, so the ready-made topics of the filter and the age don't apply to them.
@@ -1197,15 +1210,16 @@ async function drawLook(box, j, t) {
     return el('div', {}, own('p', LANGUAGES[w.code].own, { className: 'job-lang', lang: w.code }), c);
   }));
 }
-const clueBox = text => el('div', { className: 'job-clue' }, picture('🔎'), el('div', {}, el('b', { textContent: 'Your clue' }), own('p', text)));
+const clueBox = (text, name = 'Your clue', face = '🔎') => el('div', { className: 'job-clue' }, picture(face), el('div', {}, el('b', { textContent: name }), own('p', text)));
 function drawClue(v) {
   const box = $('#clue');
-  box.hidden = !v.mission || unlocked || !mission.job;
+  box.hidden = !v.mission || unlocked || !(v.music || mission.job);
   if (box.hidden) return;
+  if (v.music) { box.replaceChildren(...(v.tip ? [clueBox(v.tip, v.tipName, v.tipFace)] : []), el('button', { className: 'wide', textContent: 'Back to the music', onclick: leaveVideo })); return; }
   box.replaceChildren(clueBox(jobText(mission.job).look), el('button', { className: 'wide', textContent: 'Continue the mission', onclick: leaveVideo }));
 }
 function leaveVideo() {
-  if (unlocked) { history.back(); return; } // a parent's preview
+  if (unlocked || (now && now.music)) { history.back(); return; } // a parent's preview, or a video from the music page
   afterVideo = { v: 'jobs', job: mission.job, step: 3 };
   history.back();
 }
@@ -1290,6 +1304,415 @@ async function drawJobVideos() {
   $('#jobs-list-say').textContent = list.length + (list.length === 1 ? ' video' : ' videos') + (list.length < rows.length ? '. ' + (rows.length - list.length) + ' more can\'t be shown: hidden by you or no longer on YouTube.' : '');
   box.replaceChildren(...list.sort((a, b) => b.first - a.first).map(w => el('li', {}, thumb(w.v), el('div', {}, own('b', jobText(w.j.id).name), own('small', LANGUAGES[w.code].own + ', ' + clock(w.v.time) + '. ' + w.v.title),
     ...(w.first ? [el('small', { className: 'look-first', textContent: '👀 Watch it first' })] : [])), el('button', { textContent: 'Watch', onclick: () => play(w.v, [w.v]) }))));
+}
+
+// ---------- "Kingdom of music": classical music for children ----------
+
+// Instruments with photos, pieces to imagine things to, a small orchestra to conduct, animals, feelings, an opera and games.
+// Everything about them is in music.js, the texts in music/xx.js. Both are loaded when the page is opened.
+// The melodies and the conductor game are played by the app itself (SHOO_BAND), so they work without YouTube.
+const musicOn = () => S.music === null ? !onlyBabies() : S.music;
+const musicStop = () => { const r = stopReason(); return r === 'off' && S.musicWhenOff ? '' : r; };
+const musicOpen = () => musicOn() && !musicStop();
+const noVideos = () => stopReason() === 'off'; // grounded, with the page left open
+const MU = () => window.SHOO_MUSIC;
+const musicLanguage = () => (window.SHOO_MUSIC_TEXT || {})[S.lang] ? S.lang : 'en';
+const MT = () => window.SHOO_MUSIC_TEXT[musicLanguage()];
+const loadMusicText = code => loadScript('music/' + code + '.js', () => !!(window.SHOO_MUSIC_TEXT || {})[code]);
+const musicReady = () => Promise.all([loadScript('music.js', () => !!(window.SHOO_MUSIC && window.SHOO_BAND)), loadMusicText(S.lang).catch(() => loadMusicText('en'))]);
+const musicHere = () => !!(MU() && window.SHOO_BAND && (window.SHOO_MUSIC_TEXT || {})[S.lang]);
+const FAMILY_PHOTO = { strings: 'violin', woodwind: 'oboe', brass: 'trumpet', percussion: 'snare', keys: 'piano' };
+const instrument = id => MU().instruments.find(x => x.id === id);
+const quiet = () => { if (window.SHOO_BAND) SHOO_BAND.stop(); clearInterval(listening); };
+let listening = 0; // the timer of the conductor game
+
+// What the child discovered, on this device: { met, heard, games: [ids], want: { instrument: 'yes', 'maybe' or 'show' } }.
+const passport = () => ({ met: [], heard: [], games: [], want: {}, ...store.get('music') });
+function stamp(kind, id) {
+  const p = passport();
+  if (!p[kind].includes(id)) store.set('music', { ...p, [kind]: [...p[kind], id] });
+}
+const musicDone = () => { const p = passport(); return p.met.length + p.heard.length + p.games.length; };
+
+function openMusic(at = '', id = '') {
+  const from = VIEWS.find(v => !$('#' + v).hidden);
+  if (from in places && !(from === 'music' && history.state && history.state.at)) places[from] = scrollY;
+  const state = { v: 'music', at, id };
+  history.pushState(state, '');
+  show('music');
+  if (!$('#music').hidden) drawMusic(state);
+  scrollTo(0, 0);
+}
+const ROOMS = { orchestra: drawOrchestra, seats: drawSeats, instrument: drawInstrument, dream: drawDream, conduct: drawConduct, animals: drawAnimals, moods: drawMoodMusic, opera: drawOpera, games: drawGames, who: drawWhoAmI, seat: drawFindSeat, high: drawHigher, match: drawMatch };
+let roomNow = null; // so that an answer from YouTube is not drawn into another room
+async function drawMusic(state) {
+  quiet();
+  const box = $('#hall');
+  if (!musicHere()) {
+    box.replaceChildren();
+    try { await musicReady(); } catch (e) { box.replaceChildren(el('p', { className: 'note', textContent: MESSAGES.offline })); return; }
+    if ($('#music').hidden) return;
+  }
+  const room = roomNow = { at: state.at || '', id: state.id || '' };
+  box.lang = musicLanguage();
+  box.className = room.at ? 'on room-' + room.at : '';
+  (ROOMS[room.at] || drawHall)(box, room.id);
+  const h = box.querySelector('h1');
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+
+// A photo from Wikimedia Commons. Without internet a note stands in its place.
+function photo(x, width) {
+  const { file, at } = x.photo, name = encodeURIComponent(file.replace(/ /g, '_'));
+  const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', referrerPolicy: 'no-referrer' });
+  img.onerror = () => { const e = picture('🎵', 'no-photo'); img.replaceWith(e); };
+  img.src = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + at + '/' + name + '/' + (/\.tif$/.test(file) ? 'lossy-page1-' : '') + width + 'px-' + name + (/\.tif$/.test(file) ? '.jpg' : '');
+  return el('span', { className: 'photo' }, img);
+}
+function musicTile(x, onclick) {
+  const met = passport().met.includes(x.id);
+  const b = el('button', { className: 'hobby tile' + (met ? ' done' : ''), onclick: onclick || (() => openMusic('instrument', x.id)) }, photo(x, 330), own('b', MT().instruments[x.id].name));
+  if (met && !onclick) b.append(el('small', { textContent: '✅', title: 'Done', ariaLabel: 'Done' }));
+  b.dataset.instrument = x.id;
+  b.dataset.family = x.family;
+  return b;
+}
+const door = (face, title, text, at) => { const b = el('button', { className: 'door', onclick: () => openMusic(at) }, picture(face), el('b', { textContent: title }), el('small', { textContent: text })); b.dataset.door = at; return b; };
+function drawHall(box) {
+  const p = passport(), all = MU().instruments, day = all[Math.floor(Date.now() / DAY) % all.length];
+  const rooms = [['🎻', 'Meet the orchestra', '25 instruments with photos and videos', 'orchestra'], ['🎧', 'What do you imagine?', 'Close your eyes and listen', 'dream'], ['🪄', 'Be the conductor', 'The orchestra follows you', 'conduct'],
+    ...(noVideos() ? [] : [['🐘', 'Animals in the music', 'Listen and move like them', 'animals'], ['💛', 'Music for a feeling', 'What do you need now?', 'moods'], ['🎭', 'A story from the opera', 'The Magic Flute by Mozart', 'opera']]),
+    ['🎮', 'Music games', 'Who am I? Where do I sit?', 'games'], ['🧭', 'Which instrument suits me?', 'Three questions, three ideas', 'match']];
+  const surprise = () => { const r = [...rooms.map(x => [x[3], '']), ...all.filter(x => !p.met.includes(x.id)).slice(0, 8).map(x => ['instrument', x.id])]; openMusic(...r[Math.floor(Math.random() * r.length)]); };
+  const today = el('button', { className: 'of-day', onclick: () => openMusic('instrument', day.id) }, photo(day, 330), el('span', {}, el('small', { textContent: 'Instrument of the day' }), own('b', MT().instruments[day.id].name), own('span', MT().instruments[day.id].ask)));
+  today.dataset.family = day.family;
+  box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'Kingdom of music' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
+    el('p', { textContent: 'Which adventure do you choose today?' }), today, el('div', { className: 'doors' }, ...rooms.map(r => door(...r))),
+    el('button', { className: 'pill', id: 'music-surprise', textContent: '🎲 Surprise me', onclick: surprise }),
+    ...(musicDone() ? [el('div', { className: 'job-mine' }, el('p', {}, el('b', { textContent: '🎫 My music passport' })),
+      el('p', { textContent: 'Instruments met: ' + p.met.length + ' of ' + all.length }), ...(p.heard.length ? [el('p', { textContent: 'Music heard: ' + p.heard.length })] : []), ...(p.games.length ? [el('p', { textContent: 'Games won: ' + p.games.length })] : []))] : []));
+}
+
+// ---------- videos on the music page ----------
+
+// rows: { id, kind, tip, tipName, tipFace, code }. Each one becomes a card under its own small heading.
+async function musicVideos(place, rows, after) {
+  if (noVideos()) { place.replaceChildren(el('p', { textContent: 'Videos are resting now.' })); return; }
+  place.replaceChildren(blank());
+  const room = roomNow, { list, failed } = await jobVideos(rows.map(r => ({ ...r, code: 'en' })));
+  if (roomNow !== room) return;
+  if (!list.length) { place.replaceChildren(el('p', { textContent: failed ? 'The video does not open now.' : 'There is no video here now.' })); return; }
+  place.replaceChildren(...list.map(w => {
+    const v = { ...w.v, music: true, tip: w.tip, tipName: w.tipName, tipFace: w.tipFace };
+    const c = card(v, [v], true);
+    c.onclick = () => { if (after) after(w); play(v, [v]); };
+    c.dataset.kind = w.name || '';
+    return el('div', {}, ...(w.kind ? [el('p', { className: 'job-lang', textContent: w.kind })] : []), c);
+  }));
+}
+
+// ---------- the instruments ----------
+
+function drawOrchestra(box) {
+  const t = MT();
+  box.replaceChildren(el('h1', { textContent: 'Meet the orchestra' }), el('p', { textContent: 'Tap an instrument. It tells you about itself.' }),
+    el('button', { className: 'pill', textContent: '🪑 Where do they sit?', onclick: () => openMusic('seats') }),
+    ...SHOO_BAND.FAMILIES.flatMap(f => [own('h2', t.families[f]), el('div', { className: 'hobbies' }, ...MU().instruments.filter(x => x.family === f).map(x => musicTile(x)))]),
+    el('p', { className: 'small', textContent: 'Photos: Wikimedia Commons. The author is named on the page of each instrument.' }));
+}
+function drawInstrument(box, id) {
+  const x = instrument(id) || MU().instruments[0], t = MT().instruments[x.id], p = passport();
+  stamp('met', x.id);
+  const place = el('div', { className: 'job-videos' });
+  const answers = [['😍', 'Yes, very much!', 'yes'], ['🤔', 'Maybe, I want to see more', 'maybe'], ['❤️', 'I want to show my parents', 'show']];
+  const buttons = answers.map(([face, name, key]) => el('button', { onclick: () => { const q = passport(), want = { ...q.want }; if (want[x.id] === key) delete want[x.id]; else want[x.id] = key; store.set('music', { ...q, want }); mark(); } }, picture(face), name));
+  const say = el('p', { className: 'small' });
+  say.setAttribute('role', 'status');
+  const mark = () => { const w = passport().want[x.id]; buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(w === answers[i][2]))); say.textContent = w ? 'Saved. Your parents can see it on their page.' : ''; };
+  mark();
+  const family = MU().instruments.filter(o => o.family === x.family && o.id !== x.id), rest = MU().instruments.filter(o => o.id !== x.id && !p.met.includes(o.id));
+  const other = (rest.length ? rest : family)[Math.floor(Math.random() * (rest.length || family.length))];
+  const badge = el('div', { className: 'who' }, photo(x, 500), el('p', { textContent: 'Hello! I am…' }), own('h1', t.name), own('span', MT().families[x.family], { className: 'tag' }));
+  badge.dataset.family = x.family;
+  box.replaceChildren(badge, own('p', t.about, { className: 'job-say' }), place,
+    el('details', { className: 'think' }, el('summary', {}, picture('💭'), own('span', t.ask)), own('p', t.fact)),
+    el('div', { className: 'job-clue' }, picture('👂'), el('div', {}, el('b', { textContent: 'Your mission' }), el('p', { textContent: 'Listen to me with your eyes closed. If I were an animal, which one would I be?' }))),
+    el('h2', { textContent: 'Would you like to try me?' }), el('div', { className: 'job-feel' }, ...buttons), say,
+    el('button', { className: 'wide', textContent: 'Another instrument', onclick: () => openMusic('instrument', other.id) }), el('button', { className: 'wide plain', textContent: '🪑 Where do I sit?', onclick: () => openMusic('seats', x.id) }),
+    el('h2', { textContent: 'My family' }), el('div', { className: 'hobbies' }, ...family.map(o => musicTile(o))),
+    el('p', { className: 'small', translate: false, textContent: '📷 ' + x.photo.by + ', ' + x.photo.licence + ', Wikimedia Commons' }));
+  const kinds = { meet: '👀 How do you play me?', kids: '🧒 Kids like you', stage: '🎼 On the big stage' };
+  const tip = { tip: t.riddle, tipName: t.name, tipFace: '🎵' };
+  musicVideos(place, Object.entries(x.videos).map(([name, v]) => ({ id: v, name, kind: kinds[name], ...(name === 'kids' ? {} : tip) })));
+}
+
+// The places in the orchestra, seen from the audience: [from, to] in degrees from the right, and the inner and outer edge.
+const SEATS = { violins: [116, 180, 52, 108], violas: [66, 114, 52, 108], cellos: [0, 64, 52, 108], keys: [144, 180, 112, 158], woodwinds: [54, 142, 112, 158], basses: [0, 52, 112, 158], brass: [34, 146, 162, 200], percussion: [48, 132, 204, 242] };
+const SEAT_FACE = { violins: 'violin', violas: 'viola', cellos: 'cello', keys: 'piano', woodwinds: 'oboe', basses: 'bass', brass: 'trumpet', percussion: 'timpani' };
+const seatFamily = s => instrument(SEAT_FACE[s]).family;
+const seatName = s => s === 'keys' ? [instrument('harp'), instrument('piano'), instrument('celesta')].map(x => MT().instruments[x.id].name).join(', ') : ['woodwinds', 'brass', 'percussion'].includes(s) ? MT().families[seatFamily(s)] : MT().instruments[SEAT_FACE[s]].name;
+function seatMap(pick) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = (tag, a) => { const e = document.createElementNS(NS, tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  const map = svg('svg', { viewBox: '-4 0 508 290', class: 'seats', role: 'group' });
+  map.setAttribute('aria-label', 'The orchestra, seen from the audience');
+  const at = (deg, r) => { const a = deg * Math.PI / 180; return [250 + r * Math.cos(a), 248 - r * Math.sin(a)].map(n => n.toFixed(1)).join(' '); };
+  for (const [name, [a, b, r1, r2]] of Object.entries(SEATS)) {
+    const g = svg('g', { tabindex: 0, role: 'button', 'data-seat': name, 'data-family': seatFamily(name) });
+    g.setAttribute('aria-label', seatName(name));
+    g.append(svg('path', { d: 'M' + at(a, r2) + 'A' + r2 + ' ' + r2 + ' 0 0 0 ' + at(b, r2) + 'L' + at(b, r1) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + at(a, r1) + 'Z' }));
+    const few = { violins: 5, violas: 3, cellos: 4, keys: 2, woodwinds: 7, basses: 3, brass: 8, percussion: 5 }[name];
+    for (let i = 0; i < few; i++) { const [cx, cy] = at(a + (b - a) * (i + 0.5) / few, (r1 + r2) / 2).split(' '); g.append(svg('circle', { cx, cy, r: 9 })); }
+    const go = () => pick(name, g);
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    map.append(g);
+  }
+  map.append(svg('circle', { cx: 250, cy: 246, r: 14, class: 'leader' }));
+  const stick = svg('text', { x: 250, y: 280, 'text-anchor': 'middle' });
+  stick.textContent = tr('Conductor');
+  stick.setAttribute('translate', 'no');
+  map.append(stick);
+  return map;
+}
+function drawSeats(box, id) {
+  const say = el('div', { className: 'seat-say' });
+  say.setAttribute('role', 'status');
+  const pick = (name, g) => {
+    map.querySelectorAll('[data-seat]').forEach(e => e.setAttribute('aria-pressed', String(e === g)));
+    say.replaceChildren(own('h2', seatName(name)), el('div', { className: 'hobbies' }, ...MU().instruments.filter(x => x.seat === name).map(x => musicTile(x))));
+  };
+  const map = seatMap(pick);
+  box.replaceChildren(el('h1', { textContent: 'Where do they sit?' }), el('p', { textContent: 'You sit in the audience. Tap a place and see who plays there.' }), map, say,
+    el('p', { className: 'small', textContent: 'This is one way to arrange an orchestra. Every orchestra can choose its own.' }));
+  const x = id && instrument(id);
+  if (x) pick(x.seat, map.querySelector('[data-seat=' + x.seat + ']'));
+}
+
+// ---------- listening ----------
+
+const composer = x => x.by === 'Tchaikovsky' ? MT().tchaikovsky : x.by;
+const pieceRow = (x, more) => ({ id: x.video, name: x.id, kind: '', tip: MT().pieces[x.id].story, tipName: MT().pieces[x.id].name, tipFace: '🎼', ...more });
+// First the app plays the melody without saying what it is. The child chooses a picture, and then the title comes.
+function drawDream(box, id) {
+  const all = MU().pieces.filter(x => x.dream), fresh = all.filter(x => !passport().heard.includes(x.id));
+  const x = all.find(o => o.id === id) || (fresh.length ? fresh : all)[Math.floor(Math.random() * (fresh.length || all.length))], t = MT();
+  const listen = el('button', { className: 'wide', id: 'dream-play', textContent: '▶️ Listen', onclick: () => {
+    if (SHOO_BAND.playing) { SHOO_BAND.stop(); ready(); return; }
+    SHOO_BAND.play(MU().tunes[x.id], { onEnd: ready });
+    listen.textContent = '⏹️ Stop';
+    choices.hidden = false;
+  } });
+  const ready = () => { listen.textContent = '🔁 Listen again'; };
+  const end = el('div', {});
+  const pictures = x.dream.map(k => { const b = el('button', { className: 'dream', onclick: () => { buttons.forEach(o => o.setAttribute('aria-pressed', String(o === b))); tell(); } }, picture(MU().pictures[k]), own('span', t.pictures[k])); return b; });
+  const buttons = pictures;
+  const choices = el('div', { className: 'dreams', hidden: true }, ...pictures);
+  const tell = () => {
+    stamp('heard', x.id);
+    const place = el('div', { className: 'job-videos' });
+    end.replaceChildren(el('p', { textContent: 'What a picture! There is no wrong answer: music tells everyone another story.' }), el('div', { className: 'job-clue' }, picture('🎼'), el('div', {}, own('b', t.pieces[x.id].name + (x.by ? ', ' + composer(x) : '')), own('p', t.pieces[x.id].story))),
+      el('h2', { textContent: 'And now with a real orchestra' }), place, el('button', { className: 'wide plain', textContent: 'Another melody', onclick: () => openMusic('dream', all[(all.indexOf(x) + 1) % all.length].id) }));
+    musicVideos(place, [pieceRow(x)]);
+  };
+  box.replaceChildren(el('h1', { textContent: 'What do you imagine?' }), el('p', { className: 'job-say', textContent: 'Close your eyes and listen. What is happening in this music?' }), listen, choices, end);
+}
+function drawAnimals(box) {
+  const t = MT().animals;
+  const place = el('div', { className: 'job-videos many' });
+  box.replaceChildren(el('h1', { textContent: 'Animals in the music' }), el('p', { textContent: 'Stand up! First listen, then move like the animal.' }), place);
+  musicVideos(place, MU().animals.map(a => ({ id: a.video, name: a.id, kind: '', tip: t[a.id].move, tipName: 'Move with the music', tipFace: a.face })), w => stamp('heard', w.name)).then(() => {
+    place.querySelectorAll('.card').forEach(c => { const a = MU().animals.find(y => y.id === c.dataset.kind); if (a) c.before(own('p', a.face + ' ' + t[a.id].name, { className: 'job-lang' }), own('p', t[a.id].about)); });
+  });
+}
+function drawMoodMusic(box, id) {
+  const t = MT(), m = MU().moods.find(x => x.id === id);
+  const faces = MU().moods.map(x => { const b = el('button', { className: 'hobby', onclick: () => { history.replaceState({ v: 'music', at: 'moods', id: x.id }, ''); drawMusic(history.state); } }, picture(x.face), own('b', t.moods[x.id])); b.setAttribute('aria-pressed', String(x === m)); b.dataset.mood = x.id; return b; });
+  const place = el('div', { className: 'job-videos many' });
+  box.replaceChildren(el('h1', { textContent: 'What do you need now?' }), el('div', { className: 'hobbies' }, ...faces), place, ...(m ? [el('p', { textContent: 'The same music can feel different on another day. What did you feel?' })] : []));
+  if (m) musicVideos(place, m.pieces.map(k => pieceRow(MU().pieces.find(x => x.id === k))), w => stamp('heard', w.name)).then(() => {
+    place.querySelectorAll('.card').forEach(c => { const x = MU().pieces.find(y => y.id === c.dataset.kind); if (x) c.before(own('p', t.pieces[x.id].name + (x.by ? ', ' + composer(x) : ''), { className: 'job-lang' }), own('p', t.pieces[x.id].story)); });
+  });
+}
+function drawOpera(box, id) {
+  const all = MU().opera, n = Math.max(0, all.findIndex(x => x.id === id)), x = all[n], t = MT().opera[x.id];
+  const place = el('div', { className: 'job-videos' });
+  box.replaceChildren(el('p', { className: 'job-time', textContent: 'The Magic Flute by Mozart' }), own('h1', x.face + ' ' + t.name), el('p', { className: 'small', textContent: 'Part ' + (n + 1) + ' of ' + all.length }), own('p', t.story, { className: 'job-say' }), place,
+    el('div', { className: 'job-clue' }, picture('💭'), el('div', {}, el('b', { textContent: 'And you?' }), own('p', t.ask))),
+    n + 1 < all.length ? el('button', { className: 'wide', textContent: 'Next part', onclick: () => openMusic('opera', all[n + 1].id) }) : el('button', { className: 'wide plain', textContent: 'Back to the start of the story', onclick: () => openMusic('opera', all[0].id) }));
+  musicVideos(place, [{ id: x.video, name: 'opera' + x.id, kind: '', tip: t.story, tipName: 'In this part', tipFace: x.face }], w => stamp('heard', w.name));
+}
+
+// ---------- the conductor ----------
+
+// Two sliders and five families. The app listens to what the child does and answers when the task is done.
+function drawConduct(box, id) {
+  const all = MU().conductor;
+  const key = all.includes(id) ? id : all[0], t = MT().conductor[key], tune = MU().tunes[key];
+  const set = { tempo: 1, volume: 0.6, on: new Set(key === 'ode' ? ['strings'] : SHOO_BAND.FAMILIES) };
+  let stage = 0, good = 0, won = false;
+  const say = el('p', { className: 'bravo' });
+  say.setAttribute('role', 'status');
+  const go = el('button', { className: 'wide', id: 'band-go', textContent: '▶️ Start the orchestra', onclick: () => { if (SHOO_BAND.playing) { halt(); return; } begin(); } });
+  const slider = (name, low, high, value, change) => {
+    const i = el('input', { type: 'range', min: 0, max: 100, value, oninput: () => change(+i.value / 100) });
+    i.setAttribute('aria-label', name);
+    return el('label', { className: 'slide' }, el('span', { textContent: low }), i, el('span', { textContent: high }));
+  };
+  const players = SHOO_BAND.FAMILIES.map(f => {
+    const b = el('button', { className: 'player', onclick: () => { if (set.on.has(f)) set.on.delete(f); else set.on.add(f); mark(); } }, photo(instrument(FAMILY_PHOTO[f]), 330), own('b', MT().families[f]));
+    b.dataset.family = f;
+    return b;
+  });
+  const mark = () => players.forEach((b, i) => { const on = set.on.has(SHOO_BAND.FAMILIES[i]); b.setAttribute('aria-pressed', String(on)); SHOO_BAND.turn(SHOO_BAND.FAMILIES[i], on); });
+  const scene = picture({ lullaby: '🐻', mountain: '🧌', surprise: '😴', cancan: '💃', ode: '🎉' }[key], 'scene');
+  const beat = n => { if (won && key === 'lullaby') return; scene.classList.toggle('left', n % 2 === 0); players.forEach(b => b.classList.toggle('hop', n % 2 === 0)); };
+  const begin = () => {
+    SHOO_BAND.play(tune, { all: true, loop: true, tempo: set.tempo, volume: set.volume, onBeat: beat });
+    mark();
+    go.textContent = '⏹️ Stop';
+    clearInterval(listening);
+    listening = setInterval(check, 500);
+  };
+  const halt = () => { quiet(); go.textContent = '▶️ Start the orchestra'; };
+  const slow = () => set.tempo <= 0.85, soft = () => set.volume <= 0.4, fast = () => set.tempo >= 1.25, strong = () => set.volume >= 0.85;
+  // Each task is a list of moments: what must be true, and for how many half seconds.
+  const TASKS = { lullaby: [[() => slow() && soft(), 12]], mountain: [[() => slow() && soft(), 6], [() => fast() && strong(), 6]], surprise: [[soft, 6], [strong, 1]], cancan: [[() => fast() && set.on.size === 5, 10]], ode: [[() => set.on.size === 1, 4], [() => set.on.size === 5, 6]] };
+  const check = () => {
+    if (won || !SHOO_BAND.playing) return;
+    const [ok, time] = TASKS[key][stage];
+    good = ok() ? good + 1 : 0;
+    if (good < time) return;
+    good = 0;
+    if (++stage < TASKS[key].length) { say.textContent = '👍 Good, go on!'; return; }
+    won = true;
+    stamp('games', 'conduct-' + key);
+    if (key === 'lullaby') scene.textContent = '💤';
+    if (key === 'surprise') scene.textContent = '😱';
+    say.textContent = '👏 Bravo, maestro! The orchestra followed you.';
+  };
+  const place = el('div', { className: 'job-videos' });
+  const tasks = all.map(k => { const b = own('button', MT().conductor[k].name, { className: 'pill', onclick: () => { history.replaceState({ v: 'music', at: 'conduct', id: k }, ''); drawMusic(history.state); } }); b.setAttribute('aria-pressed', String(k === key)); b.dataset.task = k; return b; });
+  box.replaceChildren(el('h1', { textContent: 'Be the conductor' }), el('div', { className: 'choices' }, ...tasks), own('p', t.task, { className: 'job-say job-task' }), scene, say, go,
+    el('div', { className: 'board' }, slider('Speed', '🐢 Slow', 'Fast 🐇', 50, v => { set.tempo = 0.5 * 4 ** v; SHOO_BAND.tempo(set.tempo); }), slider('Loudness', '🤫 Soft', 'Loud 📣', 60, v => { set.volume = Math.max(0.12, v); SHOO_BAND.loud(set.volume); })),
+    el('h2', { textContent: 'Who plays?' }), el('div', { className: 'players' }, ...players),
+    el('p', { className: 'small', textContent: 'The app makes these sounds by itself. They are toy instruments, not real ones.' }),
+    ...(noVideos() ? [] : [el('h2', { textContent: 'And now with a real orchestra' }), place]));
+  mark();
+  if (!noVideos()) musicVideos(place, [pieceRow(MU().pieces.find(x => x.id === key))], w => stamp('heard', w.name));
+}
+
+// ---------- games ----------
+
+function drawGames(box) {
+  const games = [['🕵️', 'Who am I?', 'Read the riddle and find the instrument', 'who'], ['🪑', 'Find my seat', 'Put the instrument in its place', 'seat'], ['🎵', 'Higher or lower?', 'Two notes, one question', 'high'], ['🪄', 'Be the conductor', 'The orchestra follows you', 'conduct']];
+  box.replaceChildren(el('h1', { textContent: 'Music games' }), el('div', { className: 'doors' }, ...games.map(g => door(...g))),
+    el('h2', { textContent: 'Without a screen' }), el('ul', { className: 'tips' }, ...['Musical statues: dance, and freeze when the music stops.', 'Kitchen orchestra: make a rhythm with spoons, boxes and plastic cups.', 'Opera at home: sing "Where are my socks?" as if it were the most dramatic thing in the world.', 'Sound hunt: find something that sounds like a drum, a triangle and the wind.'].map(x => el('li', { textContent: x }))));
+}
+const shuffle = list => list.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const ROUNDS = 5;
+// A game is five questions. A wrong answer can be tried again, and nobody counts mistakes.
+function playRounds(box, key, title, rounds) {
+  let n = 0;
+  const say = el('p', { className: 'bravo' });
+  say.setAttribute('role', 'status');
+  const area = el('div', {}), row = el('div', { className: 'job-steps' }, ...rounds.map(() => el('i')));
+  const next = () => {
+    say.textContent = '';
+    [...row.children].forEach((e, i) => { e.className = i < n ? 'past' : ''; });
+    if (n === rounds.length) {
+      stamp('games', key);
+      area.replaceChildren(el('div', { className: 'job-badge won' }, picture('🏆', 'job-face'), el('h1', { textContent: 'You did it!' })), el('button', { className: 'wide', textContent: 'Play again', onclick: () => drawMusic(history.state) }), el('button', { className: 'wide plain', textContent: 'Music games', onclick: () => history.back() }));
+      return;
+    }
+    rounds[n](area, right, wrong);
+  };
+  let done = false;
+  const right = text => { if (done) return; done = true; n++; say.textContent = '✅ ' + tr('Yes!') + (text ? ' ' + text : ''); setTimeout(() => { done = false; if (area.isConnected) next(); }, 1700); };
+  const wrong = () => { if (!done) say.textContent = '🙂 ' + tr('Almost! Try again.'); };
+  say.setAttribute('translate', 'no'); // the name of an instrument is already in the right language
+  box.replaceChildren(el('h1', { textContent: title }), row, area, say);
+  next();
+}
+function drawWhoAmI(box) {
+  const all = MU().instruments, t = MT().instruments;
+  playRounds(box, 'who', 'Who am I?', shuffle(all).slice(0, ROUNDS).map(x => (area, right, wrong) => {
+    const near = shuffle(all.filter(o => o.id !== x.id && o.family === x.family)).slice(0, 1), far = shuffle(all.filter(o => o.id !== x.id && !near.includes(o))).slice(0, 2);
+    area.replaceChildren(own('p', t[x.id].riddle, { className: 'job-say job-task' }), el('div', { className: 'hobbies answers' }, ...shuffle([x, ...near, ...far]).slice(0, 4).map(o => musicTile(o, () => o === x ? right(t[x.id].name) : wrong()))));
+  }));
+}
+function drawFindSeat(box) {
+  const t = MT().instruments;
+  playRounds(box, 'seat', 'Find my seat', shuffle(MU().instruments).slice(0, ROUNDS).map(x => (area, right, wrong) => {
+    const who = el('div', { className: 'who small-who' }, photo(x, 330), own('b', t[x.id].name));
+    who.dataset.family = x.family;
+    area.replaceChildren(el('p', { textContent: 'Where does this instrument sit? Tap its place.' }), who, seatMap((name, g) => { if (name === x.seat) { g.setAttribute('aria-pressed', 'true'); right(); } else wrong(); }));
+  }));
+}
+function drawHigher(box) {
+  const NOTES = ['C4', 'E4', 'G4', 'C5', 'E5', 'G5', 'C6'];
+  playRounds(box, 'high', 'Higher or lower?', [4, 3, 2, 2, 1].map(gap => (area, right, wrong) => {
+    const i = Math.floor(Math.random() * (NOTES.length - gap)), up = Math.random() < 0.5, pair = up ? [NOTES[i], NOTES[i + gap]] : [NOTES[i + gap], NOTES[i]];
+    const hear = () => SHOO_BAND.two(...pair);
+    area.replaceChildren(el('p', { className: 'job-say', textContent: 'Listen to two notes. Does the second one go up or down?' }), el('button', { className: 'wide', id: 'hear', textContent: '▶️ Listen', onclick: hear }),
+      el('div', { className: 'job-feel two' }, el('button', { onclick: () => up ? right() : wrong() }, picture('⬆️'), 'Up'), el('button', { onclick: () => up ? wrong() : right() }, picture('⬇️'), 'Down')));
+    area.dataset.up = up;
+  }));
+}
+// Three questions. Every answer gives points to the instruments that fit it.
+function drawMatch(box) {
+  const QUESTIONS = [['How would you like to make music?', 'how', [['🌬️', 'Blow', 'blow'], ['🎹', 'Press keys', 'press'], ['🎻', 'Use a bow', 'bow'], ['🥁', 'Tap and hit', 'hit'], ['👆', 'Pluck strings', 'pluck']]],
+    ['Which sounds do you like?', 'sounds', [['✨', 'High and sparkling', 'high'], ['🌊', 'Low and deep', 'low'], ['📣', 'Loud and proud', 'loud'], ['🪶', 'Soft and gentle', 'soft']]],
+    ['How big may it be?', 'size', [['🎒', 'Small, so I can take it along', 1], ['🧍', 'About as big as me', 2], ['🐘', 'Huge!', 3]]]];
+  const chosen = {};
+  const ask = n => {
+    if (n === QUESTIONS.length) { answer(); return; }
+    const [text, key, items] = QUESTIONS[n];
+    const row = el('div', { className: 'job-steps' }, ...QUESTIONS.map((_, i) => el('i', { className: i <= n ? 'past' : '' })));
+    box.replaceChildren(el('p', { className: 'job-time', textContent: 'Which instrument suits me?' }), row, el('h1', { textContent: text }), el('div', { className: 'doors' }, ...items.map(([face, name, v]) => el('button', { className: 'door', onclick: () => { chosen[key] = v; ask(n + 1); } }, picture(face), el('b', { textContent: name })))));
+  };
+  const answer = () => {
+    const points = x => (x.how.includes(chosen.how) ? 4 : 0) + (x.sounds.includes(chosen.sounds) ? 2 : 0) + (x.size === chosen.size ? 1.5 : 0);
+    const best = shuffle(MU().instruments).sort((a, b) => points(b) - points(a)).slice(0, 3);
+    stamp('games', 'match');
+    box.replaceChildren(el('h1', { textContent: 'Today you could discover' }), el('div', { className: 'hobbies' }, ...best.map(x => musicTile(x))), el('p', { textContent: 'This is a game. You can fall in love with any instrument.' }), el('button', { className: 'wide plain', textContent: 'Play again', onclick: () => ask(0) }));
+  };
+  ask(0);
+}
+$('#stop-music').addEventListener('click', () => openMusic());
+document.addEventListener('visibilitychange', () => { if (document.hidden && !$('#music').hidden && window.SHOO_BAND && SHOO_BAND.playing) drawMusic(history.state); });
+
+// ---------- the music page, for parents ----------
+
+const musicSay = () => musicOn() ? 'Children can open it from Home.' : S.music === null ? 'Hidden now, because only children under 3 are watching. Turn it on to show it anyway.' : 'Children can\'t open it.';
+function drawMusicCard() { $('#music-state').textContent = musicSay(); }
+$('#to-musicset').addEventListener('click', () => { go('musicset'); drawMusicSet(); });
+$('#music-on').addEventListener('change', () => { S.music = $('#music-on').checked; save(); drawMusicSet(); drawOff(); });
+async function drawMusicSet() {
+  $('#music-on').checked = musicOn();
+  $('#music-on-say').textContent = musicSay();
+  drawMusicCard();
+  await musicReady().catch(() => {});
+  if (!musicHere() && !(MU() && (window.SHOO_MUSIC_TEXT || {}).en)) return;
+  const p = passport(), t = MT(), wishes = Object.entries(p.want).filter(([id]) => instrument(id));
+  const FACE = { yes: '😍 Yes, very much!', maybe: '🤔 Maybe, I want to see more', show: '❤️ I want to show my parents' };
+  $('#music-found').replaceChildren(...(!musicDone() ? [el('p', { textContent: 'Nothing discovered yet.' })] : [
+    el('p', { textContent: 'Instruments met: ' + p.met.length + ' of ' + MU().instruments.length }), el('p', { textContent: 'Music heard: ' + p.heard.length }), el('p', { textContent: 'Games won: ' + p.games.length }),
+    el('h3', { textContent: 'What my child would like to try' }), ...(wishes.length ? [el('ul', { className: 'log' }, ...wishes.map(([id, w]) => el('li', {}, photo(instrument(id), 330), el('div', {}, own('b', t.instruments[id].name), el('small', { textContent: FACE[w] })))))] : [el('p', { textContent: 'Nothing chosen yet.' })]),
+    el('button', { className: 'wide plain', id: 'music-clear', textContent: 'Start over', onclick: () => { const before = passport(); store.set('music', null); drawMusicSet(); toast('Music passport cleared.', 'Undo', () => { store.set('music', before); drawMusicSet(); }); } })]));
+  if ($('#music-videos').open) drawMusicList();
+}
+$('#music-videos').addEventListener('toggle', () => { if ($('#music-videos').open) drawMusicList(); });
+async function drawMusicList() {
+  const box = $('#music-list'), say = $('#music-list-say'), t = MT();
+  if (!box.children.length) say.textContent = 'Loading…';
+  const rows = [...MU().instruments.flatMap(x => Object.values(x.videos).map(id => ({ id, name: t.instruments[x.id].name }))), ...MU().pieces.map(x => ({ id: x.video, name: t.pieces[x.id].name })), ...MU().animals.map(x => ({ id: x.video, name: t.animals[x.id].name })), ...MU().opera.map(x => ({ id: x.video, name: t.opera[x.id].name }))];
+  const once = [...new Map(rows.map(r => [r.id, { ...r, name: [...new Set(rows.filter(o => o.id === r.id).map(o => o.name))].slice(0, 3).join(', ') }])).values()];
+  const { list, failed } = await jobVideos(once);
+  if (failed) { say.textContent = MESSAGES[failed.message] || MESSAGES.offline; return; }
+  say.textContent = list.length + (list.length === 1 ? ' video' : ' videos') + (list.length < once.length ? '. ' + (once.length - list.length) + ' more can\'t be shown: hidden by you or no longer on YouTube.' : '');
+  const first = w => MU().first.includes(w.id);
+  box.replaceChildren(...list.sort((a, b) => first(b) - first(a)).map(w => el('li', {}, thumb(w.v), el('div', {}, own('b', w.name), own('small', clock(w.v.time) + '. ' + w.v.title), ...(first(w) ? [el('small', { className: 'look-first', textContent: '👀 Watch it first' })] : [])), el('button', { textContent: 'Watch', onclick: () => play(w.v, [w.v]) }))));
 }
 
 // ---------- cards ----------
@@ -1665,7 +2088,7 @@ $('#fade').addEventListener('click', () => {
 function theEnd(on) {
   $('#ended').hidden = !on;
   $('.stage > .frame:not(#ended)').hidden = on;
-  $('#another').textContent = now && now.mission && !unlocked ? 'Continue the mission' : 'Choose another';
+  $('#another').textContent = !now || !now.mission || unlocked ? 'Choose another' : now.music ? 'Back to the music' : 'Continue the mission';
 }
 $('#again').addEventListener('click', () => { if (now) play(now, queue); });
 $('#another').addEventListener('click', () => { if (now && now.mission) leaveVideo(); else history.back(); });
@@ -1943,8 +2366,8 @@ setInterval(() => {
   lastReason = reason;
   const over = !!reason;
   settle();
-  const inMission = !$('#jobs').hidden;
-  if (inMission && !jobsOpen()) { if (over) endTime(); else { history.replaceState({ v: 'home' }, ''); show('home'); render(); } }
+  const closed = (!$('#jobs').hidden && !jobsOpen()) || (!$('#music').hidden && !musicOpen());
+  if (closed) { if (over) endTime(); else { history.replaceState({ v: 'home' }, ''); show('home'); render(); } }
   else if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(['time', 'rest', 'night'].includes(reason) && lastOne && lastOne === now)))) endTime();
   if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
   else if (over && !$('#timeup').hidden && $('#timeup').dataset.reason !== reason) drawStop();
@@ -2111,6 +2534,7 @@ function drawStop() {
   if (reason === 'off') store.set('wasOff', true); // so that Home can say when it is over
   $('#stop-sounds').hidden = !hasBaby();
   $('#stop-jobs').hidden = !(reason === 'off' && jobsOn() && S.jobsWhenOff);
+  $('#stop-music').hidden = !(reason === 'off' && musicOn() && S.musicWhenOff);
   $('#stop-face').textContent = face;
   $('#stop-title').textContent = title;
   $('#stop-text').textContent = text;
@@ -2235,6 +2659,7 @@ function drawOff() {
   $('#off-card-text').textContent = on ? (S.off.until === today() ? 'Today. ' : text.replace('Grounded u', 'U') + ' ') + 'No videos. Turn this off to end it now.' : 'Videos are allowed. Turn on to stop them for a while.';
   $('#off-card-set').hidden = !on;
   $('#off-card-jobs').hidden = !on || !jobsOn();
+  $('#off-card-music').hidden = !on || !musicOn();
   $('#off-card-set').replaceChildren(...pills());
 }
 function ground(until) {
@@ -2285,6 +2710,7 @@ function drawPanel() {
   else $('#calm-card').after($('#off-card'));
   $('#calm-fold').open = false;
   drawJobCard();
+  drawMusicCard();
   drawPickAges();
   drawCalm();
   drawCalmCard();
