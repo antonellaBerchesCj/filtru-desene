@@ -36,7 +36,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Calm mode | see a softer picture | turn it on, change it or reset it |
 | Next video | starts by itself, unless calm mode is on | can turn it off |
 | Hobbies and feelings | from 3 years, choose what they like and how they feel | hide a hobby by hiding its word |
-| Stars and prize | win a star for a day under the limit | choose the prize and give it |
+| Stars and prize | from 3 years, win a star for a day under the limit | choose the prize and give it |
 | Grounding | see that they are grounded, for how long, and when it is over | turn it on and off with a switch |
 | Lullabies | fade out; can turn that off under the video | same |
 | Picked for you | see the videos chosen by a parent | add and remove them |
@@ -65,7 +65,7 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Full screen, light or dark background:** buttons on the screen.
 - **Lullabies fade out:** from the start to the end of each lullaby, the sound gets softer and the picture darker. The next one comes in softly, at half the loudness at most. It is on at first; the **Fade out** button next to **Hide** and **Full screen** turns it off. On iPhone and iPad only the picture changes, because apps can't set the sound there.
 - **Age on Home:** a yellow label next to the app's name shows the age the videos are chosen for, or "All ages". A tap leads to the parents' page, behind the PIN.
-- **Under 3:** the questions about feelings and hobbies are left out when only children under 3 are watching.
+- **Under 3:** the questions about feelings and hobbies are left out when only children under 3 are watching. So are the stars, the prize and the last 7 days, on Home and on the end screen.
 - **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
 - **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list. Instruments such as the piano or the guitar bring cartoons and songs with them; tutorials and lessons are left out.
 - **How are you feeling?** Five faces, each with fitting videos:
@@ -88,15 +88,16 @@ A video is shown to children when all of these are true. A video picked by a par
 Everything here is behind the PIN. From top to bottom, the **Parents** page has:
 
 1. **Grounded**, while a child is grounded
-2. **Today:** time, statistics, stars and prize
-3. **Your child's age**, and with more children **Who is watching now?**
-4. **Calm mode**
-5. **Grounded**, while nobody is grounded
-6. **Channels**
-7. **Hidden videos and channels**
-8. **Add videos by hand**, and below it **Videos you picked**
+2. **Filter**, the colored card
+3. **Today:** time, statistics, stars and prize
+4. **Your child's age**, and with more children **Who is watching now?**
+5. **Calm mode**
+6. **Grounded**, while nobody is grounded
+7. **Channels**
+8. **Hidden videos and channels**
+9. **Add videos by hand**, and below it **Videos you picked**
 
-**Settings**, in the corner, has the viewing time, background, kids' screen, filter words, topics, setup link, PIN and key, and **Reset settings**.
+The **Filter** page has, in its frame, only videos "made for kids", what to hide, your words, always allowed phrases and the list of hidden videos. Below, **Other settings** has the viewing time, background, kids' screen, topics, setup link, PIN and key, and **Reset settings**.
 
 - **Channels:** 256 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
@@ -104,7 +105,8 @@ Everything here is behind the PIN. From top to bottom, the **Parents** page has:
 - **Hidden videos and channels:** the list of everything hidden with the **Hide** button, with **Unhide** for each. **Hide a channel** lists every channel the children can see now, from the channel list and from their searches, so nothing has to be typed.
 - **Add videos by hand:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it. To take it out, open **Videos you picked** and tap **Remove**. **Show videos for** lists the ages to choose from: your children's, all ages, under 3, 3 to 5, 6 to 8 or 9 to 12. The age under each video can be tapped to correct it.
 - **Viewing time:** a daily limit in minutes, for this device. Choosing a limit starts it from the full amount. When it runs out, videos stop until the next day, unless a parent adds 15 minutes. A last video that ends within 10 minutes may finish; this can be turned off.
-- **Kids' screen:** only videos marked "made for kids", searching by children, and playing the next video by itself can each be turned on or off.
+- **Only videos marked "made for kids":** on at first. When off, videos for everyone can appear too, and only hidden words, the chosen categories and the age stop them.
+- **Kids' screen:** searching by children and playing the next video by itself can each be turned on or off.
 - **What to hide:** the ready-made categories, your own words, and phrases that are always allowed. **Hidden by the filter** lists what was left out and why, with **Allow** for each video.
 - **Topics:** add your own buttons at the top of the kids' screen.
 - **Set up another phone:** a link that copies the settings and the YouTube key. Send it only to your own devices. The PIN, stars, statistics and grounding are not copied.
@@ -141,7 +143,7 @@ The age also decides which videos are shown:
 | 9 to 12 | longer documentaries: history, space, the human body and why things happen |
 
 - Each video has its own age, and can fit several groups. A short film about giraffes can be for 3 to 8, and a report about drought from the same channel only for 9 to 12.
-- The app estimates the age from the title, the description, the length and the channel. Nobody checks every video, so mistakes happen. Parents can correct one: find the video under **Parents**, tap its age and check one or more groups.
+- The app estimates the age from the title, the description, the length and the channel. Nobody checks every video, so mistakes happen. Parents can correct one: find the video under **Parents**, tap its age and check one or more groups. The age page lists the videos changed by hand, each with **Undo**.
 - When several children watch, videos that fit all of them come first. **Only videos that fit all of them** leaves out the rest, which is good when the ages are far apart.
 - Videos without a known age come last, or can be left out.
 - **For your age** is a topic with videos from channels for that age. It uses no search.
@@ -173,7 +175,7 @@ It can't change how often scenes cut, remove flashes, even out sudden sounds or 
 
 ### Reset
 
-**Parents > Settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen. The PIN, the YouTube key, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
+**Parents > Filter > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen. The PIN, the YouTube key, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
 
 ### Statistics
 
@@ -240,9 +242,9 @@ Needs iOS 16.4 or newer on iPhone and iPad.
 3. Add it to the Home Screen: from the Chrome menu on Android, or from **Share** in Safari on iPhone.
 4. Open it from its icon and follow the setup. You need a free YouTube Data API key; the app shows how to get one.
 
-To set up a second phone, use **Parents > Settings > Set up another phone**.
+To set up a second phone, use **Parents > Filter > Set up another phone**.
 
-New versions arrive by themselves a little after you push them. **Settings** shows the version at the bottom.
+New versions arrive by themselves a little after you push them. The **Filter** page shows the version at the bottom.
 
 An iPhone keeps the icon from the day the app was added. To get a newer icon without losing the settings:
 

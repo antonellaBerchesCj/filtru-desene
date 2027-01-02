@@ -826,7 +826,7 @@ $('#all-channels').addEventListener('click', () => history.back());
 // Made here in the browser, not on YouTube: no ads, no search, no picture, and it works without internet.
 // Shown only when a child under 3 is watching. It isn't a video, so it doesn't use up the viewing time,
 // and it can be opened from the "time is up" screen too.
-const onlyBabies = () => party().length > 0 && party().every(k => k.age < 3); // too small for feelings and hobbies
+const onlyBabies = () => party().length > 0 && party().every(k => k.age < 3); // too small for feelings, hobbies, stars and prizes
 const hasBaby = () => party().some(k => k.age < 3);
 const SOUNDS = [['white', 'White noise', '⚪'], ['rain', 'Rain', '🌧️'], ['waves', 'Waves', '🌊'], ['fan', 'Fan', '💨'], ['heart', 'Heartbeat', '💗'], ['shush', 'Shhh', '🤫'],
   ['brush', 'ASMR brushing', '🖌️'], ['taps', 'ASMR tapping', '🪵'], ['drops', 'ASMR water drops', '💧']];
@@ -1705,7 +1705,7 @@ function groundedDays() {
 }
 function drawStars() {
   const on = topic >= 0 && topics()[topic];
-  $('#star-card').hidden = !(S.limit || rewards().stars || rewards().given) || !on || !!on.directory;
+  $('#star-card').hidden = onlyBabies() || !(S.limit || rewards().stars || rewards().given) || !on || !!on.directory;
   if ($('#star-card').hidden) return;
   const lost = (allDays()[today()] || {}).reached;
   for (const s of ['.fuel-row', '#star-say', '#done-open']) $(s).hidden = !S.limit;
@@ -1744,12 +1744,12 @@ function drawStop() {
   const box = $('#timeup');
   box.dataset.reason = reason;
   const won = (allDays()[today()] || {}).star;
-  const [face, title, text] = reason === 'off' ? ['🔒', "You're grounded", 'No videos for now. ' + backOn() + (rewards().stars ? ' Your stars are safe.' : '')]
+  const [face, title, text] = reason === 'off' ? ['🔒', "You're grounded", 'No videos for now. ' + backOn() + (rewards().stars && !onlyBabies() ? ' Your stars are safe.' : '')]
     : reason === 'young' ? ['🧸', 'Videos can wait', 'For now, playing, singing and stories together are better.']
     : reason === 'rest' ? ['🍃', 'Time for a break', 'Videos come back at ' + clockText(sitting().until) + '. Move around, drink some water, look out of the window.']
     : reason === 'night' ? ['🌜', 'Screens are sleeping', 'Videos come back tomorrow. Now it is time to get ready for bed.']
-    : reason === 'done' ? ['🌟', 'Great choice!', won ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
-    : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
+    : reason === 'done' ? ['🌟', 'Great choice!', won && !onlyBabies() ? 'You stopped by yourself and won a star.' : 'You stopped by yourself. See you tomorrow!']
+    : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (onlyBabies() ? '' : won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
   if (reason === 'off') store.set('wasOff', true); // so that Home can say when it is over
   $('#stop-sounds').hidden = !hasBaby();
   $('#stop-face').textContent = face;
@@ -1757,7 +1757,7 @@ function drawStop() {
   $('#stop-text').textContent = text;
   $('#stop-days').replaceChildren(...(reason === 'off' ? groundedDays() : []));
   const { stars, given } = rewards();
-  $('#stop-stars').replaceChildren(...(S.limit || stars || given ? [starRow(), prizeLine()] : []), ...weekStrip());
+  $('#stop-stars').replaceChildren(...(onlyBabies() ? [] : [...(S.limit || stars || given ? [starRow(), prizeLine()] : []), ...weekStrip()]));
   $('#ideas').replaceChildren(...ideas().map(h => el('li', {}, el('span', { textContent: h.face, ariaHidden: 'true' }), h.name)));
 }
 
@@ -1815,7 +1815,7 @@ function drawStats() {
   $('#now-watched').textContent = spent(t.w);
   $('#now-open').textContent = spent(t.o);
   $('#now-bar').replaceChildren(...(S.limit ? [meter(usedToday(), S.limit * 60 + watched().extra), el('p', { textContent: spent(usedToday()) + ' of the ' + spent(S.limit * 60 + watched().extra) + ' allowed' })]
-    : [el('p', { textContent: 'There is no limit now. Stars need one: choose it in Settings, Viewing time.' })]));
+    : [el('p', { textContent: 'There is no limit now. Stars need one: choose it under Filter, Viewing time.' })]));
 
   const week = Array.from({ length: 7 }, (_, i) => shift(today(), i - 6));
   const get = d => ({ w: 0, o: 0, h: {}, ...all[d] });
@@ -1914,7 +1914,14 @@ $('#lock').addEventListener('submit', async e => {
   scrollTo(0, 0);
 });
 
+// What the filter hides now, said on its card.
+function drawFilterCard() {
+  const topics = FD.CATEGORIES.filter(c => S.cats[c.id]).length, words = S.words.length;
+  const some = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+  $('#filter-text').textContent = 'Hides ' + some(topics, 'scary or unsuitable topic') + (words ? ' and ' + some(words, 'word') + ' of yours' : '') + '.' + (S.onlyKids ? ' Only "made for kids" videos.' : ' "Made for kids" only is off.');
+}
 function drawPanel() {
+  drawFilterCard();
   drawOff();
   if (isOff(today())) $('#panel').prepend($('#off-card')); // first thing to see while it is on
   else $('#calm-card').after($('#off-card'));
@@ -2123,11 +2130,30 @@ function drawAgeVideos() {
   $('#all-fit').hidden = levels.length < 2;
   document.querySelectorAll('[data-age]').forEach(i => { i.checked = S[i.dataset.age]; i.onchange = () => { S[i.dataset.age] = i.checked; save(); drawCalm(); restart(); }; });
   $('[data-age=agesOnly]').disabled = $('[data-age=allFit]').disabled = !S.fitAge;
-  const n = Object.keys(S.videoAges).length;
-  $('#age-mine').hidden = !n;
-  $('#age-mine span').textContent = 'You set the age of ' + n + (n === 1 ? ' video.' : ' videos.');
+  drawChangedAges();
 }
-$('#age-mine button').addEventListener('click', () => { const before = S.videoAges; S.videoAges = {}; save(); drawCalm(); toast('Ages are automatic again.', 'Undo', () => { S.videoAges = before; save(); drawCalm(); }); });
+// The videos whose age the parent changed by hand, each with its picture, so it is clear which ones they are.
+const videoNames = new Map(); // id -> title
+async function drawChangedAges() {
+  const ids = Object.keys(S.videoAges);
+  $('#age-mine').hidden = !ids.length;
+  if (!ids.length) return;
+  $('#age-mine > summary').textContent = ids.length === 1 ? '1 video has an age chosen by you' : ids.length + ' videos have an age chosen by you';
+  const change = next => { const before = S.videoAges; S.videoAges = next; save(); drawCalm(); restart(); toast('Age is automatic again.', 'Undo', () => { S.videoAges = before; save(); drawCalm(); restart(); }); };
+  const paint = () => $('#age-changed').replaceChildren(...ids.map(id => {
+    const title = videoNames.get(id) || 'Video';
+    const b = el('button', { type: 'button', textContent: 'Undo', onclick: () => { const { [id]: old, ...others } = S.videoAges; change(others); } });
+    b.setAttribute('aria-label', 'Back to the automatic age: ' + title);
+    return el('li', {}, small(id), el('div', {}, title, el('small', { textContent: 'Your choice: ' + levelsText(S.videoAges[id]) })), b);
+  }));
+  S.picks.forEach(v => videoNames.set(v.id, v.title));
+  Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => ((store.get(k) || {}).videos || []).forEach(v => { if (S.videoAges[v.id]) videoNames.set(v.id, v.title); }));
+  paint();
+  const unknown = ids.filter(id => !videoNames.has(id)).slice(0, 50);
+  if (!unknown.length) return;
+  (await details(unknown).catch(() => [])).forEach(v => videoNames.set(v.id, v.title));
+  if (ids.every(id => S.videoAges[id])) paint();
+}
 // A parent can correct the age of one video, for one or more groups.
 let aging = null;
 function askAge(v) {

@@ -231,7 +231,6 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #age-videos h3 { margin: 18px 0 6px; }
 #age-videos { margin: 0 0 18px; }
 #age-videos .small { margin-top: 14px; }
-#age-mine { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .set-age { display: block; border: 0; padding: 6px 0; min-height: 32px; background: none; color: var(--act); font-size: 14.5px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 #age-title { margin: -8px 0 14px; color: var(--ink); font-size: 15px; }
 #age-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -246,6 +245,14 @@ html.calm-screen #watch small { color: #a3a8b0; }
 #advice li small { display: block; color: var(--soft); font-size: 14.5px; }
 #advice .done:empty { display: none; }
 #advice .done { margin: 12px 0 0; }
+#to-settings { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 22px; padding: 16px; border: 0; border-radius: 16px; background: var(--act); color: var(--on-act); text-align: left; }
+#to-settings > span:first-child { font-size: 34px; line-height: 1; }
+#to-settings > span:nth-child(2) { flex: 1; min-width: 0; }
+#to-settings b { display: block; font-size: 21px; }
+#to-settings small { display: block; font-size: 15px; line-height: 1.4; }
+#to-settings svg { stroke: currentColor; flex: none; }
+#filter { margin: 14px 0 34px; padding: 4px 16px 8px; border: 2px solid var(--act); border-radius: 16px; }
+#filter .columns > div:last-child > .fold:last-child { border-bottom: 0; }
 #calm-card { margin: 0 0 22px; }
 #mine-box { margin: 0 0 30px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; }
 #hide-list { margin: 8px 0 16px; padding-top: 4px; border-top: 1px solid var(--line); }
