@@ -1,4 +1,4 @@
-// "Discover the orchestra" in English. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in English. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.en = {
 tchaikovsky: "Tchaikovsky",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Summer storm", story: "Lightning, hail and wind, all made by violins. Vivaldi again!" },
   toy: { name: "Toy Symphony", story: "A cuckoo whistle, a rattle and a toy trumpet play together with real violins. Can you spot all the toys?" },
   typewriter: { name: "The Typewriter", story: "Can an old writing machine be an instrument? Here it plays the solo." }
-},
-pictures: {
-  horse: "A horse gallops through the forest",
-  ship: "A ship rocks on the waves",
-  dragon: "A dragon wakes up",
-  balloon: "A child runs after a balloon",
-  snow: "Snow falls quietly",
-  mice: "Mice go on tiptoe",
-  sun: "The sun rises",
-  fairy: "A fairy dances",
-  race: "A car race",
-  party: "A big, merry party",
-  flowers: "Flowers open",
-  sleep: "Somebody falls asleep"
 },
 moods: {
   calm: "Become calm",

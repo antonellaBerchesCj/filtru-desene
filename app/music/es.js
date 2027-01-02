@@ -1,4 +1,4 @@
-// "Discover the orchestra" in Spanish. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in Spanish. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.es = {
 tchaikovsky: "Chaikovski",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Tormenta de verano", story: "Rayos, granizo y viento, todo hecho con violines. ¡Otra vez Vivaldi!" },
   toy: { name: "Sinfonía de los juguetes", story: "Un silbato de cuco, una carraca y una trompeta de juguete tocan con violines de verdad. ¿Encuentras todos los juguetes?" },
   typewriter: { name: "La máquina de escribir", story: "¿Puede una vieja máquina de escribir ser un instrumento? Aquí es la solista." }
-},
-pictures: {
-  horse: "Un caballo galopa por el bosque",
-  ship: "Un barco se mece en las olas",
-  dragon: "Un dragón se despierta",
-  balloon: "Un niño corre tras un globo",
-  snow: "Nieva en silencio",
-  mice: "Unos ratones van de puntillas",
-  sun: "Sale el sol",
-  fairy: "Un hada baila",
-  race: "Una carrera de coches",
-  party: "Una fiesta grande y alegre",
-  flowers: "Se abren las flores",
-  sleep: "Alguien se duerme"
 },
 moods: {
   calm: "Calmarme",

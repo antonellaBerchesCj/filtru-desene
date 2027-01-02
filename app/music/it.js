@@ -1,4 +1,4 @@
-// "Discover the orchestra" in Italian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in Italian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.it = {
 tchaikovsky: "Čajkovskij",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Temporale d'estate", story: "Lampi, grandine e vento, tutto fatto con i violini. Ancora Vivaldi!" },
   toy: { name: "Sinfonia dei giocattoli", story: "Un fischietto a cucù, una raganella e una trombetta suonano con violini veri. Trovi tutti i giocattoli?" },
   typewriter: { name: "La macchina da scrivere", story: "Una vecchia macchina da scrivere può essere uno strumento? Qui è la solista." }
-},
-pictures: {
-  horse: "Un cavallo galoppa nel bosco",
-  ship: "Una nave dondola sulle onde",
-  dragon: "Un drago si sveglia",
-  balloon: "Un bambino rincorre un palloncino",
-  snow: "Nevica in silenzio",
-  mice: "Dei topolini vanno in punta di piedi",
-  sun: "Sorge il sole",
-  fairy: "Una fata balla",
-  race: "Una gara di automobili",
-  party: "Una festa grande e allegra",
-  flowers: "Si aprono i fiori",
-  sleep: "Qualcuno si addormenta"
 },
 moods: {
   calm: "Calmarmi",

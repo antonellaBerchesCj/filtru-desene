@@ -1,4 +1,4 @@
-// "Discover the orchestra" in French. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in French. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.fr = {
 tchaikovsky: "Tchaïkovski",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Orage d'été", story: "Des éclairs, de la grêle et du vent, tout cela avec des violons. Encore Vivaldi !" },
   toy: { name: "Symphonie des jouets", story: "Un coucou, une crécelle et une trompette d'enfant jouent avec de vrais violons. Trouves-tu tous les jouets ?" },
   typewriter: { name: "La machine à écrire", story: "Une vieille machine à écrire peut-elle être un instrument ? Ici, c'est elle la soliste." }
-},
-pictures: {
-  horse: "Un cheval galope dans la forêt",
-  ship: "Un bateau se balance sur les vagues",
-  dragon: "Un dragon se réveille",
-  balloon: "Un enfant court après un ballon",
-  snow: "Il neige en silence",
-  mice: "Des souris marchent sur la pointe des pieds",
-  sun: "Le soleil se lève",
-  fairy: "Une fée danse",
-  race: "Une course de voitures",
-  party: "Une grande fête joyeuse",
-  flowers: "Des fleurs s'ouvrent",
-  sleep: "Quelqu'un s'endort"
 },
 moods: {
   calm: "Me calmer",

@@ -1,4 +1,4 @@
-// "Discover the orchestra" in Romanian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in Romanian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.ro = {
 tchaikovsky: "Ceaikovski",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Furtuna de vară", story: "Fulgere, grindină și vânt, toate făcute din viori. Tot Vivaldi!" },
   toy: { name: "Simfonia jucăriilor", story: "Un fluier de cuc, o morișcă și o trompetă de jucărie cântă cu viori adevărate. Găsești toate jucăriile?" },
   typewriter: { name: "Mașina de scris", story: "Poate fi instrument o mașină veche de scris? Aici ea este solista." }
-},
-pictures: {
-  horse: "Un cal galopează prin pădure",
-  ship: "O corabie se leagănă pe valuri",
-  dragon: "Un dragon se trezește",
-  balloon: "Un copil fuge după un balon",
-  snow: "Ninge în liniște",
-  mice: "Niște șoricei merg tiptil",
-  sun: "Răsare soarele",
-  fairy: "O zână dansează",
-  race: "O cursă de mașini",
-  party: "O petrecere mare și veselă",
-  flowers: "Se deschid florile",
-  sleep: "Cineva adoarme"
 },
 moods: {
   calm: "Să mă liniștesc",

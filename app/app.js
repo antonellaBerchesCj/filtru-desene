@@ -46,7 +46,7 @@ const DOCS = [
 const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
 const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, page: 'sounds' }; // a page of its own, only with a child under 3
 const MISSIONS = { name: 'When I grow up…', icon: '🚀', q: '', own: true, page: 'jobs' }; // also a page of its own, see jobs.js
-const MUSIC = { name: 'Discover the orchestra', icon: '🎻', q: '', own: true, page: 'music' }; // and this one, see music.js
+const MUSIC = { name: 'Classical music', icon: '🎻', q: '', own: true, page: 'music' }; // and this one, see music.js
 const LULLABIES = TOPICS.find(t => t.keepPlaying); // right after white noise when a child under 3 is watching
 const DOC_SEARCH = 'documentare pentru copii în română';
 const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
@@ -358,7 +358,7 @@ const visible = list => list.videos.filter(v => v.ok && !why(v) && spoken(v));
 
 // ---------- the language of the videos ----------
 
-// Children tap a greeting on Home and see only videos in that language. A second tap takes it back. '' is all languages.
+// Children tap a language on Home and see only videos in that language. A second tap takes it back. '' is all languages.
 // With all languages, searches are in Romanian, or in the language of the app when it is another one.
 const speech = () => S.watch || (['en', 'ro'].includes(S.lang) ? '' : S.lang);
 const languageCode = name => Object.keys(LANGUAGES).find(c => LANGUAGES[c].name === name) || (name ? 'other' : '');
@@ -409,8 +409,7 @@ const speaks = c => !S.watch || c.mine || languageCode(c.lang) === S.watch;
 function drawTongues() {
   $('#hellos').replaceChildren(...['', ...Object.keys(LANGUAGES)].map(code => {
     const l = LANGUAGES[code];
-    const b = el('button', { onclick: () => setWatch(S.watch === code ? '' : code) },
-      ...(l ? [el('b', { textContent: l.hello, lang: code, translate: false }), el('span', { textContent: l.own, lang: code, translate: false })] : ['🌍 All']));
+    const b = el('button', { onclick: () => setWatch(S.watch === code ? '' : code), ...(l ? { textContent: l.own, lang: code, translate: false } : { textContent: '🌍 All' }) });
     b.setAttribute('aria-pressed', String(S.watch === code));
     return b;
   }));
@@ -440,7 +439,6 @@ function show(name) {
   if (name === 'jobs' && !jobsOpen()) name = jobsStop() ? 'timeup' : 'home';
   if (name === 'music' && !musicOpen()) name = musicStop() ? 'timeup' : 'home';
   if (name === 'timeup') drawStop();
-  if (name !== 'music') quiet();
   if (name !== 'breathe') stopBreathing();
   if (name !== 'sounds') stopSound();
   VIEWS.forEach(v => { $('#' + v).hidden = v !== name; });
@@ -475,7 +473,7 @@ addEventListener('popstate', e => {
     return;
   }
   if (v === 'jobs') {
-    const next = afterVideo; // the step that comes after the video
+    const next = afterVideo; // the page of the job
     afterVideo = null;
     if (next) history.replaceState(next, '');
     show('jobs');
@@ -487,8 +485,7 @@ addEventListener('popstate', e => {
   if (v === 'music') {
     show('music');
     if ($('#music').hidden) { if (!$('#home').hidden) render(); return; }
-    drawMusic(e.state);
-    scrollTo(0, e.state.at ? 0 : places.music);
+    drawMusic(e.state).then(() => scrollTo(0, places.music)); // back from a video to the same spot
     return;
   }
   if (v === 'watch' && kidsVideo && !why(kidsVideo.v)) { // back from Parents to the video that was playing
@@ -896,7 +893,7 @@ function ageChannels(child) {
 // ---------- channel list ----------
 
 // A parent checks the channels; until then the Romanian and English ones are checked, and those in the language
-// of the app or of the greeting chosen on Home.
+// of the app or of the language chosen on Home.
 const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang) || (!!speech() && languageCode(c.lang) === speech());
 const isChristian = c => c.cat === 'Christian';
 // Why a listed channel and its videos are left out, or ''.
@@ -1066,9 +1063,9 @@ function openSounds() { go('sounds'); drawSounds(); }
 $('#sound-stop').addEventListener('click', stopSound);
 $('#stop-sounds').addEventListener('click', openSounds);
 
-// ---------- "When I grow up…": missions about jobs ----------
+// ---------- "When I grow up…": videos about jobs ----------
 
-// Choose a job, step into the role, watch a video with a clue in mind, read what to try at home, and get an idea for the next job.
+// A tap on a job opens its page: a question, a clue, the video and something to try at home.
 // Nothing is kept about what a child did here. The jobs and their videos are in jobs.js, the texts in jobs/xx.js.
 const JOBS = window.SHOO_JOBS || [];
 const JOB = new Map(JOBS.map(j => [j.id, j]));
@@ -1077,7 +1074,6 @@ const jobsOn = () => JOBS.length > 0 && (S.jobs === null ? !onlyBabies() : S.job
 // While grounded the page can stay open without its videos. The other reasons close it.
 const jobsStop = () => { const r = stopReason(); return r === 'off' && S.jobsWhenOff ? '' : r; };
 const jobsOpen = () => jobsOn() && !jobsStop();
-const STEPS = 3;
 const WORLDS = ['rescue', 'school', 'art', 'build', 'travel', 'wild', 'daily', 'sport']; // the order of the groups
 
 const jobLanguage = () => (window.SHOO_JOB_TEXT || {})[S.lang] ? S.lang : 'en';
@@ -1127,15 +1123,12 @@ async function jobVideos(wanted) {
   return { list, failed: !list.length && failed };
 }
 
-// The next jobs: the three similar ones, without those that a hidden word took out.
-const nextJobs = j => { const shown = new Set(jobsShown().map(x => x.id)); return j.next.filter(id => shown.has(id)).map(id => JOB.get(id)); };
-
-let mission = { job: '', step: 0, seen: false }; // what is open now, and whether the child comes from its video
+let mission = { job: '', seen: false }; // the job that is open now, and whether the child comes from its video
 let afterVideo = null;
-function openJobs(job = '', step = 1) {
+function openJobs(job = '') {
   const from = VIEWS.find(v => !$('#' + v).hidden);
   if (from in places) places[from] = scrollY;
-  const state = { v: 'jobs', job, step };
+  const state = { v: 'jobs', job };
   history.pushState(state, '');
   show('jobs');
   if (!$('#jobs').hidden) drawJobs(state);
@@ -1149,20 +1142,19 @@ async function drawJobs(state) {
   }
   if ($('#jobs').hidden) return;
   const j = JOB.get(state.job);
-  if (j && (mission.job !== j.id || state.step === 1)) mission = { job: j.id, step: 0, seen: false };
-  mission.step = j ? state.step : 0;
+  if (mission.job !== (j ? j.id : '')) mission = { job: j ? j.id : '', seen: false };
   box.className = j ? 'on' : '';
   box.dataset.world = j ? j.world : '';
   box.lang = jobLanguage();
-  if (!j) drawJobList(box);
-  else [drawRole, drawLook, drawBravo][state.step - 1](box, j, jobText(j.id));
+  if (j) drawJob(box, j, jobText(j.id));
+  else drawJobList(box);
   const h = box.querySelector('h1');
-  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } // so that a screen reader says the new step
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } // so that a screen reader says the new page
 }
 const own = (tag, text, props) => el(tag, { textContent: text, translate: false, ...props }); // already in the right language
 const picture = (text, className) => el('span', { textContent: text, ariaHidden: 'true', className: className || '' });
 function jobTile(j, className = 'hobby') {
-  const b = el('button', { className, onclick: () => openJobs(j.id, 1) }, picture(j.icon), own('b', jobText(j.id).name.replace(/([/-])/g, '$1\u200b')));
+  const b = el('button', { className, onclick: () => openJobs(j.id) }, picture(j.icon), own('b', jobText(j.id).name.replace(/([/-])/g, '$1\u200b')));
   b.dataset.job = j.id;
   b.dataset.world = j.world;
   return b;
@@ -1170,38 +1162,21 @@ function jobTile(j, className = 'hobby') {
 function drawJobList(box) {
   const shown = jobsShown(), t = jobTexts();
   box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'When I grow up…' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
-    el('p', { textContent: 'Choose a job and start your mission!' }),
+    el('p', { textContent: 'Choose a job and see what it is like.' }),
     ...WORLDS.filter(w => shown.some(j => j.world === w)).flatMap(w => [own('h2', t.worlds[w]), el('div', { className: 'hobbies' }, ...shown.filter(j => j.world === w).map(j => jobTile(j)))]));
 }
-function goStep(step) {
-  const state = { v: 'jobs', job: mission.job, step };
-  history.replaceState(state, ''); // Back leaves the mission, it does not go through every step again
-  drawJobs(state);
-  scrollTo(0, 0);
-}
-function steps(n) {
-  const row = el('div', { className: 'job-steps' }, ...Array.from({ length: STEPS }, (_, i) => el('i', { className: i < n ? 'past' : '' })));
-  row.setAttribute('role', 'img');
-  row.setAttribute('aria-label', 'Step ' + n + ' of ' + STEPS);
-  return row;
-}
-const nextButton = (text, step, plain) => el('button', { className: 'wide' + (plain ? ' plain' : ''), textContent: text, onclick: () => goStep(step) });
-// 1. The role, on a badge like the one people wear at work.
-function drawRole(box, j, t) {
-  box.replaceChildren(steps(1), el('div', { className: 'job-badge' }, picture(j.icon, 'job-face'), el('p', { textContent: 'When I grow up…' }), own('h1', t.name)),
-    own('h2', t.title), own('p', t.intro, { className: 'job-say' }), nextButton('Start the mission', 2));
-}
-// 2. A question, a clue to look for, the video, and something to try at home.
-async function drawLook(box, j, t) {
+// The job on top, then a question, a clue to look for, the video, and something to try at home.
+async function drawJob(box, j, t) {
   const place = el('div', { className: 'job-videos' }, blank());
   const act = clueBox(t.act, 'Try it at home', '✋');
   act.id = 'job-act';
   act.lastChild.append(el('small', { textContent: 'Ask a grown-up if you need help.' }));
-  box.replaceChildren(steps(2), own('h1', t.ask), el('p', { textContent: 'What do you think? Say it out loud, then find out.' }), clueBox(t.look), place, act, nextButton('Finish the mission', 3));
+  box.replaceChildren(el('div', { className: 'job-badge' }, picture(j.icon), el('div', {}, el('p', { textContent: 'When I grow up…' }), own('h1', t.name))),
+    own('h2', t.ask), el('p', { textContent: 'What do you think? Say it out loud, then find out.' }), clueBox(t.look), place, act, el('button', { className: 'wide', textContent: 'All jobs', onclick: () => history.back() }));
   const only = text => place.replaceChildren(el('p', { textContent: text }));
   if (stopReason() === 'off') { only('Videos are resting now. Talk about the question with someone, then go on.'); return; }
   const { list, failed } = await jobVideos(jobVideoIds(j));
-  if (mission.job !== j.id || mission.step !== 2) return;
+  if (mission.job !== j.id) return;
   if (!list.length) { only(failed ? 'The video does not open now. Talk about the question with someone, then go on.' : 'There is no video for this job now. Talk about the question with someone, then go on.'); return; }
   place.replaceChildren(...list.map(w => {
     const c = card({ ...w.v }, [w.v], true);
@@ -1218,31 +1193,17 @@ function drawClue(v) {
   box.hidden = !v.mission || unlocked || !(v.music || mission.job);
   if (box.hidden) return;
   if (v.music) { box.replaceChildren(...(v.tip ? [clueBox(v.tip, v.tipName, v.tipFace)] : []), el('button', { className: 'wide', textContent: 'Back to the music', onclick: leaveVideo })); return; }
-  box.replaceChildren(clueBox(jobText(mission.job).look), el('button', { className: 'wide', textContent: 'Continue the mission', onclick: leaveVideo }));
+  box.replaceChildren(clueBox(jobText(mission.job).look), el('button', { className: 'wide', textContent: '✋ Try it at home', onclick: leaveVideo }));
 }
 function leaveVideo() {
   if (unlocked || (now && now.music)) { history.back(); return; } // a parent's preview, or a video from the music page
   mission.seen = true;
-  afterVideo = { v: 'jobs', job: mission.job, step: 2 };
+  afterVideo = { v: 'jobs', job: mission.job };
   history.back();
-}
-// 3. Well done, something to remember, and the next job.
-function drawBravo(box, j, t) {
-  const [first, ...rest] = nextJobs(j);
-  box.replaceChildren(steps(3), el('div', { className: 'job-badge won' }, picture('🎉', 'job-face'), own('h1', t.bravo)),
-    el('div', { className: 'job-clue' }, picture('💡'), el('div', {}, el('b', { textContent: 'Did you know?' }), own('p', t.fact))),
-    ...(first ? [el('h2', { textContent: 'Your next mission' }), jobTile(first, 'job-next')] : []),
-    ...(rest.length ? [el('h2', { textContent: 'You may also like' }), el('div', { className: 'hobbies' }, ...rest.map(x => jobTile(x)))] : []),
-    el('button', { className: 'wide plain', textContent: 'All jobs', onclick: () => goList() }));
-}
-function goList() {
-  history.replaceState({ v: 'jobs', job: '', step: 0 }, '');
-  drawJobs(history.state);
-  scrollTo(0, 0);
 }
 $('#stop-jobs').addEventListener('click', () => openJobs());
 
-// ---------- the missions, for parents ----------
+// ---------- the jobs, for parents ----------
 
 const jobsSay = () => jobsOn() ? 'Children can open it from Home.' : S.jobs === null ? 'Hidden now, because only children under 3 are watching. Turn it on to show it anyway.' : 'Children can\'t open it.';
 function drawJobCard() { $('#jobs-state').textContent = jobsSay(); }
@@ -1268,11 +1229,10 @@ async function drawJobVideos() {
     ...(w.first ? [el('small', { className: 'look-first', textContent: '👀 Watch it first' })] : [])), el('button', { textContent: 'Watch', onclick: () => play(w.v, [w.v]) }))));
 }
 
-// ---------- "Discover the orchestra": classical music for children ----------
+// ---------- "Classical music": classical music for children ----------
 
-// Instruments with photos, melodies to imagine things to, and music for a feeling.
+// Two filters at the top: an instrument from a list with photos, or music for a feeling. What they bring is below them.
 // Everything about them is in music.js, the texts in music/xx.js. Both are loaded when the page is opened.
-// The melodies are played by the app itself (SHOO_BAND), so they work without YouTube.
 const musicOn = () => S.music === null ? !onlyBabies() : S.music;
 const musicStop = () => { const r = stopReason(); return r === 'off' && S.musicWhenOff ? '' : r; };
 const musicOpen = () => musicOn() && !musicStop();
@@ -1281,38 +1241,78 @@ const MU = () => window.SHOO_MUSIC;
 const musicLanguage = () => (window.SHOO_MUSIC_TEXT || {})[S.lang] ? S.lang : 'en';
 const MT = () => window.SHOO_MUSIC_TEXT[musicLanguage()];
 const loadMusicText = code => loadScript('music/' + code + '.js', () => !!(window.SHOO_MUSIC_TEXT || {})[code]);
-const musicReady = () => Promise.all([loadScript('music.js', () => !!(window.SHOO_MUSIC && window.SHOO_BAND)), loadMusicText(S.lang).catch(() => loadMusicText('en'))]);
-const musicHere = () => !!(MU() && window.SHOO_BAND && (window.SHOO_MUSIC_TEXT || {})[S.lang]);
+const musicReady = () => Promise.all([loadScript('music.js', () => !!window.SHOO_MUSIC), loadMusicText(S.lang).catch(() => loadMusicText('en'))]);
+const musicHere = () => !!(MU() && (window.SHOO_MUSIC_TEXT || {})[S.lang]);
 const FAMILIES = ['strings', 'woodwind', 'brass', 'percussion', 'keys'];
 const instrument = id => MU().instruments.find(x => x.id === id);
-const quiet = () => { if (window.SHOO_BAND) SHOO_BAND.stop(); };
 
+// at: 'instrument' or 'moods', with the id of the one that is chosen, or '' for all the music.
 function openMusic(at = '', id = '') {
   const from = VIEWS.find(v => !$('#' + v).hidden);
-  if (from in places && !(from === 'music' && history.state && history.state.at)) places[from] = scrollY;
+  if (from in places) places[from] = scrollY;
   const state = { v: 'music', at, id };
   history.pushState(state, '');
   show('music');
-  if (!$('#music').hidden) drawMusic(state);
+  if (!$('#music').hidden) drawMusic(state).then(() => { const h = $('#hall h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } });
   scrollTo(0, 0);
 }
-const ROOMS = { orchestra: drawOrchestra, instrument: drawInstrument, dream: drawDream, moods: drawMoodMusic };
-let roomNow = null; // so that an answer from YouTube is not drawn into another room
+// A second tap on what is chosen takes it back. Back leaves the page, it does not go through the filters again.
+function filterMusic(at, id) {
+  const now = history.state, same = now.at === at && now.id === id;
+  history.replaceState({ v: 'music', at: same ? '' : at, id: same ? '' : id }, '');
+  drawMusic(history.state);
+}
+let musicNow = null; // so that a late answer from YouTube is not drawn under another filter
 async function drawMusic(state) {
-  quiet();
   const box = $('#hall');
   if (!musicHere()) {
     box.replaceChildren();
     try { await musicReady(); } catch (e) { box.replaceChildren(el('p', { className: 'note', textContent: MESSAGES.offline })); return; }
     if ($('#music').hidden) return;
   }
-  const room = roomNow = { at: state.at || '', id: state.id || '' };
+  musicNow = state;
   box.lang = musicLanguage();
-  box.className = room.at ? 'on room-' + room.at : '';
-  (ROOMS[room.at] || drawHall)(box, room.id);
-  const h = box.querySelector('h1');
-  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  const x = state.at === 'instrument' && instrument(state.id), mood = state.at === 'moods' && !noVideos() && MU().moods.find(m => m.id === state.id);
+  const row = $('#music-moods'), left = row ? row.scrollLeft : 0, place = el('div', { id: 'music-found' });
+  box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'Classical music' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
+    instrumentList(x), ...(noVideos() ? [] : [el('h2', { textContent: 'Music for a feeling' }), moodRow(x, mood)]), place);
+  if ($('#music-moods')) $('#music-moods').scrollLeft = left;
+  await (x ? drawInstrument(place, x) : drawPieces(place, mood));
 }
+function moodRow(x, mood) {
+  const chip = (text, on, go) => { const b = own('button', text, { onclick: go }); b.setAttribute('aria-pressed', String(on)); return b; };
+  const row = el('div', { id: 'music-moods', className: 'chipbar' }, chip('🎵 ' + tr('All'), !x && !mood, () => filterMusic('', '')),
+    ...MU().moods.map(m => { const b = chip(m.face + ' ' + MT().moods[m.id], m === mood, () => filterMusic('moods', m.id)); b.dataset.mood = m.id; return b; }));
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', tr('Music for a feeling'));
+  return row;
+}
+// The list of instruments. A select can't show photos, so this is a button that opens a list of buttons.
+function instrumentList(x) {
+  const t = MT();
+  const open = el('button', { id: 'pick-instrument', onclick: () => turn(list.hidden) }, x ? photo(x, 330) : picture('🎻', 'photo'), x ? own('b', t.instruments[x.id].name) : el('b', { textContent: 'Choose an instrument' }));
+  const list = el('div', { id: 'instruments', hidden: true }, ...FAMILIES.map(f => {
+    const group = el('div', {}, own('p', t.families[f]), ...MU().instruments.filter(o => o.family === f).map(o => {
+      const b = el('button', { onclick: () => filterMusic('instrument', o.id) }, photo(o, 330), own('b', t.instruments[o.id].name));
+      b.setAttribute('aria-pressed', String(o === x));
+      b.dataset.instrument = o.id;
+      return b;
+    }));
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', t.families[f]);
+    return group;
+  }));
+  const turn = on => { list.hidden = !on; open.setAttribute('aria-expanded', String(on)); if (on && x) list.querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest' }); };
+  open.setAttribute('aria-expanded', 'false');
+  open.setAttribute('aria-controls', 'instruments');
+  const box = el('div', { className: 'dropdown' }, open, list);
+  box.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden) { turn(false); open.focus(); } });
+  return box;
+}
+document.addEventListener('click', e => { // a tap anywhere else closes the list
+  const list = $('#instruments');
+  if (list && !list.hidden && !e.target.closest('.dropdown')) $('#pick-instrument').click();
+});
 
 // A photo from Wikimedia Commons. Without internet a note stands in its place.
 function photo(x, width) {
@@ -1322,103 +1322,45 @@ function photo(x, width) {
   img.src = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/' + at + '/' + name + '/' + (/\.tif$/.test(file) ? 'lossy-page1-' : '') + width + 'px-' + name + (/\.tif$/.test(file) ? '.jpg' : '');
   return el('span', { className: 'photo' }, img);
 }
-function musicTile(x) {
-  const b = el('button', { className: 'hobby tile', onclick: () => openMusic('instrument', x.id) }, photo(x, 330), own('b', MT().instruments[x.id].name));
-  b.dataset.instrument = x.id;
-  b.dataset.family = x.family;
-  return b;
-}
-const door = (face, title, text, at) => { const b = el('button', { className: 'door', onclick: () => openMusic(at) }, picture(face), el('b', { textContent: title }), el('small', { textContent: text })); b.dataset.door = at; return b; };
-function drawHall(box) {
-  const all = MU().instruments, day = all[Math.floor(Date.now() / DAY) % all.length];
-  const rooms = [['🎻', 'Meet the instruments', '25 instruments with photos and videos', 'orchestra'], ['🎧', 'What do you imagine?', 'Close your eyes and listen', 'dream'], ...(noVideos() ? [] : [['💛', 'Music for a feeling', 'What do you need now?', 'moods']])];
-  const today = el('button', { className: 'of-day', onclick: () => openMusic('instrument', day.id) }, photo(day, 330), el('span', {}, el('small', { textContent: 'Instrument of the day' }), own('b', MT().instruments[day.id].name), own('span', MT().instruments[day.id].ask)));
-  today.dataset.family = day.family;
-  box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'Discover the orchestra' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
-    el('div', { className: 'doors' }, ...rooms.map(r => door(...r))), today);
-}
-
 // ---------- videos on the music page ----------
 
-// rows: { id, kind, tip, tipName, tipFace, code }. Each one becomes a card under its own small heading.
+// rows: { id, kind or title, tip, tipName, tipFace }. Each one becomes a card under its own small heading.
 async function musicVideos(place, rows) {
   if (noVideos()) { place.replaceChildren(el('p', { textContent: 'Videos are resting now.' })); return; }
   place.replaceChildren(blank());
-  const room = roomNow, { list, failed } = await jobVideos(rows.map(r => ({ ...r, code: 'en' })));
-  if (roomNow !== room) return;
+  const room = musicNow, { list, failed } = await jobVideos(rows.map(r => ({ ...r, code: 'en' })));
+  if (musicNow !== room) return;
   if (!list.length) { place.replaceChildren(el('p', { textContent: failed ? 'The video does not open now.' : 'There is no video here now.' })); return; }
   place.replaceChildren(...list.map(w => {
     const v = { ...w.v, music: true, tip: w.tip, tipName: w.tipName, tipFace: w.tipFace };
     const c = card(v, [v], true);
     c.onclick = () => play(v, [v]);
     c.dataset.kind = w.name || '';
-    return el('div', {}, ...(w.kind ? [el('p', { className: 'job-lang', textContent: w.kind })] : []), c);
+    return el('div', {}, ...(w.kind ? [el('p', { className: 'job-lang', textContent: w.kind })] : []), ...(w.title ? [own('p', w.title, { className: 'job-lang' }), own('p', w.tip)] : []), c);
   }));
 }
 
-// ---------- the instruments ----------
-
-function drawOrchestra(box) {
-  const t = MT();
-  box.replaceChildren(el('h1', { textContent: 'Meet the instruments' }), el('p', { textContent: 'Tap an instrument. It tells you about itself.' }),
-    ...FAMILIES.flatMap(f => [own('h2', t.families[f]), el('div', { className: 'hobbies' }, ...MU().instruments.filter(x => x.family === f).map(x => musicTile(x)))]),
-    el('p', { className: 'small', textContent: 'Photos: Wikimedia Commons. The author is named on the page of each instrument.' }));
-}
-function drawInstrument(box, id) {
-  const x = instrument(id) || MU().instruments[0], t = MT().instruments[x.id];
-  const place = el('div', { className: 'job-videos' });
-  const family = MU().instruments.filter(o => o.family === x.family && o.id !== x.id), rest = MU().instruments.filter(o => o.family !== x.family);
-  const other = rest[Math.floor(Math.random() * rest.length)]; // the family itself is at the bottom of the page
-  const badge = el('div', { className: 'who' }, photo(x, 500), el('p', { textContent: 'Hello! I am…' }), own('h1', t.name), own('span', MT().families[x.family], { className: 'tag' }));
+function drawInstrument(box, x) {
+  const t = MT().instruments[x.id], place = el('div', { className: 'job-videos' });
+  const badge = el('div', { className: 'who' }, photo(x, 500), el('p', { textContent: 'Hello! I am…' }), own('h2', t.name), own('span', MT().families[x.family], { className: 'tag' }));
   badge.dataset.family = x.family;
+  box.className = 'one';
   box.replaceChildren(badge, own('p', t.about, { className: 'job-say' }), place,
     el('details', { className: 'think' }, el('summary', {}, picture('💭'), own('span', t.ask)), own('p', t.fact)),
-    el('button', { className: 'wide', textContent: 'Another instrument', onclick: () => openMusic('instrument', other.id) }),
-    el('h2', { textContent: 'My family' }), el('div', { className: 'hobbies' }, ...family.map(o => musicTile(o))),
     el('p', { className: 'small', translate: false, textContent: '📷 ' + x.photo.by + ', ' + x.photo.licence + ', Wikimedia Commons' }));
   const kinds = { meet: '👀 How do you play me?', kids: '🧒 Kids like you', stage: '🎼 On the big stage' };
   const tip = { tip: t.riddle, tipName: t.name, tipFace: '🎵' };
-  musicVideos(place, Object.entries(x.videos).map(([name, v]) => ({ id: v, name, kind: kinds[name], ...(name === 'kids' ? {} : tip) })));
+  return musicVideos(place, Object.entries(x.videos).map(([name, v]) => ({ id: v, name, kind: kinds[name], ...(name === 'kids' ? {} : tip) })));
 }
-
-// ---------- listening ----------
-
-const composer = x => x.by === 'Tchaikovsky' ? MT().tchaikovsky : x.by;
-const pieceRow = (x, more) => ({ id: x.video, name: x.id, kind: '', tip: MT().pieces[x.id].story, tipName: MT().pieces[x.id].name, tipFace: '🎼', ...more });
-// First the app plays the melody without saying what it is. The child chooses a picture, and then the title comes.
-function drawDream(box, id) {
-  const all = MU().pieces.filter(x => x.dream), x = all.find(o => o.id === id) || all[Math.floor(Math.random() * all.length)], t = MT();
-  const listen = el('button', { className: 'wide', id: 'dream-play', textContent: '▶️ Listen', onclick: () => {
-    if (SHOO_BAND.playing) { SHOO_BAND.stop(); ready(); return; }
-    SHOO_BAND.play(MU().tunes[x.id], ready);
-    listen.textContent = '⏹️ Stop';
-    choices.hidden = false;
-  } });
-  const ready = () => { listen.textContent = '🔁 Listen again'; };
-  const end = el('div', {});
-  const pictures = x.dream.map(k => { const b = el('button', { className: 'dream', onclick: () => { buttons.forEach(o => o.setAttribute('aria-pressed', String(o === b))); tell(); } }, picture(MU().pictures[k]), own('span', t.pictures[k])); return b; });
-  const buttons = pictures;
-  const choices = el('div', { className: 'dreams', hidden: true }, ...pictures);
-  const tell = () => {
-    const place = el('div', { className: 'job-videos' });
-    end.replaceChildren(el('p', { textContent: 'What a picture! There is no wrong answer: music tells everyone another story.' }), el('div', { className: 'job-clue' }, picture('🎼'), el('div', {}, own('b', t.pieces[x.id].name + (x.by ? ', ' + composer(x) : '')), own('p', t.pieces[x.id].story))),
-      el('h2', { textContent: 'And now with a real orchestra' }), place, el('button', { className: 'wide plain', textContent: 'Another melody', onclick: () => openMusic('dream', all[(all.indexOf(x) + 1) % all.length].id) }));
-    musicVideos(place, [pieceRow(x)]);
-  };
-  box.replaceChildren(el('h1', { textContent: 'What do you imagine?' }), el('p', { className: 'job-say', textContent: 'Close your eyes and listen. What is happening in this music?' }), listen, choices, end);
-}
-function drawMoodMusic(box, id) {
-  const t = MT(), m = MU().moods.find(x => x.id === id);
-  const faces = MU().moods.map(x => { const b = el('button', { className: 'hobby', onclick: () => { history.replaceState({ v: 'music', at: 'moods', id: x.id }, ''); drawMusic(history.state); } }, picture(x.face), own('b', t.moods[x.id])); b.setAttribute('aria-pressed', String(x === m)); b.dataset.mood = x.id; return b; });
+// The pieces for a feeling, or all of them, each with its story.
+function drawPieces(box, mood) {
+  const t = MT().pieces, composer = x => x.by === 'Tchaikovsky' ? MT().tchaikovsky : x.by;
   const place = el('div', { className: 'job-videos many' });
-  box.replaceChildren(el('h1', { textContent: 'What do you need now?' }), el('div', { className: 'hobbies' }, ...faces), place, ...(m ? [el('p', { textContent: 'The same music can feel different on another day. What did you feel?' })] : []));
-  if (m) musicVideos(place, m.pieces.map(k => pieceRow(MU().pieces.find(x => x.id === k)))).then(() => {
-    place.querySelectorAll('.card').forEach(c => { const x = MU().pieces.find(y => y.id === c.dataset.kind); if (x) c.before(own('p', t.pieces[x.id].name + (x.by ? ', ' + composer(x) : ''), { className: 'job-lang' }), own('p', t.pieces[x.id].story)); });
-  });
+  box.replaceChildren(place);
+  return musicVideos(place, (mood ? mood.pieces.map(k => MU().pieces.find(x => x.id === k)) : MU().pieces)
+    .map(x => ({ id: x.video, name: x.id, title: t[x.id].name + (x.by ? ', ' + composer(x) : ''), tip: t[x.id].story, tipName: t[x.id].name, tipFace: '🎼' })));
 }
 $('#stop-music').addEventListener('click', () => openMusic());
-document.addEventListener('visibilitychange', () => { if (document.hidden && !$('#music').hidden && window.SHOO_BAND && SHOO_BAND.playing) drawMusic(history.state); });
-
 // ---------- the music page, for parents ----------
 
 const musicSay = () => musicOn() ? 'Children can open it from Home.' : S.music === null ? 'Hidden now, because only children under 3 are watching. Turn it on to show it anyway.' : 'Children can\'t open it.';
@@ -1830,7 +1772,7 @@ $('#fade').addEventListener('click', () => {
 function theEnd(on) {
   $('#ended').hidden = !on;
   $('.stage > .frame:not(#ended)').hidden = on;
-  $('#another').textContent = !now || !now.mission || unlocked ? 'Choose another' : now.music ? 'Back to the music' : 'Continue the mission';
+  $('#another').textContent = !now || !now.mission || unlocked ? 'Choose another' : now.music ? 'Back to the music' : '✋ Try it at home';
 }
 $('#again').addEventListener('click', () => { if (now) play(now, queue); });
 $('#another').addEventListener('click', () => { if (now && now.mission) leaveVideo(); else history.back(); });

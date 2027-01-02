@@ -5,13 +5,13 @@
 // text before it is drawn. To correct a translation, change its line in lang/xx.js and raise v= in index.html.
 const I18N = (() => {
 const LANGUAGES = {
-  en: { name: 'English', own: 'English', hello: 'Hello!', region: 'US' },
-  ro: { name: 'Romanian', own: 'Română', hello: 'Bună!', region: 'RO' },
-  it: { name: 'Italian', own: 'Italiano', hello: 'Ciao!', region: 'IT' },
-  es: { name: 'Spanish', own: 'Español', hello: '¡Hola!', region: 'ES' },
-  de: { name: 'German', own: 'Deutsch', hello: 'Hallo!', region: 'DE' },
-  fr: { name: 'French', own: 'Français', hello: 'Salut !', region: 'FR' },
-  hu: { name: 'Hungarian', own: 'Magyar', hello: 'Szia!', region: 'HU' }
+  en: { name: 'English', own: 'English', region: 'US' },
+  ro: { name: 'Romanian', own: 'Română', region: 'RO' },
+  it: { name: 'Italian', own: 'Italiano', region: 'IT' },
+  es: { name: 'Spanish', own: 'Español', region: 'ES' },
+  de: { name: 'German', own: 'Deutsch', region: 'DE' },
+  fr: { name: 'French', own: 'Français', region: 'FR' },
+  hu: { name: 'Hungarian', own: 'Magyar', region: 'HU' }
 };
 
 const I18N_VERSION = ((document.currentScript || {}).src || '').split('?')[1] || '';

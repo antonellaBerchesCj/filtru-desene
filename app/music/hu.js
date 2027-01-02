@@ -1,4 +1,4 @@
-// "Discover the orchestra" in Hungarian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in Hungarian. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.hu = {
 tchaikovsky: "Csajkovszkij",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Nyári vihar", story: "Villám, jégeső és szél, és mindezt hegedűk csinálják. Megint Vivaldi!" },
   toy: { name: "Gyermekszimfónia", story: "Kakukksíp, kereplő és játéktrombita játszik igazi hegedűkkel. Megtalálod az összes játékot?" },
   typewriter: { name: "Az írógép", story: "Lehet egy régi írógép hangszer? Itt ő játssza a szólót." }
-},
-pictures: {
-  horse: "Egy ló vágtat az erdőben",
-  ship: "Egy hajó ringatózik a hullámokon",
-  dragon: "Egy sárkány felébred",
-  balloon: "Egy gyerek fut egy lufi után",
-  snow: "Csendben hull a hó",
-  mice: "Egerek lopakodnak lábujjhegyen",
-  sun: "Felkel a nap",
-  fairy: "Egy tündér táncol",
-  race: "Autóverseny",
-  party: "Nagy, vidám mulatság",
-  flowers: "Kinyílnak a virágok",
-  sleep: "Valaki elalszik"
 },
 moods: {
   calm: "Megnyugodni",

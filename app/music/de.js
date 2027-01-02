@@ -1,4 +1,4 @@
-// "Discover the orchestra" in German. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
+// "Classical music" in German. ask: a question to think about, and fact is its answer. riddle: shown under the videos.
 window.SHOO_MUSIC_TEXT = window.SHOO_MUSIC_TEXT || {};
 window.SHOO_MUSIC_TEXT.de = {
 tchaikovsky: "Tschaikowsky",
@@ -47,20 +47,6 @@ pieces: {
   storm: { name: "Sommergewitter", story: "Blitze, Hagel und Wind, alles mit Geigen gemacht. Wieder Vivaldi!" },
   toy: { name: "Kindersinfonie", story: "Eine Kuckuckspfeife, eine Ratsche und eine Spielzeugtrompete spielen mit echten Geigen. Entdeckst du alle Spielzeuge?" },
   typewriter: { name: "Die Schreibmaschine", story: "Kann eine alte Schreibmaschine ein Instrument sein? Hier spielt sie das Solo." }
-},
-pictures: {
-  horse: "Ein Pferd galoppiert durch den Wald",
-  ship: "Ein Schiff schaukelt auf den Wellen",
-  dragon: "Ein Drache wacht auf",
-  balloon: "Ein Kind rennt einem Ballon nach",
-  snow: "Es schneit ganz leise",
-  mice: "Mäuse schleichen auf Zehenspitzen",
-  sun: "Die Sonne geht auf",
-  fairy: "Eine Fee tanzt",
-  race: "Ein Autorennen",
-  party: "Ein großes, fröhliches Fest",
-  flowers: "Blumen öffnen sich",
-  sleep: "Jemand schläft ein"
 },
 moods: {
   calm: "Ruhig werden",
