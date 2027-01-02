@@ -93,7 +93,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+const OWN = { key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], fade: true, onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
 function load(raw) {
   const { age = null, age2 = null, ...rest } = raw || {}; // versions 36 and 37 had one or two ages
   const kids = rest.kids || [age, age2].filter(a => a !== null).map((a, i) => ({ id: i + 1, age: a, here: true }));
@@ -1243,16 +1243,36 @@ function calmFilter() {
 function applyCalm() {
   page.classList.toggle('calm', S.calm);
   page.classList.toggle('calm-screen', S.calm && S.calmSet.screen);
-  page.style.setProperty('--calm', calmFilter());
+  page.classList.toggle('fading', fading());
+  page.style.setProperty('--calm', [...(S.calm ? [calmFilter()] : []), ...(fading() ? ['brightness(' + (1 - 0.75 * fadePart()).toFixed(3) + ')'] : [])].join(' ') || 'none');
 }
-let changedPlayer = false; // YouTube's own speed and sound are left alone until calm mode changes them
+// YouTube's own speed and sound are left alone until calm mode or a fade-out changes them. YouTube can remember the
+// sound, so this is saved: if the app is closed during a fade-out, the next video still starts at full sound.
+let changedPlayer = store.get('player') === true;
 function calmPlayer() {
   applyCalm();
-  if (!playerReady || (!S.calm && !changedPlayer)) return;
+  const change = S.calm || fading();
+  if (!playerReady || (!change && !changedPlayer)) return;
   if (player.setPlaybackRate) player.setPlaybackRate(S.calm ? S.calmSet.speed : 1);
-  if (player.setVolume) player.setVolume(S.calm ? S.calmSet.volume : 100);
-  changedPlayer = S.calm;
+  const full = S.calm ? S.calmSet.volume : 100;
+  if (player.setVolume) player.setVolume(Math.round(fading() ? full * fadeVolume() : full));
+  if (change !== changedPlayer) store.set('player', changedPlayer = change);
 }
+
+// Lullabies fade out over their whole length: the sound gets softer and the picture darker, little by little.
+// The next lullaby comes in softly and is never louder than half, so that it doesn't wake the child.
+let softly = false; // this lullaby started by itself after another one
+const fading = () => !!now && !!queue.keepPlaying && S.fade;
+const fadePart = () => now && now.time && playerReady && player.getCurrentTime ? Math.min(1, Math.max(0, player.getCurrentTime() / now.time)) : 0;
+const fadeVolume = () => (1 - fadePart()) ** 1.5 * (softly ? 0.5 * Math.min(1, player.getCurrentTime() / 15) : 1);
+setInterval(() => { if (fading() && playerReady && player.getPlayerState() === 1) calmPlayer(); }, 1000);
+function drawFade() {
+  $('#fade-row').hidden = !(now && queue.keepPlaying);
+  $('#fade').checked = S.fade;
+  $('#fade-row small').textContent = isIos ? 'The picture gets darker until the end. On iPhone and iPad, lower the sound with the side buttons.' : 'The sound gets softer and the picture darker, from the start to the end.';
+}
+$('#fade').addEventListener('change', () => { S.fade = $('#fade').checked; save(); calmPlayer(); });
+
 // Instead of YouTube's own suggestions after a video.
 function theEnd(on) {
   $('#ended').hidden = !on;
@@ -1262,12 +1282,14 @@ $('#again').addEventListener('click', () => { if (now) play(now, queue); });
 $('#another').addEventListener('click', () => history.back());
 
 let kidsVideo = null; // the last video opened by the children, and where it stopped
-function play(v, list, at) {
+function play(v, list, at, next) {
   if (stopReason()) { show('timeup'); return; }
   const first = $('#watch').hidden;
   theEnd(false);
   now = v;
   queue = list;
+  softly = !!next;
+  drawFade();
   if (!unlocked) kidsVideo = { v, list, at: at || 0 };
   if (playerReady) player.loadVideoById(v.id, at || 0); // first, so the video starts while the page is drawn
   if (first) go('watch');
@@ -1280,7 +1302,8 @@ function play(v, list, at) {
 function skip(around) {
   const i = queue.indexOf(now);
   const n = queue[i + 1] || (around && queue[0]); // lullabies start over after the last one
-  if (n) play(n, queue);
+  if (!n) return;
+  play(n, queue, 0, true);
 }
 function keepPlace() {
   if (now && playerReady && kidsVideo && kidsVideo.v === now && player.getCurrentTime) kidsVideo.at = Math.max(0, Math.floor(player.getCurrentTime()) - 2);

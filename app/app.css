@@ -200,7 +200,10 @@ p { margin: 0 0 12px; }
 .steps .past { background: #8fd3a8; }
 
 /* calm mode */
-html.calm .frame iframe { filter: var(--calm); }
+html.calm .frame iframe, html.fading .frame iframe { filter: var(--calm); }
+html.fading .frame iframe { transition: filter 1s linear; }
+#fade-row { padding: 0 16px; margin-top: 10px; border-top: 1px solid var(--line); }
+#fade-row label { border-bottom: 0; }
 html.calm-screen #watch { background: #17191c; color: #c9ccd1; }
 html.calm-screen #watch .stage { background: #17191c; color: #e4e6e9; }
 html.calm-screen #watch .stagebar .back, html.calm-screen #watch .stagebar .icon { color: #e4e6e9; }
