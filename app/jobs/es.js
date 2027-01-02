@@ -243,6 +243,72 @@ jobs: {
     ask: "¿Qué le preguntarías a un explorador?",
     look: "¿Qué se hace antes de hablar por el micrófono?",
     act: "Usa una cuchara como micrófono. Haz cinco preguntas a alguien de casa: quién, qué, dónde, cuándo y por qué. Luego cuenta la noticia a toda la familia."
+  },
+  racer: {
+    name: "Piloto de carreras",
+    ask: "¿Cómo se toma una curva a gran velocidad?",
+    look: "¿Qué protege al piloto? Encuentra dos cosas.",
+    act: "Haz una pista en el suelo con calcetines. Empuja un coche de juguete por las curvas sin tocar ninguno. Da tres vueltas: ¿cuál sale mejor?"
+  },
+  conductor: {
+    name: "Director de orquesta",
+    ask: "¿Cómo sabe toda una orquesta cuándo empezar?",
+    look: "Mira las dos manos. ¿Qué hace cada una?",
+    act: "Pon una canción que te guste y usa un lápiz como batuta. Muestra con las manos rápido, lento, fuerte y suave. Luego alguien canta solo como tú indiques."
+  },
+  musician: {
+    name: "Músico de orquesta",
+    ask: "¿Cómo tocan tantos músicos juntos sin liarse?",
+    look: "¿Adónde miran los músicos cuando tocan?",
+    act: "Haz un instrumento: arroz en un bote cerrado o gomas alrededor de una caja. Marca un ritmo y pide a alguien que lo repita. Luego tocad juntos."
+  },
+  director: {
+    name: "Director de cine",
+    ask: "¿Cómo se convierte una historia en película?",
+    look: "¿Quién ayuda al director? Encuentra a dos personas.",
+    act: "Haz un marco con los dedos y mira por él. Con tres juguetes, representa una escena de tres maneras: alegre, de miedo y divertida. Di «¡Acción!» y «¡Corten!»."
+  },
+  interior: {
+    name: "Diseñador de interiores",
+    ask: "¿Cómo puede parecer más grande una habitación pequeña?",
+    look: "¿Qué se elige primero: los colores, los muebles o la luz?",
+    act: "Dibuja tu cuarto visto desde arriba, con la cama, la puerta y la ventana. Recorta los muebles en papel y prueba tres maneras de colocarlos. ¿Cuál te gusta más?"
+  },
+  researcher: {
+    name: "Investigador",
+    ask: "¿Qué hace un investigador cuando nadie sabe la respuesta?",
+    look: "¿Qué instrumento le ayuda a ver o a medir?",
+    act: "Haz una pregunta: ¿qué se derrite antes, un cubito de hielo en un plato o dentro de un calcetín? Di primero qué crees. Luego pruébalo y dibuja lo que pasó."
+  },
+  chemist: {
+    name: "Químico",
+    ask: "¿Qué pasa cuando se mezclan dos cosas?",
+    look: "¿Qué se pone el químico para protegerse?",
+    act: "Con un adulto, pon una cucharada de bicarbonato en un vaso y el vaso en el fregadero. Echa vinagre despacio. ¿Qué ves y qué oyes?"
+  },
+  paleontologist: {
+    name: "Paleontólogo",
+    ask: "¿Cómo sabemos qué aspecto tenían los dinosaurios?",
+    look: "¿Con qué se limpia un hueso sin romperlo?",
+    act: "Pide a alguien que esconda juguetes pequeños en un bol con arroz seco o harina. Descúbrelos despacio con un pincel y una cuchara. Dibuja cada hallazgo y ponle un nombre."
+  },
+  farmer: {
+    name: "Granjero",
+    ask: "¿Qué hace un granjero antes de que te despiertes?",
+    look: "¿De quién o de qué cuida el granjero? Encuentra tres.",
+    act: "Pon alubias secas sobre algodón mojado en un vaso, junto a la ventana. Añade unas gotas de agua cada día y dibuja cómo crecen."
+  },
+  meteorologist: {
+    name: "Meteorólogo",
+    ask: "¿Cómo sabemos hoy si mañana lloverá?",
+    look: "Encuentra un instrumento que mida el tiempo.",
+    act: "Mira el cielo y dibuja las nubes. Di qué tiempo hará mañana y apúntalo. Presenta el pronóstico y mañana comprueba si acertaste."
+  },
+  biologist: {
+    name: "Biólogo",
+    ask: "¿Cómo estudia un biólogo algo muy pequeño?",
+    look: "¿Qué ser vivo observa el biólogo, y cómo?",
+    act: "Busca una hoja y mírala de cerca dos minutos. Pon un papel encima y frota con un lápiz hasta que aparezcan sus líneas. Escribe tres cosas que has notado."
   }
 }
 };

@@ -777,7 +777,7 @@ text: {
 "Which language?": "Melyik nyelven?",
 "Choose a job and see what it is like.": "Válassz egy szakmát, és nézd meg, milyen!",
 "The jobs, without their videos. Good when there is time to play.": "A szakmák, videók nélkül. Jól jön, amikor van idő játszani.",
-"40 jobs. For each one your child watches a short video with a clue in mind and gets an idea to try at home.": "40 szakma. Mindegyikhez a gyerek megnéz egy rövid videót egy nyomot keresve, és kap egy ötletet, amit otthon kipróbálhat.",
+"51 jobs. For each one your child watches a short video with a clue in mind and gets an idea to try at home.": "51 szakma. Mindegyikhez a gyerek megnéz egy rövid videót egy nyomot keresve, és kap egy ötletet, amit otthon kipróbálhat.",
 "Without videos: only the questions and the activities. When this is off, being grounded closes the page too.": "Videók nélkül: csak a kérdések és a feladatok. Ha ki van kapcsolva, a videótilalom ezt az oldalt is bezárja.",
 "🎭 Opera": "🎭 Opera",
 "🎼 Symphony": "🎼 Szimfónia",
@@ -789,6 +789,7 @@ text: {
 "🧒 For children": "🧒 Gyerekeknek",
 "from {0} years": "{0} éves kortól",
 "Operas, symphonies, ballets and the 25 instruments of the orchestra, with a search and filters.": "Operák, szimfóniák, balettek és a zenekar 25 hangszere, kereséssel és szűrőkkel.",
+"Hello! We are…": "Szia! Mi vagyunk…",
 
 // Hobbies
 "Drawing and painting": "Rajzolás és festés",

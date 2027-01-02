@@ -243,6 +243,72 @@ jobs: {
     ask: "Mit kérdeznél egy felfedezőtől?",
     look: "Mit csinál a riporter, mielőtt a mikrofonba beszél?",
     act: "A mikrofonod egy kanál. Kérdezz ötöt valakitől otthon: ki, mit, hol, mikor, miért? Aztán mondd el a hírt az egész családnak!"
+  },
+  racer: {
+    name: "Autóversenyző",
+    ask: "Hogyan lehet nagy sebességgel bevenni egy kanyart?",
+    look: "Mi védi a versenyzőt? Keress két dolgot.",
+    act: "Rakj ki zoknikból versenypályát a padlón. Tolj végig egy kisautót a kanyarokon úgy, hogy egy zoknihoz se érjen. Menj három kört: melyik sikerült a legjobban?"
+  },
+  conductor: {
+    name: "Karmester",
+    ask: "Honnan tudja egy egész zenekar, hogy mikor kezdjen?",
+    look: "Figyeld mindkét kezét. Melyik mit csinál?",
+    act: "Kapcsolj be egy dalt, amit szeretsz, és fogj egy ceruzát karmesteri pálcának. Mutasd a kezeddel: gyors, lassú, hangos, halk. Aztán valaki énekeljen úgy, ahogy mutatod."
+  },
+  musician: {
+    name: "Zenekari zenész",
+    ask: "Hogyan játszik együtt ennyi zenész keveredés nélkül?",
+    look: "Hová néznek a zenészek játék közben?",
+    act: "Készíts hangszert: rizs egy lezárt üvegben vagy gumik egy doboz körül. Kopogj egy ritmust, és kérj meg valakit, hogy ismételje el. Aztán játsszatok együtt."
+  },
+  director: {
+    name: "Filmrendező",
+    ask: "Hogyan lesz egy történetből film?",
+    look: "Ki segít a rendezőnek? Keress két embert.",
+    act: "Csinálj keretet az ujjaidból, és nézz át rajta. Három játékkal játssz el egy jelenetet háromféleképpen: vidáman, ijesztően, viccesen. Mondd: „Felvétel!” és „Ennyi!”."
+  },
+  interior: {
+    name: "Lakberendező",
+    ask: "Hogyan tűnhet nagyobbnak egy kis szoba?",
+    look: "Mit választanak ki először: a színeket, a bútorokat vagy a fényt?",
+    act: "Rajzold le a szobádat felülről, az ággyal, az ajtóval és az ablakkal. Vágd ki a bútorokat papírból, és próbálj ki három elrendezést. Melyik tetszik a legjobban?"
+  },
+  researcher: {
+    name: "Kutató",
+    ask: "Mit tesz egy kutató, ha senki sem tudja a választ?",
+    look: "Melyik eszköz segít neki látni vagy mérni?",
+    act: "Tegyél fel egy kérdést: mi olvad el gyorsabban, egy jégkocka a tányéron vagy egy zokniban? Először mondd el, mit gondolsz. Aztán próbáld ki, és rajzold le, mi történt."
+  },
+  chemist: {
+    name: "Vegyész",
+    ask: "Mi történik, ha két anyagot összekeverünk?",
+    look: "Mit visel a vegyész, hogy biztonságban legyen?",
+    act: "Egy felnőttel tegyél egy kanál szódabikarbónát egy pohárba, a poharat pedig a mosogatóba. Önts rá lassan ecetet. Mit látsz, és mit hallasz?"
+  },
+  paleontologist: {
+    name: "Őslénykutató",
+    ask: "Honnan tudjuk, hogyan néztek ki a dinoszauruszok?",
+    look: "Mivel tisztítanak meg egy csontot úgy, hogy ne törjön el?",
+    act: "Kérj meg valakit, hogy rejtsen el kis játékokat egy tál száraz rizsben vagy lisztben. Ecsettel és kanállal lassan tárd fel őket. Rajzold le mindegyik leletet, és adj neki nevet."
+  },
+  farmer: {
+    name: "Gazda",
+    ask: "Mit csinál egy gazda, mielőtt te felébredsz?",
+    look: "Kiről vagy miről gondoskodik a gazda? Keress hármat.",
+    act: "Tegyél száraz babszemeket vizes vattára egy pohárba, az ablak mellé. Adj hozzá minden nap pár csepp vizet, és rajzold le, hogyan nőnek."
+  },
+  meteorologist: {
+    name: "Meteorológus",
+    ask: "Honnan tudjuk ma, hogy holnap esni fog-e?",
+    look: "Keress egy eszközt, amely az időjárást méri.",
+    act: "Nézd meg az eget, és rajzold le a felhőket. Mondd meg, milyen idő lesz holnap, és írd fel. Mondd el az előrejelzést, holnap pedig nézd meg, igazad volt-e."
+  },
+  biologist: {
+    name: "Biológus",
+    ask: "Hogyan vizsgál egy biológus valami nagyon kicsit?",
+    look: "Melyik élőlényt figyeli a biológus, és hogyan?",
+    act: "Keress egy levelet, és nézd meg közelről két percig. Tegyél rá papírt, és satírozd ceruzával, amíg megjelennek a vonalai. Írj le három dolgot, amit észrevettél."
   }
 }
 };

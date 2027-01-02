@@ -61,10 +61,10 @@ A video is shown to children when all of these are true. A video picked by a par
 
 ### For children
 
-- **Which language?** A row of buttons on Home chooses the language of the videos: 🌍 All, English, Română, Italiano, Español, Deutsch, Français and Magyar. All languages is chosen at first. A second tap on the chosen one takes it back. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
+- **Which language?** A row of buttons on **For your age** and the tabs after it, such as cartoons and channels, chooses the language of the videos: 🌍 All, English, Română, Italiano, Español, Deutsch, Français and Magyar. All languages is chosen at first. A second tap on the chosen one takes it back. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
-- **When I grow up…:** videos about 40 jobs, [described below](#when-i-grow-up).
+- **When I grow up…:** videos about 51 jobs, [described below](#when-i-grow-up).
 - **Classical music:** operas, symphonies, ballets and the instruments of the orchestra, [described below](#classical-music).
 - **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** a box on Home, under the age on phones. By name, filtered like everything else. Recent searches are kept on the device.
@@ -74,7 +74,7 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Age on Home:** a yellow label next to the app's name shows the age the videos are chosen for, or "All ages". A tap leads to the parents' page, behind the PIN.
 - **Under 3:** the questions about feelings and hobbies are left out when only children under 3 are watching. So are the stars, the prize and the last 7 days, on Home and on the end screen.
 - **Age next to videos:** a small yellow label shows the ages a video suits, when the app can tell.
-- **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list. Instruments such as the piano or the guitar bring cartoons and songs with them; tutorials and lessons are left out.
+- **What do you like?** The child chooses up to 5 of 172 hobbies, from dinosaurs and LEGO to chess and ballet. The question stands under the videos on **Picked for you**, or on the first tab when a parent picked none. Home then opens with videos about them. **Clear** takes them all out at once, and **Undo** brings them back. A hobby that matches one of the parents' hidden words disappears from the list. Instruments such as the piano or the guitar bring cartoons and songs with them; tutorials and lessons are left out.
 - **How are you feeling?** Nine faces in one row, each with fitting videos. A second tap takes the choice back:
 
 | Face | What it shows |
@@ -201,7 +201,7 @@ A page where children look at jobs, for ages 6 to 9. It is the second button on 
 
 **All jobs** goes back to the list.
 
-The 40 jobs are in 8 groups, starting with Health and rescue. The app keeps no record of what a child did here.
+The 51 jobs are in 8 groups, starting with Health and rescue. The app keeps no record of what a child did here.
 
 All texts are in the seven languages of the app.
 
@@ -215,7 +215,7 @@ Videos here count toward the viewing time and follow calm mode. They were chosen
 
 #### How the videos were chosen
 
-There are 246 videos for 40 jobs: 40 in English, 38 in German, 37 in Spanish, 36 in French, 35 in Italian, 31 in Hungarian and 29 in Romanian. The average length is 4:24. Where a language has no good video, only the English one is shown.
+There are 312 videos for 51 jobs: 51 in English, 48 in German, 47 in French, 45 in Spanish, 45 in Italian, 41 in Hungarian and 35 in Romanian. The average length is 4:21. Where a language has no good video, only the English one is shown.
 
 Each video got a score from 1 to 10:
 
@@ -229,7 +229,7 @@ Each video got a score from 1 to 10:
 
 Shorts, videos made with AI, violent pictures, clickbait and videos that can't play outside YouTube were left out. One video is 17 seconds over the limit of 10 minutes.
 
-**What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end or listened to what is said in it. 98 of them are marked 👀, mostly because they were made for adults or teenagers, are news reports or got a low score. The whole list, with scores and reasons, is in [docs/today-i-am-videos.csv](docs/today-i-am-videos.csv), in Romanian.
+**What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 8 to 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end or listened to what is said in it. 134 of them are marked 👀, mostly because they were made for adults or teenagers, are news reports or got a low score. The whole list, with scores and reasons, is in [docs/today-i-am-videos.csv](docs/today-i-am-videos.csv), in Romanian.
 
 #### Changing a job
 
@@ -237,7 +237,7 @@ Shorts, videos made with AI, violent pictures, clickbait and videos that can't p
 - **Texts:** `app/jobs/`, one file for each language.
 - **Groups:** the order of the groups is `WORLDS` in `app/app.js`.
 
-Then raise the `v=` numbers in `app/index.html`. The list of jobs started from the Romanian classification of occupations (COR); `cor` is its code.
+Then raise the `v=` numbers in `app/index.html`. The list of jobs started from the Romanian classification of occupations (COR); `cor` is its code, with the closest name for the jobs added later. Researcher and paleontologist have no code, because no exact name was found.
 
 ### Classical music
 
@@ -246,9 +246,10 @@ For ages 6 to 9. It is the third button on Home, **🎻 Classical music**. The p
 - **Search:** by name, composer, orchestra or theater, in the language of the app or in English. It looks only through the music of this page, so it uses no YouTube search. It disappears when searching by children is turned off.
 - **Opera, Symphony, Ballet:** 19 operas, 25 works for orchestra and 19 ballets. **All** also has five short pieces.
 - **Choose an instrument:** a list of 25 instruments with photos, in 5 families. The chosen one introduces itself, asks a question and has up to three videos: how it is played, children playing it, and a concert.
+- **Orchestra:** first in the same list. It shows only videos where the whole orchestra is seen, and works together with Opera, Symphony and Ballet.
 - **Music for a feeling:** 6 feelings, such as becoming calm or laughing.
 
-One filter works at a time. A second tap on what is chosen takes it back.
+Apart from Orchestra, one filter works at a time. A second tap on what is chosen takes it back.
 
 **The order.** Works with a video made for children come first, then those most recommended for children, then those played by the best orchestras and opera houses, in the order of two lists of 25. With your children's ages set, works for older children come last, under **For when you are older**. 🏛️ shows an orchestra or theater from the lists.
 
@@ -262,7 +263,7 @@ The videos follow the same rules as those in **When I grow up…**: they count t
 
 #### How the videos and photos were chosen
 
-There are 138 videos. Those that explain an instrument or tell a story are in English; the others are mostly music, and operas are sung in their own language. For each work the official channel of an orchestra or theater from the lists was preferred. Many are short clips that show a part of the work, not all of it.
+There are 151 videos. Those that explain an instrument or tell a story are in English; the others are mostly music, and operas are sung in their own language. For each work the official channel of an orchestra or theater from the lists was preferred. Many are short clips that show a part of the work, not all of it.
 
 **What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 8 to 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end. Videos that looked made with AI and copies of other people's videos were left out. Two works from the lists are missing: the opera *Alice in Wonderland* by Unsuk Chin, whose clip looks frightening, and the ballet *Snow White* by Preljocaj, which has no good clip for children. The gong and the celesta have no video with children. Most woodwinds share one video of a children's orchestra, and some brass and percussion instruments share a school's.
 
@@ -270,7 +271,7 @@ The photos come from Wikimedia Commons, with their authors and licences in [docs
 
 #### Changing the page
 
-- **Works, instruments, videos and photos:** `app/music.js`. `rank` is the place of the orchestra or theater in its list, and `kids` a video made for children.
+- **Works, instruments, videos and photos:** `app/music.js`. `rank` is the place of the orchestra or theater in its list, and `kids` a video made for children. `whole` has the videos for **Orchestra**.
 - **Texts:** `app/music/`, one file for each language.
 
 Then raise the `v=` numbers in `app/index.html`.

@@ -777,7 +777,7 @@ text: {
 "Which language?": "¿En qué idioma?",
 "Choose a job and see what it is like.": "Elige un oficio y mira cómo es.",
 "The jobs, without their videos. Good when there is time to play.": "Los oficios, sin los vídeos. Bueno cuando hay tiempo para jugar.",
-"40 jobs. For each one your child watches a short video with a clue in mind and gets an idea to try at home.": "40 oficios. En cada uno, tu hijo ve un vídeo corto buscando una pista y recibe una idea para probar en casa.",
+"51 jobs. For each one your child watches a short video with a clue in mind and gets an idea to try at home.": "51 oficios. En cada uno, tu hijo ve un vídeo corto buscando una pista y recibe una idea para probar en casa.",
 "Without videos: only the questions and the activities. When this is off, being grounded closes the page too.": "Sin vídeos: solo las preguntas y las actividades. Si está apagado, el castigo cierra también esta página.",
 "🎭 Opera": "🎭 Ópera",
 "🎼 Symphony": "🎼 Sinfonía",
@@ -789,6 +789,7 @@ text: {
 "🧒 For children": "🧒 Para niños",
 "from {0} years": "desde {0} años",
 "Operas, symphonies, ballets and the 25 instruments of the orchestra, with a search and filters.": "Óperas, sinfonías, ballets y los 25 instrumentos de la orquesta, con búsqueda y filtros.",
+"Hello! We are…": "¡Hola! Somos…",
 
 // Hobbies
 "Drawing and painting": "Dibujo y pintura",

@@ -360,7 +360,11 @@ const visible = list => list.videos.filter(v => v.ok && !why(v) && spoken(v));
 
 // Children tap a language on Home and see only videos in that language. A second tap takes it back. '' is all languages.
 // With all languages, searches are in Romanian, or in the language of the app when it is another one.
-const speech = () => S.watch || (['en', 'ro'].includes(S.lang) ? '' : S.lang);
+// The row stands on "For your age" and the tabs after it. On the ones before it the choice doesn't count, so no list is cut short without a reason in sight.
+const beforeAge = t => !!t && (!!t.picks || t.q === 'mood:quiet' || (t === LULLABIES && hasBaby()));
+const watching = () => topic >= 0 && beforeAge(topics()[topic]) ? '' : S.watch;
+const speechFor = code => code || (['en', 'ro'].includes(S.lang) ? '' : S.lang);
+const speech = () => speechFor(watching());
 const languageCode = name => Object.keys(LANGUAGES).find(c => LANGUAGES[c].name === name) || (name ? 'other' : '');
 // The searches above are written once. lang/xx.js has them in the other languages.
 async function inLanguage(q, code) {
@@ -404,9 +408,10 @@ function guessLanguage(v) {
   if (found[0][1] > found[1][1]) return found[0][0];
   return code(String(v.text || '').toLowerCase().split('-')[0]);
 }
-const spoken = v => !S.watch || ['', '*', S.watch].includes(languageOf(v));
+const spoken = v => !watching() || ['', '*', watching()].includes(languageOf(v));
 const speaks = c => !S.watch || c.mine || languageCode(c.lang) === S.watch;
 function drawTongues() {
+  $('#tongues').hidden = topic >= 0 && beforeAge(topics()[topic]);
   $('#hellos').replaceChildren(...['', ...Object.keys(LANGUAGES)].map(code => {
     const l = LANGUAGES[code];
     const b = el('button', { onclick: () => setWatch(S.watch === code ? '' : code), ...(l ? { textContent: l.own, lang: code, translate: false } : { textContent: '🌍 All' }) });
@@ -571,7 +576,10 @@ const plain = t => t.q && !t.mood && !t.likes && !t.own; // topics that are an o
 function drawLikes() {
   const on = topic >= 0 && topics()[topic];
   const chosen = likes();
-  $('#ask-likes').hidden = !on || !!on.directory || !!on.mood || !!chosen.length || onlyBabies();
+  // The question about hobbies stands under the videos picked by a parent. Without them, on the tab that Home opens with.
+  $('#ask-likes').hidden = !on || !!chosen.length || onlyBabies() || !(S.picks.length ? on.picks : topic === firstTopic());
+  const before = on && on.picks ? $('#list') : $('#moods');
+  if (before.nextElementSibling !== $('#ask-likes')) before.after($('#ask-likes'));
   $('#my-likes').hidden = !(on && on.likes);
   $('#themes-row').hidden = !(on && on.docs);
   if (on && on.docs) drawDocs();
@@ -894,7 +902,7 @@ function ageChannels(child) {
 
 // A parent checks the channels; until then the Romanian and English ones are checked, and those in the language
 // of the app or of the language chosen on Home.
-const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang) || (!!speech() && languageCode(c.lang) === speech());
+const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang) || (!!speechFor(S.watch) && languageCode(c.lang) === speechFor(S.watch));
 const isChristian = c => c.cat === 'Christian';
 // Why a listed channel and its videos are left out, or ''.
 const onlyChristian = () => S.christian && S.christianOnly;
@@ -1153,8 +1161,9 @@ async function drawJobs(state) {
 }
 const own = (tag, text, props) => el(tag, { textContent: text, translate: false, ...props }); // already in the right language
 const picture = (text, className) => el('span', { textContent: text, ariaHidden: 'true', className: className || '' });
+const breaks = name => name.replace(/([/-])/g, '$1\u200b'); // a long name may go on the next line after / or -
 function jobTile(j, className = 'hobby') {
-  const b = el('button', { className, onclick: () => openJobs(j.id) }, picture(j.icon), own('b', jobText(j.id).name.replace(/([/-])/g, '$1\u200b')));
+  const b = el('button', { className, onclick: () => openJobs(j.id) }, picture(j.icon), own('b', breaks(jobText(j.id).name)));
   b.dataset.job = j.id;
   b.dataset.world = j.world;
   return b;
@@ -1171,7 +1180,7 @@ async function drawJob(box, j, t) {
   const act = clueBox(t.act, 'Try it at home', '✋');
   act.id = 'job-act';
   act.lastChild.append(el('small', { textContent: 'Ask a grown-up if you need help.' }));
-  box.replaceChildren(el('div', { className: 'job-badge' }, picture(j.icon), el('div', {}, el('p', { textContent: 'When I grow up…' }), own('h1', t.name))),
+  box.replaceChildren(el('div', { className: 'job-badge' }, picture(j.icon), el('div', {}, el('p', { textContent: 'When I grow up…' }), own('h1', breaks(t.name)))),
     own('h2', t.ask), el('p', { textContent: 'What do you think? Say it out loud, then find out.' }), clueBox(t.look), place, act, el('button', { className: 'wide', textContent: 'All jobs', onclick: () => history.back() }));
   const only = text => place.replaceChildren(el('p', { textContent: text }));
   if (stopReason() === 'off') { only('Videos are resting now. Talk about the question with someone, then go on.'); return; }
@@ -1248,6 +1257,7 @@ const FAMILIES = ['strings', 'woodwind', 'brass', 'percussion', 'keys'];
 const instrument = id => MU().instruments.find(x => x.id === id);
 
 // at: 'kind', 'instrument' or 'moods', with the id of the one that is chosen, 'find' with the words, or '' for all the music.
+// 'orchestra' goes together with a kind: its id is 'opera', 'symphony', 'ballet' or '' for all of them.
 function openMusic(at = '', id = '') {
   const from = VIEWS.find(v => !$('#' + v).hidden);
   if (from in places) places[from] = scrollY;
@@ -1260,9 +1270,10 @@ function openMusic(at = '', id = '') {
 // A second tap on what is chosen takes it back. Back leaves the page, it does not go through the filters again.
 function filterMusic(at, id) {
   const now = history.state, same = now.at === at && now.id === id;
-  history.replaceState({ v: 'music', at: same ? '' : at, id: same ? '' : id }, '');
+  history.replaceState({ v: 'music', at: same && at !== 'orchestra' ? '' : at, id: same ? '' : id }, '');
   drawMusic(history.state);
 }
+const playOrchestra = on => { const now = history.state; history.replaceState({ v: 'music', at: on ? 'orchestra' : now.id ? 'kind' : '', id: now.at === 'kind' || now.at === 'orchestra' ? now.id : '' }, ''); drawMusic(history.state); };
 let musicNow = null; // so that a late answer from YouTube is not drawn under another filter
 async function drawMusic(state) {
   const box = $('#hall');
@@ -1273,18 +1284,18 @@ async function drawMusic(state) {
   }
   musicNow = state;
   box.lang = musicLanguage();
-  const x = state.at === 'instrument' && instrument(state.id), mood = state.at === 'moods' && !noVideos() && MU().moods.find(m => m.id === state.id);
+  const all = state.at === 'orchestra', x = all ? MU().orchestra : state.at === 'instrument' && instrument(state.id), mood = state.at === 'moods' && !noVideos() && MU().moods.find(m => m.id === state.id);
   const row = $('#music-moods'), left = row ? row.scrollLeft : 0, place = el('div', { id: 'music-found' });
   box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'Classical music' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
     ...(noVideos() ? [] : [...(S.search ? [musicSearch(state)] : []), kindRow(state)]), instrumentList(x), ...(noVideos() ? [] : [el('h2', { textContent: 'Music for a feeling' }), moodRow(mood)]), place);
   if ($('#music-moods')) $('#music-moods').scrollLeft = left;
-  await (x ? drawInstrument(place, x) : drawPieces(place, state, mood));
+  await (all ? drawOrchestra(place, state) : x ? drawInstrument(place, x) : drawPieces(place, state, mood));
 }
 const pressed = (b, on) => { b.setAttribute('aria-pressed', String(on)); return b; };
 const MUSIC_KINDS = [['', '🎵 All'], ['opera', '🎭 Opera'], ['symphony', '🎼 Symphony'], ['ballet', '🩰 Ballet']];
 function kindRow(state) {
   const row = el('div', { id: 'music-kinds', className: 'chipbar' }, ...MUSIC_KINDS.map(([id, text]) => {
-    const b = pressed(el('button', { textContent: text, onclick: () => id ? filterMusic('kind', id) : filterMusic('', '') }), id ? state.at === 'kind' && state.id === id : !state.at);
+    const b = pressed(el('button', { textContent: text, onclick: () => filterMusic(state.at === 'orchestra' ? 'orchestra' : id ? 'kind' : '', id) }), ['', 'kind', 'orchestra'].includes(state.at) && state.id === id);
     b.dataset.kind = id;
     return b;
   }));
@@ -1328,14 +1339,15 @@ function moodRow(mood) {
 // The list of instruments. A select can't show photos, so this is a button that opens a list of buttons.
 function instrumentList(x) {
   const t = MT();
+  const row = o => {
+    const b = el('button', { onclick: () => o === MU().orchestra ? playOrchestra(o !== x) : filterMusic('instrument', o.id) }, photo(o, 330), own('b', t.instruments[o.id].name));
+    b.setAttribute('aria-pressed', String(o === x));
+    b.dataset.instrument = o.id;
+    return b;
+  };
   const open = el('button', { id: 'pick-instrument', onclick: () => turn(list.hidden) }, x ? photo(x, 330) : picture('🎻', 'photo'), x ? own('b', t.instruments[x.id].name) : el('b', { textContent: 'Choose an instrument' }));
-  const list = el('div', { id: 'instruments', hidden: true }, ...FAMILIES.map(f => {
-    const group = el('div', {}, own('p', t.families[f]), ...MU().instruments.filter(o => o.family === f).map(o => {
-      const b = el('button', { onclick: () => filterMusic('instrument', o.id) }, photo(o, 330), own('b', t.instruments[o.id].name));
-      b.setAttribute('aria-pressed', String(o === x));
-      b.dataset.instrument = o.id;
-      return b;
-    }));
+  const list = el('div', { id: 'instruments', hidden: true }, row(MU().orchestra), ...FAMILIES.map(f => {
+    const group = el('div', {}, own('p', t.families[f]), ...MU().instruments.filter(o => o.family === f).map(row));
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', t.families[f]);
     return group;
@@ -1378,14 +1390,21 @@ function musicCard(w, name, first) {
   return c;
 }
 
+// All the instruments together: music where the whole orchestra is seen, of the chosen kind.
+function drawOrchestra(box, state) {
+  const x = MU().orchestra, t = MT().instruments[x.id], place = el('div', {});
+  box.replaceChildren(el('div', { className: 'who wide-photo' }, photo(x, 960), el('p', { textContent: 'Hello! We are…' }), own('h2', t.name)), own('p', t.about, { className: 'job-say' }),
+    place, el('details', { className: 'think' }, el('summary', {}, picture('💭'), own('span', t.ask)), own('p', t.fact)), credit(x));
+  return drawPieces(place, state);
+}
+const credit = x => el('p', { className: 'small', translate: false, textContent: '📷 ' + x.photo.by + ', ' + x.photo.licence + ', Wikimedia Commons' });
 function drawInstrument(box, x) {
   const t = MT().instruments[x.id], place = el('div', { className: 'job-videos' });
   const badge = el('div', { className: 'who' }, photo(x, 500), el('p', { textContent: 'Hello! I am…' }), own('h2', t.name), own('span', MT().families[x.family], { className: 'tag' }));
   badge.dataset.family = x.family;
   box.className = 'one';
   box.replaceChildren(badge, own('p', t.about, { className: 'job-say' }), place,
-    el('details', { className: 'think' }, el('summary', {}, picture('💭'), own('span', t.ask)), own('p', t.fact)),
-    el('p', { className: 'small', translate: false, textContent: '📷 ' + x.photo.by + ', ' + x.photo.licence + ', Wikimedia Commons' }));
+    el('details', { className: 'think' }, el('summary', {}, picture('💭'), own('span', t.ask)), own('p', t.fact)), credit(x));
   const kinds = { meet: '👀 How do you play me?', kids: '🧒 Kids like you', stage: '🎼 On the big stage' };
   const tip = { tip: t.riddle, tipName: t.name, tipFace: '🎵' };
   return musicVideos(place, Object.entries(x.videos).map(([name, v]) => ({ id: v, name, kind: kinds[name], ...(name === 'kids' ? {} : tip) })));
@@ -1394,13 +1413,13 @@ function drawInstrument(box, x) {
 // then the best orchestras and opera houses, in the order of their lists.
 function piecesFor(state, mood) {
   const all = MU().pieces.filter(x => !parentWords().text(MT().pieces[x.id].name)), at = new Map(MU().pieces.map((x, i) => [x.id, i]));
-  let list = mood ? all.filter(x => mood.pieces.includes(x.id)) : state.at === 'kind' ? all.filter(x => x.kind === state.id) : all;
+  let list = mood ? all.filter(x => mood.pieces.includes(x.id)) : state.at === 'kind' ? all.filter(x => x.kind === state.id) : state.at === 'orchestra' ? all.filter(x => x.whole && (!state.id || x.kind === state.id)) : all;
   if (state.at === 'find') {
     const words = FD.normalize(state.id).split(' ').filter(Boolean);
     const kinds = { opera: 'opera ' + tr('🎭 Opera'), symphony: 'symphony orchestra ' + tr('🎼 Symphony'), ballet: 'ballet ' + tr('🩰 Ballet'), piece: '' };
     list = all.filter(x => { const t = FD.normalize([MT().pieces[x.id].name, composer(x), x.by, x.artist, x.also, kinds[x.kind]].filter(Boolean).join(' ')); return words.every(w => t.includes(w)); });
   }
-  const order = x => [x.kids ? 0 : 1, 3 - x.stars, x.rank ? 0 : 1, x.rank || 0, at.get(x.id)];
+  const order = x => state.at === 'orchestra' ? [3 - x.stars, x.whole[0][2] || 99, at.get(x.id)] : [x.kids ? 0 : 1, 3 - x.stars, x.rank || 99, at.get(x.id)];
   return list.sort((a, b) => { const p = order(a), q = order(b), i = p.findIndex((n, k) => n !== q[k]); return p[i] - q[i]; });
 }
 const composer = x => x.by === 'Tchaikovsky' ? MT().tchaikovsky : x.by;
@@ -1410,20 +1429,21 @@ async function drawPieces(box, state, mood) {
   const list = piecesFor(state, mood), t = MT().pieces;
   if (!list.length) { say('Nothing found. Try another word, for example Mozart.'); return; }
   box.replaceChildren(el('div', { className: 'job-videos many' }, blank()));
-  const { list: open, failed } = await jobVideos(list.flatMap(x => [x.kids, ...(x.stage || [])].filter(Boolean)).map(id => ({ id, code: 'en' })));
+  const together = state.at === 'orchestra', ids = x => together ? x.whole.map(w => w[0]) : [x.kids, ...(x.stage || [])].filter(Boolean);
+  const { list: open, failed } = await jobVideos(list.flatMap(ids).map(id => ({ id, code: 'en' })));
   if (musicNow !== state) return;
   const videos = new Map(open.map(w => [w.id, w]));
   let n = 0;
   const block = x => {
-    const tip = { tip: t[x.id].story, tipName: t[x.id].name, tipFace: '🎼' }, stage = (x.stage || []).filter(id => videos.has(id)), kids = videos.has(x.kids);
-    const artist = x.artist ? own('p', '🏛️ ' + x.artist, { className: 'small artist' }) : '';
+    const tip = { tip: t[x.id].story, tipName: t[x.id].name, tipFace: '🎼' }, kids = !together && videos.has(x.kids), stage = ids(x).filter(id => id !== x.kids && videos.has(id));
+    const by = together ? x.whole[0][1] : x.artist, artist = by ? own('p', '🏛️ ' + by, { className: 'small artist' }) : '';
     const one = (id, label) => [...(label ? [typeof label === 'string' ? el('p', { className: 'small', textContent: label }) : label] : []), musicCard({ ...videos.get(id), ...tip }, x.id, n++ < 2)];
     const e = el('div', {}, el('p', { className: 'job-lang' }, own('span', t[x.id].name + (x.by ? ', ' + composer(x) : '')), ' ', own('span', x.age + '+', { className: 'from-age', ariaLabel: tr('from ' + x.age + ' years') })),
       own('p', t[x.id].story), ...(kids ? one(x.kids, stage.length ? '🧒 For children' : artist) : []), ...stage.flatMap((id, i) => one(id, i ? '' : artist || (kids ? '🎼 On the big stage' : ''))));
     e.dataset.piece = x.id;
     return e;
   };
-  const shown = list.filter(x => [x.kids, ...(x.stage || [])].some(id => videos.has(id)));
+  const shown = list.filter(x => ids(x).some(id => videos.has(id)));
   if (!shown.length) { say(failed ? 'The video does not open now.' : 'There is no video here now.'); return; }
   // With the children's ages set, what is for older ones comes at the end.
   const ages = S.fitAge ? childAges() : [], oldest = ages.length ? ages[ages.length - 1] : 99;
@@ -1449,7 +1469,7 @@ $('#music-videos').addEventListener('toggle', () => { if ($('#music-videos').ope
 async function drawMusicList() {
   const box = $('#music-list'), say = $('#music-list-say'), t = MT();
   if (!box.children.length) say.textContent = 'Loading…';
-  const rows = [...MU().instruments.flatMap(x => Object.values(x.videos).map(id => ({ id, name: t.instruments[x.id].name }))), ...MU().pieces.flatMap(x => [x.kids, ...(x.stage || [])].filter(Boolean).map(id => ({ id, name: t.pieces[x.id].name })))];
+  const rows = [...MU().instruments.flatMap(x => Object.values(x.videos).map(id => ({ id, name: t.instruments[x.id].name }))), ...MU().pieces.flatMap(x => [x.kids, ...(x.stage || []), ...(x.whole || []).map(w => w[0])].filter(Boolean).map(id => ({ id, name: t.pieces[x.id].name })))];
   const once = [...new Map(rows.map(r => [r.id, { ...r, name: [...new Set(rows.filter(o => o.id === r.id).map(o => o.name))].slice(0, 3).join(', ') }])).values()];
   const { list, failed } = await jobVideos(once);
   if (failed) { say.textContent = MESSAGES[failed.message] || MESSAGES.offline; return; }
@@ -1532,7 +1552,7 @@ function draw(list, append) {
     const kept = append ? current.filter(v => videos.some(x => x.id === v.id)) : [];
     let fresh = byAge(videos.filter(v => !seen.has(v.id)));
     if (!append && topic >= 0 && topics()[topic].mood) fresh = threeFirst(fresh);
-    videos = [...kept, ...(S.watch ? [...fresh.filter(languageOf), ...fresh.filter(v => !languageOf(v))] : fresh)]; // unknown language last
+    videos = [...kept, ...(watching() ? [...fresh.filter(languageOf), ...fresh.filter(v => !languageOf(v))] : fresh)]; // unknown language last
   }
   const same = append && videos.length >= have && videos.slice(0, have).every((v, i) => v.id === current[i].id);
   if (same) {
@@ -1549,7 +1569,7 @@ function draw(list, append) {
   $('#more').hidden = !more;
   busy($('#more'), false);
   auto = more;
-  say(current.length ? '' : topic >= 0 && topics()[topic].mood ? 'No videos here now. Try another feeling.' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : S.watch ? 'No videos in this language here. Try another topic, or tap 🌍 All.' : 'Nothing to show here. Try something else.');
+  say(current.length ? '' : topic >= 0 && topics()[topic].mood ? 'No videos here now. Try another feeling.' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : watching() ? 'No videos in this language here. Try another topic, or tap 🌍 All.' : 'Nothing to show here. Try something else.');
   drawn = signature();
   loadAvatars(current);
   if (auto) setTimeout(() => { if (auto && !$('#home').hidden && $('#more').getBoundingClientRect().top < innerHeight + 900) addMore(); }, 250);

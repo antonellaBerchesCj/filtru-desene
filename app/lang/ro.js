@@ -752,7 +752,7 @@ text: {
 "Which language?": "În ce limbă?",
 "Choose a job and see what it is like.": "Alege o meserie și vezi cum e.",
 "The jobs, without their videos. Good when there is time to play.": "Meseriile, fără videoclipuri. Bune când e timp de joacă.",
-"40 jobs. For each one your child watches a short video with a clue in mind and gets an idea to try at home.": "40 de meserii. Pentru fiecare, copilul vede un videoclip scurt urmărind un indiciu și primește o idee de încercat acasă.",
+"51 jobs. For each one your child watches a short video with a clue in mind and gets an idea to try at home.": "51 de meserii. Pentru fiecare, copilul vede un videoclip scurt urmărind un indiciu și primește o idee de încercat acasă.",
 "Without videos: only the questions and the activities. When this is off, being grounded closes the page too.": "Fără videoclipuri: doar întrebările și activitățile. Când e oprit, pauza de la clipuri închide și pagina aceasta.",
 "🎭 Opera": "🎭 Operă",
 "🎼 Symphony": "🎼 Simfonie",
@@ -764,6 +764,7 @@ text: {
 "🧒 For children": "🧒 Pentru copii",
 "from {0} years": "de la {0} ani",
 "Operas, symphonies, ballets and the 25 instruments of the orchestra, with a search and filters.": "Opere, simfonii, balete și cele 25 de instrumente ale orchestrei, cu căutare și filtre.",
+"Hello! We are…": "Bună! Noi suntem…",
 
 // Hobbies
 "Drawing and painting": "Desen și pictură",

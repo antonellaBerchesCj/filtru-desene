@@ -243,6 +243,72 @@ jobs: {
     ask: "Que demanderais-tu à un explorateur ?",
     look: "Que fait-on avant de parler dans le micro ?",
     act: "Prends une cuillère comme micro. Pose cinq questions à quelqu'un : qui, quoi, où, quand, pourquoi. Puis raconte la nouvelle à toute la famille."
+  },
+  racer: {
+    name: "Pilote de course",
+    ask: "Comment prend-on un virage à grande vitesse ?",
+    look: "Qu'est-ce qui protège le pilote ? Trouve deux choses.",
+    act: "Fais un circuit par terre avec des chaussettes. Pousse une petite voiture dans les virages sans en toucher une. Fais trois tours : lequel est le plus réussi ?"
+  },
+  conductor: {
+    name: "Chef d'orchestre",
+    ask: "Comment tout un orchestre sait-il quand commencer ?",
+    look: "Regarde les deux mains. Que fait chacune ?",
+    act: "Mets une chanson que tu aimes et prends un crayon comme baguette. Montre avec les mains vite, lentement, fort et doucement. Ensuite, quelqu'un chante seulement comme tu le montres."
+  },
+  musician: {
+    name: "Musicien d'orchestre",
+    ask: "Comment tant de musiciens jouent-ils ensemble sans se tromper ?",
+    look: "Où regardent les musiciens quand ils jouent ?",
+    act: "Fabrique un instrument : du riz dans un bocal fermé, ou des élastiques autour d'une boîte. Tape un rythme et demande à quelqu'un de le répéter. Puis jouez ensemble."
+  },
+  director: {
+    name: "Réalisateur de films",
+    ask: "Comment une histoire devient-elle un film ?",
+    look: "Qui aide le réalisateur ? Trouve deux personnes.",
+    act: "Fais un cadre avec tes doigts et regarde à travers. Avec trois jouets, joue une scène de trois façons : joyeuse, effrayante, drôle. Dis « Action ! » et « Coupez ! »."
+  },
+  interior: {
+    name: "Architecte d'intérieur",
+    ask: "Comment une petite pièce peut-elle paraître plus grande ?",
+    look: "Que choisit-on d'abord : les couleurs, les meubles ou la lumière ?",
+    act: "Dessine ta chambre vue d'en haut, avec le lit, la porte et la fenêtre. Découpe les meubles dans du papier et essaie trois façons de les placer. Laquelle préfères-tu ?"
+  },
+  researcher: {
+    name: "Chercheur",
+    ask: "Que fait un chercheur quand personne ne connaît la réponse ?",
+    look: "Quel instrument l'aide à voir ou à mesurer ?",
+    act: "Pose une question : qu'est-ce qui fond le plus vite, un glaçon sur une assiette ou dans une chaussette ? Dis d'abord ce que tu crois. Puis essaie et dessine ce qui s'est passé."
+  },
+  chemist: {
+    name: "Chimiste",
+    ask: "Que se passe-t-il quand on mélange deux choses ?",
+    look: "Que porte le chimiste pour se protéger ?",
+    act: "Avec un adulte, mets une cuillerée de bicarbonate dans un verre et le verre dans l'évier. Verse doucement du vinaigre. Que vois-tu et qu'entends-tu ?"
+  },
+  paleontologist: {
+    name: "Paléontologue",
+    ask: "Comment sait-on à quoi ressemblaient les dinosaures ?",
+    look: "Avec quoi nettoie-t-on un os sans le casser ?",
+    act: "Demande à quelqu'un de cacher de petits jouets dans un bol de riz sec ou de farine. Découvre-les lentement avec un pinceau et une cuillère. Dessine chaque trouvaille et donne-lui un nom."
+  },
+  farmer: {
+    name: "Agriculteur",
+    ask: "Que fait un agriculteur avant que tu te réveilles ?",
+    look: "De qui ou de quoi s'occupe-t-il ? Trouve trois réponses.",
+    act: "Pose des haricots secs sur du coton mouillé dans un verre, près de la fenêtre. Ajoute quelques gouttes d'eau chaque jour et dessine comment ils poussent."
+  },
+  meteorologist: {
+    name: "Météorologue",
+    ask: "Comment sait-on aujourd'hui s'il pleuvra demain ?",
+    look: "Trouve un instrument qui mesure le temps qu'il fait.",
+    act: "Regarde le ciel et dessine les nuages. Dis quel temps il fera demain et note-le. Présente la météo, puis vérifie demain si tu avais raison."
+  },
+  biologist: {
+    name: "Biologiste",
+    ask: "Comment un biologiste étudie-t-il quelque chose de très petit ?",
+    look: "Quel être vivant observe-t-il, et comment ?",
+    act: "Trouve une feuille et regarde-la de près pendant deux minutes. Pose un papier dessus et frotte avec un crayon jusqu'à voir ses lignes. Écris trois choses que tu as remarquées."
   }
 }
 };

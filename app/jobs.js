@@ -1,4 +1,4 @@
-// The "When I grow up…" page: 40 jobs for children from 6 to 9 years. The texts are in jobs/xx.js, one file for each language.
+// The "When I grow up…" page: 51 jobs for children from 6 to 9 years. The texts are in jobs/xx.js, one file for each language.
 // cor: the code in the Romanian list of occupations. world: its group; the order of the groups is WORLDS in app.js.
 // videos: language -> [YouTube id, seconds, score from 1 to 10, 1 when a parent should look first].
 // README.md explains how videos were chosen and scored. Raise v= in index.html after a change.
@@ -82,5 +82,27 @@ window.SHOO_JOBS = [
   { id: "librarian", cor: "262202", icon: "📚", world: "school",
     videos: { en: ["G-Lw8-7jktQ", 424, 9], ro: ["ll5VhCaEQ1I", 306, 9], es: ["0YTfTLI3Dqc", 338, 9], it: ["tjQfuP0TTs4", 136, 10], de: ["e7imA7NfAxo", 203, 8], fr: ["i2oJ4gkKPWY", 153, 9, 1], hu: ["pBjqdyNcTbg", 245, 8] } },
   { id: "reporter", cor: "264212", icon: "🎙️", world: "school",
-    videos: { en: ["ZO02Z_l38VA", 222, 10], ro: ["MiNFJl5FfQc", 114, 8, 1], es: ["kXxKpa-yw5M", 372, 8], it: ["6NASJP9UdEQ", 115, 7, 1], de: ["RwXDghnQvkI", 246, 10], fr: ["sSTjTAnCnwM", 262, 10] } }
+    videos: { en: ["ZO02Z_l38VA", 222, 10], ro: ["MiNFJl5FfQc", 114, 8, 1], es: ["kXxKpa-yw5M", 372, 8], it: ["6NASJP9UdEQ", 115, 7, 1], de: ["RwXDghnQvkI", 246, 10], fr: ["sSTjTAnCnwM", 262, 10] } },
+  { id: "racer", cor: "342102", icon: "🏎️", world: "sport",
+    videos: { en: ["5EWyTQ-1xtQ", 163, 10], ro: ["lH7_pDMuVcE", 181, 8, 1], it: ["31FEXHte7oI", 211, 9], de: ["KAe5Eesz96w", 218, 9, 1], fr: ["y9egCM8wT0U", 209, 9, 1], hu: ["o8X9aSpvVXs", 217, 10] } },
+  { id: "conductor", cor: "265206", icon: "🎼", world: "art",
+    videos: { en: ["MJ4UGtDLLYc", 244, 10], ro: ["XYwlLIUBjfU", 167, 9, 1], es: ["Vceu88C7sYo", 156, 9, 1], it: ["DzAeQ-_4Bu8", 334, 8, 1], de: ["HJoFx9dHo54", 190, 8, 1], fr: ["nZKEnaTxY5U", 226, 8, 1], hu: ["HoBF59Gm2yI", 340, 9] } },
+  { id: "musician", cor: "265219", icon: "🎻", world: "art",
+    videos: { en: ["M0Jc4sP0BEE", 362, 9], it: ["HCsepHTy7ZQ", 146, 8, 1], de: ["YOWU0HJcjeY", 517, 9], fr: ["8YFbZz-hpiY", 356, 8, 1], hu: ["ubJKqHUnNMc", 432, 8] } },
+  { id: "director", cor: "265410", icon: "🎬", world: "art",
+    videos: { en: ["PXCsU7NFwMc", 121, 9], es: ["9atpsRESetg", 218, 8, 1], it: ["P22Eb1R3NUg", 194, 9, 1], de: ["my6aCLY1JRU", 310, 9], fr: ["_p78i-GOq7k", 245, 8, 1] } },
+  { id: "interior", cor: "216314", icon: "🛋️", world: "build",
+    videos: { en: ["03ZCJcZmDmo", 189, 9, 1], ro: ["k87hSSdEAC0", 465, 7, 1], es: ["IWiNUvD-nfk", 204, 9, 1], de: ["73D0BzqqqZU", 300, 9, 1], fr: ["IXh4Dk4IClk", 231, 9, 1], hu: ["7okkFOwAf4Q", 434, 7, 1] } },
+  { id: "researcher", cor: "", icon: "🔬", world: "build",
+    videos: { en: ["xqHTsCi_r5E", 350, 9], es: ["o6k2IDrUPbw", 162, 9], it: ["65w8lf5jiro", 101, 8], de: ["95AgQlXrqgo", 121, 8, 1], fr: ["O-1K4CIc0ZQ", 149, 9, 1], hu: ["XKMFbEnB9I4", 121, 9, 1] } },
+  { id: "chemist", cor: "211301", icon: "🧪", world: "build",
+    videos: { en: ["0eeDUCgJDU4", 196, 9, 1], ro: ["Vqh7t1QesDo", 209, 9, 1], it: ["FaDoMBj1uf4", 154, 8, 1], fr: ["hRwZ4hsY6T0", 145, 9, 1], hu: ["qOWgruU9rho", 195, 9, 1] } },
+  { id: "paleontologist", cor: "", icon: "🦕", world: "wild",
+    videos: { en: ["20su_vqPZx4", 233, 10], es: ["aI5YRneUh7k", 454, 9], it: ["sW1yFg2u6e4", 276, 10], de: ["riX7fs3MRiw", 207, 10], fr: ["KCkQ4JlNZKY", 292, 10], hu: ["rYaxSC5sKBQ", 211, 10] } },
+  { id: "farmer", cor: "613001", icon: "🚜", world: "wild",
+    videos: { en: ["sgsfnItDffE", 415, 9], es: ["iVE0GnMNbic", 387, 9], it: ["oUpCz6rUs7o", 190, 8, 1], de: ["eYU_p7KI6R4", 226, 10], fr: ["V0jmlZ645tA", 132, 10], hu: ["K3t2Nv-Ys3o", 108, 8] } },
+  { id: "meteorologist", cor: "211201", icon: "🌦️", world: "wild",
+    videos: { en: ["LnJlBS6xLlY", 356, 9], ro: ["ORg3sWevzh8", 339, 7], es: ["IFbDpBOeEtg", 119, 9], it: ["k1_bBQLWVk8", 294, 9, 1], de: ["a-ZatwEDf3I", 326, 9], fr: ["JxR23zXP6hY", 125, 9, 1], hu: ["XAu-xkkl2rc", 330, 8, 1] } },
+  { id: "biologist", cor: "213114", icon: "🌿", world: "wild",
+    videos: { en: ["ev8J-qO1jgg", 227, 9], ro: ["1i6W51MpG2k", 462, 8, 1], es: ["4wGgQacfOGA", 122, 10], it: ["diRSIil4StM", 291, 8, 1], de: ["DylEGXQGBvA", 426, 8, 1], fr: ["eYb0eNZpHrU", 188, 9, 1], hu: ["UMJILn19Ipk", 138, 8, 1] } }
 ];

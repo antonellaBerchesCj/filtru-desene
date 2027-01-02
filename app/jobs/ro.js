@@ -243,6 +243,72 @@ jobs: {
     ask: "Ce întrebare ai pune unui explorator?",
     look: "Ce face reporterul înainte să vorbească la microfon?",
     act: "Ia o lingură în loc de microfon. Pune-i cuiva din casă cinci întrebări: cine, ce, unde, când, de ce. Apoi spune știrea întregii familii."
+  },
+  racer: {
+    name: "Pilot de curse",
+    ask: "Cum ia pilotul o curbă la viteză mare?",
+    look: "Ce îl apără pe pilot? Găsește două lucruri.",
+    act: "Fă pe podea o pistă din șosete. Împinge o mașinuță prin curbe fără să atingi vreo șosetă. Fă trei ture: care este cea mai curată?"
+  },
+  conductor: {
+    name: "Dirijor de orchestră",
+    ask: "Cum știe o orchestră întreagă când să înceapă?",
+    look: "Urmărește ambele mâini. Ce face fiecare?",
+    act: "Pune un cântec care îți place și ia un creion drept baghetă. Arată cu mâinile repede, încet, tare și lin. Apoi cineva cântă doar așa cum arăți tu."
+  },
+  musician: {
+    name: "Instrumentist în orchestră",
+    ask: "Cum cântă atâția muzicieni împreună fără să se încurce?",
+    look: "Unde se uită muzicienii când cântă?",
+    act: "Fă un instrument: orez într-un borcan închis sau elastice în jurul unei cutii. Bate un ritm și roagă pe cineva să-l repete. Apoi cântați împreună."
+  },
+  director: {
+    name: "Regizor de film",
+    ask: "Cum devine o poveste film?",
+    look: "Cine îl ajută pe regizor? Găsește doi oameni.",
+    act: "Fă o ramă din degete și privește prin ea. Cu trei jucării, joacă aceeași scenă în trei feluri: vesel, înfricoșător, haios. Spune „Acțiune!” și „Stop!”."
+  },
+  interior: {
+    name: "Designer de interior",
+    ask: "Cum poate o cameră mică să pară mai mare?",
+    look: "Ce se alege întâi: culorile, mobila sau lumina?",
+    act: "Desenează-ți camera văzută de sus, cu patul, ușa și fereastra. Decupează mobila din hârtie și încearcă trei moduri de a o așeza. Care îți place mai mult?"
+  },
+  researcher: {
+    name: "Cercetător",
+    ask: "Ce face un cercetător când nimeni nu știe răspunsul?",
+    look: "Ce instrument îl ajută pe cercetător să vadă sau să măsoare?",
+    act: "Pune o întrebare: ce se topește mai repede, un cub de gheață pe farfurie sau unul într-o șosetă? Spune întâi ce crezi. Apoi încearcă și desenează ce s-a întâmplat."
+  },
+  chemist: {
+    name: "Chimist",
+    ask: "Ce se întâmplă când amesteci două substanțe?",
+    look: "Ce poartă chimistul ca să fie în siguranță?",
+    act: "Împreună cu un adult, pune o lingură de bicarbonat într-un pahar și paharul în chiuvetă. Toarnă oțet încet. Ce vezi și ce auzi?"
+  },
+  paleontologist: {
+    name: "Paleontolog",
+    ask: "De unde știm cum arătau dinozaurii?",
+    look: "Cu ce se curăță un os fără să se rupă?",
+    act: "Roagă pe cineva să ascundă jucării mici într-un castron cu orez uscat sau făină. Scoate-le la iveală încet, cu o pensulă și o lingură. Desenează fiecare descoperire și dă-i un nume."
+  },
+  farmer: {
+    name: "Fermier",
+    ask: "Ce face un fermier înainte să te trezești tu?",
+    look: "De cine sau de ce are grijă fermierul? Găsește trei.",
+    act: "Pune boabe de fasole uscată pe vată udă, într-un pahar lângă fereastră. Adaugă câteva picături de apă în fiecare zi și desenează cum cresc."
+  },
+  meteorologist: {
+    name: "Meteorolog",
+    ask: "De unde știm azi dacă va ploua mâine?",
+    look: "Găsește un instrument care măsoară vremea.",
+    act: "Privește cerul și desenează norii. Spune cum va fi vremea mâine și notează. Prezintă prognoza, iar mâine verifică dacă ai avut dreptate."
+  },
+  biologist: {
+    name: "Biolog",
+    ask: "Cum studiază un biolog ceva foarte mic?",
+    look: "La ce viețuitoare se uită biologul și cum?",
+    act: "Găsește o frunză și privește-o de aproape două minute. Pune o hârtie peste ea și freacă cu un creion până îi apar liniile. Scrie trei lucruri pe care le-ai observat."
   }
 }
 };

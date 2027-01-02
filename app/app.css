@@ -95,6 +95,7 @@ html.waiting body { visibility: hidden; }
 
 /* what the child likes */
 #ask-likes { display: block; width: calc(100% - 24px); max-width: 616px; margin: 0 12px 18px; padding: 12px 16px; border: 0; border-radius: 16px; background: #ffe48a; color: #16161d; text-align: left; font-size: 15px; }
+#list + #ask-likes { margin-top: 16px; }
 #ask-likes b { display: block; font-size: 19px; }
 #ask-likes span { float: right; font-size: 24px; line-height: 46px; letter-spacing: 2px; }
 #sounds { min-height: 100vh; min-height: 100dvh; padding: calc(8px + env(safe-area-inset-top)) 16px 40px; background: #14161c; color: #e4e6e9; }
@@ -601,6 +602,8 @@ html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
 #mission.on { max-width: 600px; margin: 0 auto; }
 #mission.on > h2 { margin: 0 0 6px; font-size: 21px; }
 #mission.on > .wide { max-width: none; width: 100%; min-height: 54px; font-size: 17px; }
+.job-badge > div { min-width: 0; }
+.job-badge h1 { overflow-wrap: anywhere; }
 .job-badge { display: flex; align-items: center; gap: 16px; margin: 6px 0 18px; padding: 12px 18px; border-radius: 18px; background: var(--tint); color: #16161d; }
 .job-badge > span { font-size: 54px; line-height: 1.15; }
 .job-badge p { margin: 0; font-size: 17px; font-weight: 600; }
@@ -666,6 +669,12 @@ html.full #clue { display: none; }
 .no-photo { font-size: 40px; }
 .who { padding: 14px 16px 18px; border-radius: 24px; background: var(--tint); color: #16161d; text-align: center; }
 .who .photo { height: min(46vh, 320px); padding: 10px; border-radius: 16px; margin-bottom: 12px; }
+.who.wide-photo { max-width: 640px; }
+.who.wide-photo { padding: 0; }
+.wide-photo .photo { height: 200px; padding: 0; }
+.wide-photo .photo img { object-fit: cover; }
+#music-found .who h2 { margin: 0 0 8px; }
+#music-found > .think { max-width: 640px; }
 .who p { margin: 0; font-size: 18px; font-weight: 600; }
 .who h2 { margin: 0 0 8px; font-size: clamp(26px, 8vw, 34px); hyphens: auto; }
 .who .tag { display: inline-block; background: #fff; border: 0; }

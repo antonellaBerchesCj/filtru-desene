@@ -243,6 +243,72 @@ jobs: {
     ask: "What would you ask an explorer?",
     look: "What does the reporter do before speaking into the microphone?",
     act: "Take a spoon as a microphone. Ask someone at home five questions: who, what, where, when, why. Then tell the news to the whole family."
+  },
+  racer: {
+    name: "Racing driver",
+    ask: "How does a driver take a bend at high speed?",
+    look: "What keeps the driver safe? Find two things.",
+    act: "Make a race track on the floor with socks. Push a toy car through the bends without touching a sock. Do three laps: which is the cleanest?"
+  },
+  conductor: {
+    name: "Conductor",
+    ask: "How does a whole orchestra know when to start?",
+    look: "Watch both hands. What does each one do?",
+    act: "Put on a song you like and take a pencil as a baton. Show fast, slow, loud and soft with your hands. Then someone sings only as you show."
+  },
+  musician: {
+    name: "Orchestra musician",
+    ask: "How do so many musicians play together without a mix-up?",
+    look: "Where do the musicians look when they play?",
+    act: "Make an instrument: rice in a closed jar, or rubber bands around a box. Tap a rhythm and let someone repeat it. Then play together."
+  },
+  director: {
+    name: "Film director",
+    ask: "How does a story turn into a film?",
+    look: "Who helps the director? Find two people.",
+    act: "Make a frame with your fingers and look through it. With three toys, play one scene three ways: happy, scary, funny. Say \"Action!\" and \"Cut!\"."
+  },
+  interior: {
+    name: "Interior designer",
+    ask: "How can a small room look bigger?",
+    look: "What is chosen first: colors, furniture or light?",
+    act: "Draw your room from above, with the bed, the door and the window. Cut the furniture out of paper and try three ways to place it. Which do you like best?"
+  },
+  researcher: {
+    name: "Researcher",
+    ask: "What does a researcher do when nobody knows the answer?",
+    look: "Which tool helps the researcher see or measure?",
+    act: "Ask a question: which melts faster, an ice cube on a plate or one in a sock? First say what you think. Then test it and draw what happened."
+  },
+  chemist: {
+    name: "Chemist",
+    ask: "What happens when two things are mixed?",
+    look: "What does the chemist wear to stay safe?",
+    act: "With a grown-up, put a spoonful of baking soda in a glass and the glass in the sink. Pour vinegar slowly. What do you see and hear?"
+  },
+  paleontologist: {
+    name: "Paleontologist",
+    ask: "How do we know what dinosaurs looked like?",
+    look: "Which tools clean a bone without breaking it?",
+    act: "Ask someone to hide small toys in a bowl of dry rice or flour. Uncover them with a brush and a spoon, slowly. Draw each find and give it a name."
+  },
+  farmer: {
+    name: "Farmer",
+    ask: "What does a farmer do before you wake up?",
+    look: "Who or what does the farmer take care of? Find three.",
+    act: "Put dry beans on wet cotton in a glass and leave it by the window. Add a few drops of water every day and draw how it grows."
+  },
+  meteorologist: {
+    name: "Meteorologist",
+    ask: "How do we know today if it will rain tomorrow?",
+    look: "Find a tool that measures the weather.",
+    act: "Look at the sky and draw the clouds. Say what the weather will be tomorrow and write it down. Present the forecast, and check tomorrow if you were right."
+  },
+  biologist: {
+    name: "Biologist",
+    ask: "How does a biologist study something very small?",
+    look: "Which living thing does the biologist look at, and how?",
+    act: "Find a leaf and look at it closely for two minutes. Put paper on top and rub with a pencil until its lines appear. Write three things you noticed."
   }
 }
 };

@@ -243,6 +243,72 @@ jobs: {
     ask: "Was würdest du jemanden fragen, der die Welt erforscht?",
     look: "Was macht man, bevor man ins Mikrofon spricht?",
     act: "Nimm einen Löffel als Mikrofon. Stelle jemandem zu Hause fünf Fragen: wer, was, wo, wann, warum. Erzähle dann die Nachricht der ganzen Familie."
+  },
+  racer: {
+    name: "Rennfahrer/in",
+    ask: "Wie fährt man mit hohem Tempo durch eine Kurve?",
+    look: "Was schützt im Rennauto? Finde zwei Dinge.",
+    act: "Lege auf dem Boden eine Rennstrecke aus Socken. Schiebe ein Spielzeugauto durch die Kurven, ohne eine Socke zu berühren. Fahre drei Runden: Welche ist die beste?"
+  },
+  conductor: {
+    name: "Dirigent/in",
+    ask: "Woher weiß ein ganzes Orchester, wann es losgeht?",
+    look: "Achte auf beide Hände. Was macht jede?",
+    act: "Spiele ein Lied ab, das du magst, und nimm einen Bleistift als Taktstock. Zeige mit den Händen schnell, langsam, laut und leise. Dann singt jemand nur so, wie du es zeigst."
+  },
+  musician: {
+    name: "Orchestermusiker/in",
+    ask: "Wie spielen so viele Menschen zusammen, ohne durcheinanderzukommen?",
+    look: "Wohin schauen die Musiker beim Spielen?",
+    act: "Baue ein Instrument: Reis in einem geschlossenen Glas oder Gummibänder um eine Schachtel. Klopfe einen Rhythmus und lass ihn jemanden nachmachen. Dann spielt zusammen."
+  },
+  director: {
+    name: "Filmregisseur/in",
+    ask: "Wie wird aus einer Geschichte ein Film?",
+    look: "Wer hilft bei der Regie? Finde zwei Menschen.",
+    act: "Forme mit den Fingern einen Rahmen und schau hindurch. Spiele mit drei Spielsachen eine Szene auf drei Arten: fröhlich, gruselig, lustig. Sag „Action!“ und „Schnitt!“."
+  },
+  interior: {
+    name: "Innenarchitekt/in",
+    ask: "Wie kann ein kleines Zimmer größer wirken?",
+    look: "Was wird zuerst ausgesucht: Farben, Möbel oder Licht?",
+    act: "Zeichne dein Zimmer von oben, mit Bett, Tür und Fenster. Schneide die Möbel aus Papier aus und stelle sie auf drei Arten um. Welche gefällt dir am besten?"
+  },
+  researcher: {
+    name: "Forscher/in",
+    ask: "Was macht man in der Forschung, wenn niemand die Antwort kennt?",
+    look: "Welches Gerät hilft beim Sehen oder Messen?",
+    act: "Stelle eine Frage: Was schmilzt schneller, ein Eiswürfel auf einem Teller oder einer in einer Socke? Sag zuerst, was du glaubst. Probiere es aus und zeichne, was passiert ist."
+  },
+  chemist: {
+    name: "Chemiker/in",
+    ask: "Was passiert, wenn man zwei Stoffe mischt?",
+    look: "Was trägt man im Labor, um sich zu schützen?",
+    act: "Gib mit einem Erwachsenen einen Löffel Natron in ein Glas und stelle es ins Spülbecken. Gieße langsam Essig dazu. Was siehst und hörst du?"
+  },
+  paleontologist: {
+    name: "Paläontologe/Paläontologin",
+    ask: "Woher wissen wir, wie Dinosaurier aussahen?",
+    look: "Womit säubert man einen Knochen, ohne ihn zu zerbrechen?",
+    act: "Lass jemanden kleine Spielsachen in einer Schüssel mit trockenem Reis oder Mehl verstecken. Lege sie langsam mit Pinsel und Löffel frei. Zeichne jeden Fund und gib ihm einen Namen."
+  },
+  farmer: {
+    name: "Landwirt/in",
+    ask: "Was passiert auf dem Bauernhof, bevor du aufwachst?",
+    look: "Worum kümmert man sich auf dem Hof? Finde drei Dinge.",
+    act: "Lege trockene Bohnen auf nasse Watte in ein Glas und stelle es ans Fenster. Gib jeden Tag ein paar Tropfen Wasser dazu und zeichne, wie sie wachsen."
+  },
+  meteorologist: {
+    name: "Meteorologe/Meteorologin",
+    ask: "Woher wissen wir heute, ob es morgen regnet?",
+    look: "Finde ein Gerät, das das Wetter misst.",
+    act: "Schau in den Himmel und zeichne die Wolken. Sag, wie das Wetter morgen wird, und schreib es auf. Stelle die Vorhersage vor und prüfe morgen, ob sie stimmt."
+  },
+  biologist: {
+    name: "Biologe/Biologin",
+    ask: "Wie untersucht man etwas, das sehr klein ist?",
+    look: "Welches Lebewesen wird untersucht, und wie?",
+    act: "Suche ein Blatt und schau es zwei Minuten genau an. Lege Papier darauf und reibe mit einem Bleistift, bis seine Linien erscheinen. Schreibe drei Dinge auf, die dir auffallen."
   }
 }
 };
