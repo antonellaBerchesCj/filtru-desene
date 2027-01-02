@@ -7,7 +7,6 @@ const TOPICS = [
   { name: 'Cartoons', icon: '🎬', q: 'desene animate pentru copii în română' },
   { name: 'Channels', icon: '📺', q: '', directory: true }, // the list in channels.js
   { name: 'Documentaries', icon: '🎥', q: 'mood:docs', docs: true, own: true, not: 0 }, // the themes in DOCS
-  { name: 'White noise', icon: '🌧️', q: '', own: true, sounds: true }, // only with a child under 3
   { name: 'Songs', icon: '🎵', q: 'cântece pentru copii', upTo: 2 },
   { name: 'Stories', icon: '📖', q: 'povești pentru copii în română' },
   { name: 'Lullabies', icon: '😴', q: 'cântece de leagăn pentru bebeluși somn', keepPlaying: true, upTo: 2 },
@@ -44,6 +43,7 @@ const DOCS = [
     words: /\b(?:how|why|made|make|works?|machines?|factory|factories|engines?|inventions?|inventors?|build|built|cum|ce|de ce|fabric\w*|masin\w*|motor\w*|invent\w*)\b/ }
 ];
 const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
+const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, sounds: true }; // a page of its own, only with a child under 3
 const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
 
 // Children's channels, from channels.js, and the kinds they are grouped by.
@@ -227,12 +227,20 @@ async function channelPage(channels, each = 25) {
 }
 
 // Chosen hobbies that the parent's filter allows.
-const hobbyShown = h => (S.christian || !BIBLE.includes(h.name)) && !matcher.text(h.name) && !matcher.text(h.q);
+const hobbyShown = h => (S.christian || !BIBLE.includes(h.name)) && !matcher.text(h.name) && !matcher.text(h.q) && !matcher.text(h.ro);
+// A child who likes the piano wants to hear and see it. Videos that teach how to play are left out of the music hobbies.
+const TEACHING = /\b(?:tutorial\w*|how to play|cum (?:sa|se) cant\w*|sheet music|partitur\w*|chords?|acord\w*|synthesia|incepator\w*|beginners?|curs|cursuri|cover|play along)\b/;
+const LESSON = /\b(?:lessons?|lecti\w*|invata\w* (?:sa cant\w*|pianul|chitara|vioara))\b/;
+function teaches(v) {
+  const t = FD.normalize(v.title);
+  return TEACHING.test(t) || (LESSON.test(t) && !/\b(?:cartoons?|episode|desene|masha|george|peppa|paddington)\b/.test(t) && (CHANNEL.get(v.channelId) || {}).cat !== 'Cartoons');
+}
+const forHobby = (h, v) => h.group !== 'Music' || !teaches(v);
 const likes = () => S.hobbies.map(n => HOBBIES.get(n)).filter(h => h && hobbyShown(h));
 // Many hobbies have few videos marked for children, so the group's own search fills the gaps.
 const groupOf = h => GROUPS.find(g => g.name === h.group);
-const fewVideos = list => !!list && visible(list).length < 6;
-const sourcesOf = h => [h.q, ...(fewVideos(savedFeed(h.q)) ? [groupOf(h).q] : [])];
+const fewVideos = (h, list) => !!list && visible(list).filter(v => forHobby(h, v)).length < 6;
+const sourcesOf = h => [h.q, ...(fewVideos(h, savedFeed(h.q)) ? [groupOf(h).q] : [])];
 
 // One video from each hobby in turn. Videos already on screen keep their place.
 const mixed = new Map();
@@ -246,7 +254,7 @@ function mixLikes(q) {
   const old = mixed.get(q);
   const videos = old && old.key === key ? [...old.videos] : [];
   const have = new Set(videos.map(v => v.id));
-  const left = rows.map(r => r.flatMap(l => l.videos.filter(v => v.ok && !why(v))));
+  const left = rows.map((r, i) => r.flatMap(l => l.videos.filter(v => v.ok && !why(v) && forHobby(chosen[i], v))));
   for (let n = 0; left.some(r => n < r.length); n++) left.forEach(r => { if (r[n] && !have.has(r[n].id)) { have.add(r[n].id); videos.push(r[n]); } });
   mixed.set(q, { key, videos });
   const complete = rows.every(r => r.length && r.every(isFresh));
@@ -259,7 +267,7 @@ async function loadHobby(h, more) {
     if (!more || (old && hasMore(old))) results.push(await fetchList(q, more));
   }
   const extra = groupOf(h).q;
-  if (!more && fewVideos(savedFeed(h.q)) && !savedFeed(extra)) results.push(await fetchList(extra));
+  if (!more && fewVideos(h, savedFeed(h.q)) && !savedFeed(extra)) results.push(await fetchList(extra));
   return results;
 }
 async function fetchLikes(q, more) {
@@ -408,15 +416,14 @@ const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme
 
 const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
-  ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
+  ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }, ...(hasBaby() ? [NOISE] : [])] : []),
   ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics(), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
 // Topics that are only for younger children go away, and older ones get their own.
 function ageTopics() {
   const child = childLevels();
-  const all = TOPICS.filter(t => !t.sounds || hasBaby());
-  if (!child.length) return all;
-  return [...all.filter(t => child[0] <= (t.upTo === undefined ? 3 : t.upTo) && !(t.docs && child.every(l => l === t.not))), ...OLDER.filter(t => child.some(l => t.levels.includes(l)))];
+  if (!child.length) return hasBaby() ? [TOPICS[0], NOISE, ...TOPICS.slice(1)] : TOPICS;
+  return [...TOPICS.filter(t => child[0] <= (t.upTo === undefined ? 3 : t.upTo) && !(t.docs && child.every(l => l === t.not))), ...OLDER.filter(t => child.some(l => t.levels.includes(l)))];
 }
 
 
@@ -607,7 +614,7 @@ const MESSAGES = {
 
 // The parent enters exact ages. Videos are sorted into four age groups, and one video can be in several.
 const LEVELS = [
-  { from: 0, to: 2, name: 'Under 3', what: 'Songs, simple pictures and first words.' },
+  { from: 0, to: 2, name: 'Under 3', what: 'Songs, simple pictures and first words. Also white noise for sleep: rain, waves, heartbeat and soft ASMR sounds.' },
   { from: 3, to: 5, name: '3–5', what: 'Songs, simple stories, animals, letters and numbers.' },
   { from: 6, to: 8, name: '6–8', what: 'Experiments, mini documentaries and stories with more detail.' },
   { from: 9, to: 12, name: '9–12', what: 'Longer documentaries: history, space, the human body and why things happen.' }
@@ -741,7 +748,7 @@ function ageChannels() {
 // ---------- channel list ----------
 
 // A parent checks the channels; until then the Romanian and English ones are checked.
-const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || (!c.older || childLevels().length) && ['Romanian', 'English'].includes(c.lang);
+const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang);
 const isChristian = c => c.cat === 'Christian';
 // Why a listed channel and its videos are left out, or ''.
 const switchedOff = c => isChristian(c) && !S.christian;
@@ -751,7 +758,7 @@ function noneChosen() {
   return none;
 }
 const tooFast = c => S.calm && S.calmSet.gentle && c.fast;
-const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooFast(c) ? 'too fast for calm mode' : c.older && !isChosen(c) ? 'for older children, a parent has to choose it' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
+const channelOff = c => switchedOff(c) ? 'Christian channels are turned off' : tooFast(c) ? 'too fast for calm mode' : isChosen(c) || noneChosen() ? '' : 'channel not checked by you';
 // Channels are hidden by the name that YouTube shows, which can differ from the one in the list.
 const realNames = store.get('names') || {};
 const youtubeName = c => realNames[c.id] || c.title || c.name;
@@ -807,7 +814,8 @@ $('#all-channels').addEventListener('click', () => history.back());
 // Shown only when a child under 3 is watching. It isn't a video, so it doesn't use up the viewing time,
 // and it can be opened from the "time is up" screen too.
 const hasBaby = () => party().some(k => k.age < 3);
-const SOUNDS = [['white', 'White noise', '⚪'], ['rain', 'Rain', '🌧️'], ['waves', 'Waves', '🌊'], ['fan', 'Fan', '💨'], ['heart', 'Heartbeat', '💗'], ['shush', 'Shhh', '🤫']];
+const SOUNDS = [['white', 'White noise', '⚪'], ['rain', 'Rain', '🌧️'], ['waves', 'Waves', '🌊'], ['fan', 'Fan', '💨'], ['heart', 'Heartbeat', '💗'], ['shush', 'Shhh', '🤫'],
+  ['brush', 'ASMR brushing', '🖌️'], ['taps', 'ASMR tapping', '🪵'], ['drops', 'ASMR water drops', '💧']];
 const LOUD = [['Very quiet', 0.015], ['Quiet', 0.03], ['Louder', 0.07]];
 const SOUND_TIMES = [15, 30, 45, 60];
 const RATE = 22050, LOOP = 60, BLEND = RATE; // one minute that repeats, its last second melts into the start
@@ -823,9 +831,21 @@ function makeSound(kind, level) {
     const swell = Math.sin(Math.PI * t / 10) ** 2; // a wave every 10 seconds
     const beat = (at, d = (t % 1) - at) => d < 0 || d > 0.25 ? 0 : Math.sin(2 * Math.PI * 55 * d) * Math.sin(Math.PI * d / 0.25) ** 2;
     const hush = Math.min(1, Math.max(0, Math.sin(2 * Math.PI * t / 3) * 1.6)); // every 3 seconds
-    x[i] = kind === 'white' ? low : kind === 'rain' ? pink * 0.8 + (Math.random() < 0.0015 ? w * 1.5 : 0) + low * 0.15
+    const stroke = Math.sin(Math.PI * (t % 1.5) / 1.5) ** 2; // one brush stroke
+    x[i] = kind === 'taps' || kind === 'drops' ? deep * 0.01 : kind === 'brush' ? (low - deep * 0.3) * (0.06 + 0.94 * stroke) : kind === 'white' ? low : kind === 'rain' ? pink * 0.8 + (Math.random() < 0.0015 ? w * 1.5 : 0) + low * 0.15
       : kind === 'waves' ? (pink * 0.8 + deep * 0.4) * (0.12 + 0.88 * swell) : kind === 'fan' ? deep + low * 0.08
       : kind === 'heart' ? beat(0.05) + 0.7 * beat(0.35) + deep * 0.05 : (w - low) * hush + low * 0.05;
+  }
+  // Soft single sounds, a little irregular, never in the last second so that the loop stays clean.
+  if (kind === 'taps' || kind === 'drops') {
+    for (let at = 0.3; at < LOOP - 1.3; at += kind === 'taps' ? 0.3 + Math.random() * 0.35 : 0.7 + Math.random() * 0.9) {
+      const pitch = kind === 'taps' ? 500 + Math.random() * 300 : 600 + Math.random() * 400, loud = 0.5 + Math.random() * 0.5, from = Math.round((at + 1) * RATE) % n;
+      for (let k = 0, phase = 0; k < RATE * 0.25 && from + k < n; k++) {
+        const d = k / RATE;
+        phase += 2 * Math.PI * (kind === 'taps' ? pitch : pitch * (1 + 5 * d)) / RATE;
+        x[from + k] += loud * Math.sin(phase) * Math.min(1, d / 0.004) * Math.exp(-d * (kind === 'taps' ? 45 : 22));
+      }
+    }
   }
   let sum = 0, top = 0;
   for (let i = 0; i < n; i++) {
@@ -833,7 +853,7 @@ function makeSound(kind, level) {
     sum += x[i] * x[i];
     top = Math.max(top, Math.abs(x[i]));
   }
-  const gain = Math.min(level / Math.sqrt(sum / n), 0.95 / top);
+  const gain = Math.min(level / Math.sqrt(sum / n), 8 * level / top); // single sounds must not stand out
   const wav = new DataView(new ArrayBuffer(44 + n * 2));
   const word = (at, s) => [...s].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
   word(0, 'RIFF'); wav.setUint32(4, 36 + n * 2, true); word(8, 'WAVEfmt '); wav.setUint32(16, 16, true);
@@ -1072,7 +1092,7 @@ function toast(text, action, run) {
   if (action) $('#toast').append(el('button', { textContent: action, onclick: () => { $('#toast').hidden = true; run(); } }));
   $('#toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, action ? 10000 : 5000);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, action ? 4000 : 3000);
 }
 $('#more').addEventListener('click', addMore);
 new IntersectionObserver(e => { if (e[0].isIntersecting && auto && !$('#home').hidden) addMore(); }, { rootMargin: '900px' }).observe($('#more'));
@@ -1698,6 +1718,14 @@ function drawStop() {
 
 // ---------- statistics for parents ----------
 
+// What parents call the device that these numbers belong to.
+function deviceName() {
+  const ua = navigator.userAgent;
+  return /iPhone|iPod/.test(ua) ? 'iPhone' : isIos ? 'iPad' : /Android/.test(ua) ? /Mobile/.test(ua) ? 'Android phone' : 'Android tablet'
+    : /CrOS/.test(ua) ? 'Chromebook' : /Windows/.test(ua) ? 'Windows computer' : /Macintosh/.test(ua) ? 'Mac' : 'device';
+}
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-device]').forEach(e => { e.textContent = deviceName(); }));
+
 const spent = s => { const m = Math.round(s / 60); return s > 0 && m < 1 ? 'under 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
 function meter(used, limit) {
   const m = el('div', { className: 'meter' }, el('i'));
@@ -1846,8 +1874,8 @@ const forWhom = () => S.kids.length > 1 ? ', age ' + years(lead().age) : '';
 const years = a => a === 0 ? 'under 1' : String(a);
 function drawCalmCard() {
   const ages = childAges().map(years);
-  $('#calm-text').textContent = !ages.length ? "Your child's age" : ages.length > 1 ? 'Ages ' + ages.slice(0, -1).join(', ') + ' and ' + ages[ages.length - 1] : 'Age ' + ages[0];
-  $('#calm-more').textContent = !ages.length ? 'Enter it to get fitting videos and settings' : 'Children, videos by age, breaks and bedtime';
+  $('#calm-text').textContent = !ages.length ? "Your child's age: not set" : ages.length > 1 ? 'Ages ' + ages.slice(0, -1).join(', ') + ' and ' + ages[ages.length - 1] : 'Age ' + ages[0];
+  $('#calm-more').textContent = !ages.length ? 'Videos for all ages are shown. Enter the age to get fitting videos and settings.' : 'Children, videos by age, breaks and bedtime';
 }
 function drawPause() {
   unlocked = false; // what the children would see now
@@ -1992,6 +2020,7 @@ function drawWho() {
 // What the children see at these ages, and the videos whose age the parent set.
 function drawAgeVideos() {
   $('#age-videos').hidden = !lead();
+  $('#no-age').hidden = !!lead();
   if (!lead()) return;
   const levels = [...new Set(childAges().map(levelOf))].sort();
   $('#age-what').replaceChildren(...levels.map(l => el('li', {}, el('b', { textContent: LEVELS[l].name + ': ' }), LEVELS[l].what)), ...(levels.every(l => l < 2) ? [el('li', { textContent: 'Videos over 20 minutes come after the shorter ones.' })] : []));

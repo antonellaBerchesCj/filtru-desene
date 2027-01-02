@@ -3,7 +3,6 @@
 // One per line: YouTube id | name | exact name on YouTube, if it differs | language | kind | recommended age | what it has.
 // "unmarked" at the end: a children's channel that doesn't mark its videos "made for kids", so they are shown without the mark.
 // "calm" or "fast" at the end: how parents' guides describe its pace. Nobody measured it. Calm mode uses it.
-// "older" at the end: not for little ones, so it is checked only after a parent entered the ages of the children.
 // Ages are a guide, not an official rating. The kind "Christian" follows the Christian channels switch.
 window.SHOO_CHANNELS = `
 UCz74hdkIryFPBt2yuZmmI3w | Oița Mița |  | Romanian | Christian | 2–4 | Christian songs, carols and Bible themes for ages 2 to 4.
@@ -145,8 +144,8 @@ UCRFIPG2u1DxKLNuE3y2SjHA | SciShow Kids |  | English | Science and nature | 5–
 UC8i_7zLDmtmeg6bIY9VR0CQ | Earth Rangers |  | English | Science and nature | 6–12 | Wild animals, where they live and how to protect them. | unmarked
 UC0Wzfh2IxOlTOAnufFRDnHg | Monterey Bay Aquarium Kids |  | English | Science and nature | 5–10 | Sea otters and other sea animals, filmed at the aquarium. | unmarked
 UCM9o4LFMuM_y0COTi0VO2DA | Smithsonian's National Zoo |  | English | Science and nature | 6–11 | Films from the zoo in Washington, and lessons about protecting animals. | unmarked
-UCUNYSwNARexFwxXp3oPAtvg | Horrible Histories |  | English | Curious facts | 8–13 | History in sketches and songs. Dark humor about battles and deaths. | older unmarked
-UCKlqMc-09XZknXO8jsK-15A | BBC Newsround |  | English | Curious facts | 8–12 | News for children. Some of it is about wars or disasters. | older unmarked
+UCUNYSwNARexFwxXp3oPAtvg | Horrible Histories |  | English | Curious facts | 8–13 | History in sketches and songs. Dark humor about battles and deaths. | unmarked
+UCKlqMc-09XZknXO8jsK-15A | BBC Newsround |  | English | Curious facts | 8–12 | News for children. Some of it is about wars or disasters. | unmarked
 UCRMglfYUoxL1GQKoARmWNAg | Paxi (ESA Education) | ESA Education | English | Science and nature | 6–12 | Paxi the alien and the European Space Agency explain space and Earth, in several languages. | unmarked
 UCgubQciObMej1k8VJBk1kog | Young Ocean Explorers |  | English | Science and nature | 7–12 | A girl and her father film the ocean and its animals, and how to protect them. | unmarked
 UCMRzqb0rmcil3OxeVFVRIMw | NASA Space Place |  | English | Science and nature | 7–12 | NASA explains space and Earth for older primary school children. | unmarked
@@ -264,5 +263,5 @@ UCWIdqSQekeGmUWlSFeCiEnA | Osratouna TV |  | Arabic | Songs | 2–7 | Songs and 
 UCFYikUxvZ2sxD_P8efgFFvw | Super Simple 日本語 |  | Japanese | Songs | 2–6 | Children's songs in Japanese.
 `.trim().split('\n').map(line => {
   const [id, name, title, lang, cat, age, about, note] = line.split(' | ');
-  return { id, name, title, lang, cat, age, about, unmarked: /unmarked/.test(note), older: /older/.test(note), calm: note === 'calm', fast: note === 'fast' };
+  return { id, name, title, lang, cat, age, about, unmarked: note === 'unmarked', calm: note === 'calm', fast: note === 'fast' };
 });

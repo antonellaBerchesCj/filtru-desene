@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=39">
-<link rel="icon" href="icons/192.png?v=39">
-<link rel="apple-touch-icon" href="icons/180.png?v=39">
+<link rel="manifest" href="manifest.webmanifest?v=40">
+<link rel="icon" href="icons/192.png?v=40">
+<link rel="apple-touch-icon" href="icons/180.png?v=40">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=39">
-<script src="../core.js?v=39" defer></script>
-<script src="config.js?v=39" defer></script>
-<script src="channels.js?v=39" defer></script>
-<script src="hobbies.js?v=39" defer></script>
-<script src="app.js?v=39" defer></script>
+<link rel="stylesheet" href="app.css?v=40">
+<script src="../core.js?v=40" defer></script>
+<script src="config.js?v=40" defer></script>
+<script src="channels.js?v=40" defer></script>
+<script src="hobbies.js?v=40" defer></script>
+<script src="app.js?v=40" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=39" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=40" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -148,10 +148,9 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   <div id="panel" hidden>
     <div id="time-now" class="banner" hidden><span></span><div><button class="pill" data-extra>15 more minutes</button><button class="pill" data-off>Turn off timer</button></div></div>
     <div id="pause-now" class="banner" hidden><span></span><div><button class="pill" id="pause-end"></button></div></div>
-    <button id="to-stats" class="opener"><span><b id="today-text"></b><span id="today-bar"></span><small>Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="to-stats" class="opener"><span><b id="today-text"></b><span id="today-bar"></span><small>Only on this <span data-device>device</span>. Statistics, stars and grounding</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button id="to-calm" class="opener"><span><b id="calm-text"></b><small id="calm-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div data-who hidden></div>
-    <button id="to-channels" class="opener"><span><b id="channels-text"></b><small id="channels-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div id="calm-card">
       <label class="bigswitch"><span>🍃 Calm mode<small>Softer picture and sound, a dark quiet screen, and no next video by itself.</small></span><input type="checkbox" role="switch" id="calm-on"></label>
       <details class="fold" id="calm-fold" hidden><summary>Calm mode settings</summary>
@@ -195,22 +194,30 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
         </div>
       </details>
     </div>
-    <h1>Choose videos</h1>
-    <p>Search YouTube and add what you like to the kids' Home screen.</p>
+    <button id="to-channels" class="opener"><span><b id="channels-text"></b><small id="channels-more"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <details class="fold" id="mine-box"><summary>Hidden by you</summary>
+      <p>Videos and channels that you or your child hid with the Hide button under a video. Unhide brings them back.</p>
+      <p id="mine-none">Nothing is hidden now.</p>
+      <ul id="mine" class="log"></ul>
+      <p class="apart">To hide a channel from here, type its exact name.</p>
+      <form id="channel-form" class="row"><input id="channel-in" type="text" autocomplete="off" aria-label="Channel name" placeholder="Channel name"><button>Hide</button></form>
+    </details>
+    <h1>Add videos by hand</h1>
+    <p><b>This is optional.</b> Children already get videos by themselves, through your filter. Use this when you want them to see a certain video.</p>
+    <ul class="tips">
+      <li><b>Search</b> by name, or paste a YouTube link.</li>
+      <li><b>Tap the picture</b> to watch the video first.</li>
+      <li><b>Tap Add</b> and it appears first on the kids' Home, under ❤️ Picked for you. It stays there even if the filter would hide it.</li>
+      <li><b>Tap the age</b> to correct it.</li>
+    </ul>
     <form id="pick-start" class="searchbox" role="search">
       <input id="pick-first" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search, or paste a YouTube link" placeholder="Search or paste a link">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
     <ul id="suggest" class="duo"></ul>
-    <button id="browse" class="wide plain">More videos</button>
+    <button id="browse" class="wide plain">See more videos to add</button>
 
     <details class="fold first" id="picks-box"><summary>Videos you picked</summary><ul id="picks" class="log"></ul></details>
-    <details class="fold" id="mine-box"><summary>Hidden by you</summary>
-      <p id="mine-none">Nothing yet. Open a video and tap Hide.</p>
-      <ul id="mine" class="log"></ul>
-      <p class="apart">To hide a channel from here, type its exact name.</p>
-      <form id="channel-form" class="row"><input id="channel-in" type="text" autocomplete="off" aria-label="Channel name" placeholder="Channel name"><button>Hide</button></form>
-    </details>
 
   </div>
 </main>
@@ -222,7 +229,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div>
     <details class="fold" id="time-box"><summary>Viewing time</summary>
       <p>How long children can watch each day. Choosing a time starts it now, from the full amount. When it is over, videos stop until the next day.</p>
-      <p><b>This timer is only for this device.</b> Every phone, tablet or computer has its own.</p>
+      <p><b>This timer is only for this <span data-device>device</span>.</b> Every phone, tablet or computer has its own.</p>
       <div id="limits" class="choices" role="group" aria-label="Minutes a day"></div>
       <form id="limit-form" class="row">
         <input id="limit-in" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Other number of minutes a day" placeholder="Other, in minutes">
@@ -296,7 +303,15 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <main id="stats" class="view sheet" hidden>
   <header class="top"><button class="back" data-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><button class="icon theme" data-theme-switch></button></header>
   <h1>Time and stars</h1>
-  <p>For this device only.</p>
+  <p><b>Counted only on this <span data-device>device</span>.</b></p>
+  <details class="fold" id="counted"><summary>What is counted, and where</summary><ul class="tips">
+    <li><b>Counted:</b> minutes when a video really plays in Shoo Monsters on this <span data-device>device</span>. "App open" also includes choosing videos.</li>
+    <li><b>Not counted:</b> other phones, tablets, computers and the TV, the YouTube app, your own previews from Parents, and white noise.</li>
+    <li><b>Each device keeps its own numbers.</b> If your child watches on a phone and on a tablet, open this page on both and add them up. The limit, the stars and grounding are separate on each one too.</li>
+    <li>On the same device, another browser counts separately. On iPhone and iPad, so does the icon on the Home Screen compared with Safari.</li>
+    <li><b>Several children:</b> these numbers are for all of them together.</li>
+    <li>Nothing is sent anywhere. Clearing the browser's data deletes these numbers.</li>
+  </ul></details>
   <div class="columns">
     <div>
       <h2>Today</h2>
@@ -337,6 +352,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <h2>Your children</h2>
       <ul id="kids"></ul>
       <button id="add-kid" class="wide plain" hidden>Add a child</button>
+      <p id="no-age">No age is set, so videos for all ages are shown.</p>
       <div data-who hidden></div>
       <div id="age-videos" hidden>
         <h3>What they see</h3>

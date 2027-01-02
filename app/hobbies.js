@@ -1,7 +1,8 @@
 'use strict';
 // Hobbies a child can choose from under "What do you like?".
 // One group per block. First line: picture | group | YouTube search used when a hobby in it has few videos for children.
-// Then one hobby per line: picture | name | what to search for on YouTube.
+// Then one hobby per line: picture | name | what to search for on YouTube | its Romanian name, when the search is in English.
+// Instruments look for cartoons and songs. Tutorials and lessons are left out, see TEACHING in app.js.
 window.SHOO_HOBBIES = `
 🎨 | Drawing and painting | desenăm pas cu pas pentru copii
 ✏️ | Pencil drawing | desen în creion pentru copii
@@ -33,12 +34,12 @@ window.SHOO_HOBBIES = `
 🎵 | Music | cântece despre instrumente muzicale pentru copii
 🎤 | Singing | karaoke cântece pentru copii
 👧 | Choir | cor de copii cântece
-🎹 | Piano | pian pentru copii începători
-🎸 | Guitar | chitară pentru copii începători
-🏝️ | Ukulele | ukulele pentru copii începători
-🎻 | Violin | vioară pentru copii
-🪈 | Flute | flaut pentru copii
-🥁 | Drums | percuție ritm pentru copii
+🎹 | Piano | piano cartoon for kids | pian
+🎸 | Guitar | guitar cartoon for kids | chitară
+🏝️ | Ukulele | ukulele song cartoon for kids | ukulele
+🎻 | Violin | violin cartoon for kids | vioară
+🪈 | Flute | flute cartoon for kids | flaut
+🥁 | Drums | drums cartoon for kids | tobe percuție
 🎼 | Making songs | cum compunem un cântec pentru copii
 🎶 | Making up music | improvizație muzicală pentru copii
 
@@ -210,7 +211,7 @@ window.SHOO_HOBBIES = `
 ❤️ | Helping others | fapte bune pentru copii
 `.trim().split(/\n\s*\n/).map(block => {
   const [head, ...rows] = block.split('\n').map(line => line.split(' | '));
-  return { face: head[0], name: head[1], q: head[2], hobbies: rows.map(([face, name, q]) => ({ face, name, q, group: head[1] })) };
+  return { face: head[0], name: head[1], q: head[2], hobbies: rows.map(([face, name, q, ro = '']) => ({ face, name, q, ro, group: head[1] })) };
 });
 // Shown first: easy ones for small children, then a few for school age.
 window.SHOO_FIRST = ['Clay', 'Dinosaurs', 'LEGO', 'Modern dance', 'Puppet theater', 'Growing vegetables', 'Chess', 'Nature photos', 'Football', 'Piano', 'Robots'];
