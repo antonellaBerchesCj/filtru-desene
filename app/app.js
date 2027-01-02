@@ -201,7 +201,7 @@ async function uploadsPage(channel, token) {
 }
 // A mood mixes its search with the newest videos of its channels: two from the search, one from the channels.
 const QUIET = { key: 'quiet', calm: true }; // the calm channels
-const moodOf = q => q === 'mood:quiet' ? QUIET : q.startsWith(AGE_TOPIC) ? { key: 'age', age: true } : q.startsWith(DOC_TOPIC) ? docMood(q.slice(DOC_TOPIC.length + 1)) : MOODS.find(m => 'mood:' + m.key === q);
+const moodOf = q => q === 'mood:quiet' ? QUIET : q.startsWith(AGE_TOPIC) ? { key: 'age', ages: [...q.slice(AGE_TOPIC.length)].map(Number) } : q.startsWith(DOC_TOPIC) ? docMood(q.slice(DOC_TOPIC.length + 1)) : MOODS.find(m => 'mood:' + m.key === q);
 const docsShown = () => DOCS.filter(d => (!childLevels().length || childLevels().some(l => l >= d.from)) && !matcher.text(d.name) && !matcher.text(d.q));
 function docMood(key) {
   const d = DOCS.find(x => x.key === key);
@@ -210,7 +210,7 @@ function docMood(key) {
     fits: v => { const c = (CHANNEL.get(v.channelId) || {}).name, t = FD.normalize(v.title); return themes.some(x => x.only.includes(c) || x.words.test(t)); } };
 }
 async function moodPage(mood) {
-  const channels = (mood.age ? ageChannels() : CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c))).map(c => c.id);
+  const channels = (mood.ages ? ageChannels(mood.ages) : CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c))).map(c => c.id);
   const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels, mood.each)]);
   const ids = [...(mood.first || [])];
   const [x, y] = mood.docs ? [1, 2] : [2, 1]; // documentaries lean on their channels
@@ -414,15 +414,16 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
-const topics = () => [...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
+const topics = () => [...(hasBaby() ? [NOISE] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
-  ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }, ...(hasBaby() ? [NOISE] : [])] : []),
+  ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
   ...(likes().length ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics(), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
   ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
+const firstTopic = () => topics().findIndex(t => !t.sounds); // Home opens with this one, white noise is a page of its own
 // Topics that are only for younger children go away, and older ones get their own.
 function ageTopics() {
   const child = childLevels();
-  if (!child.length) return hasBaby() ? [TOPICS[0], NOISE, ...TOPICS.slice(1)] : TOPICS;
+  if (!child.length) return TOPICS;
   return [...TOPICS.filter(t => child[0] <= (t.upTo === undefined ? 3 : t.upTo) && !(t.docs && child.every(l => l === t.not))), ...OLDER.filter(t => child.some(l => t.levels.includes(l)))];
 }
 
@@ -488,7 +489,7 @@ function clearLikes() {
 }
 // Home opens with the chosen hobbies, or with the first topic when there are none.
 function openLikes() {
-  topic = Math.max(0, topics().findIndex(t => t.likes));
+  topic = Math.max(firstTopic(), topics().findIndex(t => t.likes));
   query = topics()[topic].q;
   places.home = 0;
 }
@@ -736,11 +737,10 @@ const BEST = [
   ['Young Ocean Explorers', 'NASA Space Place', 'Science Max', 'Nat Geo Kids', 'Operation Ouch', 'Peekaboo Kidz', 'Istoria pe șleau', 'Homeschool Pop']
 ];
 const AGE_TOPIC = 'mood:age';
-function ageChannels() {
-  const child = childLevels();
+function ageChannels(child) {
   const names = [];
   for (let n = 0; n < 8; n++) child.forEach(l => { if (BEST[l][n]) names.push(BEST[l][n]); });
-  const fit = CHANNELS.filter(c => channelShown(c) && shared(channelLevels(c) || [], child));
+  const fit = CHANNELS.filter(c => !channelOff(c) && !channelWord(c) && shared(channelLevels(c) || [], child));
   const rank = c => { const i = names.indexOf(c.name); return (c.mine ? -2000 : i < 0 ? 1000 : i) - 100 * shared(channelLevels(c), child); };
   return fit.map(c => [c, rank(c)]).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0]);
 }
@@ -1111,7 +1111,7 @@ async function warmUp() {
   }
 }
 
-document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => openTopic(0)));
+document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => openTopic(firstTopic())));
 document.querySelectorAll('[data-parent]').forEach(b => b.addEventListener('click', () => {
   if (unlocked && !$('#watch').hidden) { history.back(); return; } // a parent's preview was opened from there
   go('parent');
@@ -1869,6 +1869,7 @@ $('#lock').addEventListener('submit', async e => {
 
 function drawPanel() {
   $('#calm-fold').open = false;
+  drawPickAges();
   drawCalm();
   drawCalmCard();
   drawPause();
@@ -2040,6 +2041,27 @@ function drawWho() {
     })), el('p', { className: 'small', textContent: party().length > 1 ? 'Time, breaks and calm mode follow the youngest: age ' + years(lead().age) + '.' : 'Tap another age to add that child. Each child has their own time, breaks and calm mode.' }));
   });
 }
+// One button for everything on this page, and for what "Use these settings" turned on.
+$('#age-clear').addEventListener('click', () => {
+  const before = S, time = store.get('watched'), each = store.get('times');
+  const change = (next, w, t) => {
+    S = next;
+    store.set('watched', w);
+    store.set('times', t);
+    store.set('sitting', null);
+    store.set('nightPass', null);
+    save();
+    adding = false;
+    drawCalm();
+    drawCalmCard();
+    drawTime();
+    restart();
+  };
+  const keys = ['kids', 'plans', 'fitAge', 'agesOnly', 'allFit', 'session', 'bedtime', 'young', 'limit', 'calm', 'calmSet', 'autoNext'];
+  change({ ...S, ...Object.fromEntries(keys.map(k => [k, OWN[k]])), calmSet: { ...OWN.calmSet } }, null, null);
+  scrollTo(0, 0);
+  toast('Cleared. Videos for all ages are shown.', 'Undo', () => change(before, time, each));
+});
 // What the children see at these ages, and the videos whose age the parent set.
 function drawAgeVideos() {
   $('#age-videos').hidden = !lead();
@@ -2293,7 +2315,7 @@ function drawSettings() {
   document.querySelectorAll('[data-list]').forEach(drawList);
   drawHidden();
 }
-function restart() { topic = 0; query = topics()[0].q; }
+function restart() { topic = firstTopic(); query = topics()[topic].q; }
 
 function drawList(box) {
   const key = box.dataset.list;
@@ -2389,6 +2411,7 @@ function drawPicks() {
 
 let pickQuery = '';
 let pickTurn = 0;
+let pickTopic = false; // the search came from a topic button
 function pickNote(text) { $('#pick-note').textContent = text; $('#pick-note').hidden = !text; }
 
 function pickCard(v) {
@@ -2416,18 +2439,52 @@ function pickCard(v) {
   return card;
 }
 
+// The age list when a parent looks for videos: 'mine' (the ages of the children), 'all', or a place in LEVELS.
+let pickAge = ''; // not chosen yet
+const pickLevel = () => /^\d$/.test(pickAge) ? +pickAge : null;
+// Whether a video belongs in the list. Another age is no reason to leave it out when the parent asked for that age.
+function fitsPick(v, strict) {
+  const r = why(v), l = levelsOf(v);
+  if (pickAge === 'mine') return !strict || !r; // a search shows everything, see pickSearch
+  if (pickLevel() !== null && !(l && l.includes(pickLevel()))) return false;
+  return !strict || !r || /^(for another age|no known age)/.test(r);
+}
+function drawPickAges() {
+  const mine = childLevels().length > 0;
+  if (!pickAge || (pickAge === 'mine' && !mine)) pickAge = mine ? 'mine' : 'all';
+  document.querySelectorAll('[data-pick-age]').forEach(box => {
+    box.replaceChildren(...(mine ? [new Option('My children: age ' + childAges().map(years).join(', '), 'mine')] : []), new Option('All ages', 'all'), ...LEVELS.map((l, i) => new Option(i ? 'Ages ' + l.name : l.name, i)));
+    box.value = pickAge;
+    box.onchange = () => {
+      pickAge = box.value;
+      drawPickAges();
+      if ($('#pick').hidden) drawSuggest();
+      else pickSearch(pickQuery.startsWith(AGE_TOPIC) || pickQuery === topics().find(plain).q ? pickStart() : pickQuery, false, pickTopic);
+    };
+  });
+}
+const pickStart = () => pickLevel() === null ? topics().find(plain).q : AGE_TOPIC + pickLevel(); // for one age: its own channels, no search
+
 // Ideas on the settings page: a few from each topic already on the phone, so they cost no search.
+let suggestTurn = 0;
 async function drawSuggest() {
   const sources = topics().filter(plain);
   let lists = sources.map(t => savedFeed(t.q)).filter(Boolean);
   if (!lists.length) lists = [await fetchList(sources[0].q).catch(() => null)].filter(Boolean);
-  const rows = lists.map(l => visible(l).filter(v => !isPicked(v.id)));
+  const level = pickLevel(), mine = ++suggestTurn;
+  if (level !== null) {
+    const own = await fetchList(AGE_TOPIC + level).catch(() => null);
+    if (mine !== suggestTurn) return;
+    if (own) lists.unshift(own);
+  }
+  const rows = lists.map(l => l.videos.filter(v => v.ok && !isPicked(v.id) && fitsPick(v, true)));
   const out = [];
   // Enough for a wide screen; smaller screens show only the first ones (see app.css).
   for (let i = 0; out.length < 24 && rows.some(r => r[i]); i++) {
     for (const r of rows) if (r[i] && out.length < 24 && !out.some(v => v.id === r[i].id)) out.push(r[i]);
   }
   $('#suggest').replaceChildren(...out.map(pickCard));
+  $('#suggest-none').hidden = !!out.length;
 }
 
 function drawPickChips() {
@@ -2443,6 +2500,7 @@ async function pickSearch(q, more, fromTopic) {
   const mine = ++pickTurn;
   pickQuery = q;
   if (!more) {
+    pickTopic = !!fromTopic;
     $('#pick-in').value = fromTopic ? '' : q;
     const left = $('#pick-chips').scrollLeft;
     drawPickChips();
@@ -2459,16 +2517,20 @@ async function pickSearch(q, more, fromTopic) {
     if (mine !== pickTurn) return;
     // A pasted link may be a Short; only videos that can't be played here are left out.
     const videos = link ? list.videos : list.videos.filter(v => v.ok);
-    if (more) $('#pick-list').append(...videos.slice(pickCount).map(pickCard));
-    else $('#pick-list').replaceChildren(...videos.map(pickCard));
+    const chosen = list => {
+      const fit = list.filter(v => link || fitsPick(v, false));
+      return pickAge === 'mine' ? [...fit.filter(v => !wrongAge(v)), ...fit.filter(wrongAge)] : fit; // other ages come last, with the reason
+    };
+    if (more) $('#pick-list').append(...chosen(videos.slice(pickCount)).map(pickCard));
+    else $('#pick-list').replaceChildren(...chosen(videos).map(pickCard));
     if (more && videos.length === pickCount) toast('No more videos here. Try another search.');
     $('#pick-more').hidden = !hasMore(list) || (more && videos.length === pickCount);
     pickCount = videos.length;
     const t = $('#pick-topic');
     t.disabled = topics().some(x => x.q === q);
-    t.hidden = !!link || !videos.length || t.disabled;
+    t.hidden = !!link || !videos.length || t.disabled || q.startsWith('mood:');
     t.textContent = 'Add "' + q + '" as a topic on Home';
-    pickNote(videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
+    pickNote(videos.length && !$('#pick-list').children.length ? 'Nothing here for this age. Choose another age above, or All ages.' : videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
     loadAvatars(videos);
   } catch (e) {
     if (mine !== pickTurn) return;
@@ -2480,7 +2542,7 @@ async function pickSearch(q, more, fromTopic) {
 }
 $('#browse').addEventListener('click', () => {
   go('pick');
-  pickSearch(topics().find(plain).q, false, true);
+  pickSearch(pickStart(), false, true);
 });
 $('#pick-start').addEventListener('submit', e => {
   e.preventDefault();

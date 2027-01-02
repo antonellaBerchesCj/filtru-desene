@@ -15,22 +15,22 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
 <!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=41">
-<link rel="icon" href="icons/192.png?v=41">
-<link rel="apple-touch-icon" href="icons/180.png?v=41">
+<link rel="manifest" href="manifest.webmanifest?v=42">
+<link rel="icon" href="icons/192.png?v=42">
+<link rel="apple-touch-icon" href="icons/180.png?v=42">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=41">
-<script src="../core.js?v=41" defer></script>
-<script src="config.js?v=41" defer></script>
-<script src="channels.js?v=41" defer></script>
-<script src="hobbies.js?v=41" defer></script>
-<script src="app.js?v=41" defer></script>
+<link rel="stylesheet" href="app.css?v=42">
+<script src="../core.js?v=42" defer></script>
+<script src="config.js?v=42" defer></script>
+<script src="channels.js?v=42" defer></script>
+<script src="hobbies.js?v=42" defer></script>
+<script src="app.js?v=42" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=41" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=42" alt="" width="30" height="30">Shoo Monsters</button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
@@ -209,12 +209,14 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <li><b>Search</b> by name, or paste a YouTube link.</li>
       <li><b>Tap the picture</b> to watch the video first.</li>
       <li><b>Tap Add</b> and it appears first on the kids' Home, under ❤️ Picked for you. It stays there even if the filter would hide it.</li>
-      <li><b>Tap the age</b> to correct it.</li>
+      <li><b>The age under each video</b> shows who it suits. If it is wrong, tap it and choose another one.</li>
     </ul>
     <form id="pick-start" class="searchbox" role="search">
       <input id="pick-first" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search, or paste a YouTube link" placeholder="Search or paste a link">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
+    <label class="pick-age">Show videos for<select data-pick-age></select></label>
+    <p id="suggest-none" class="note" hidden>No ideas for this age yet. Search above, or choose All ages.</p>
     <ul id="suggest" class="duo"></ul>
     <button id="browse" class="wide plain">See more videos to add</button>
 
@@ -376,6 +378,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <h2>Bedtime</h2>
       <select id="bedtime" aria-label="Bedtime"></select>
       <p id="bed-say" class="small"></p>
+      <button id="age-clear" class="wide plain">Clear these settings</button>
+      <p class="small">Removes the ages, breaks, bedtime, viewing time and calm mode. Your hidden words, videos and channels stay.</p>
     </div>
   </div>
 </main>
@@ -412,6 +416,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </div>
   </form>
   <nav id="pick-chips" class="chipbar" aria-label="Topics"></nav>
+  <label class="pick-age">Show videos for<select data-pick-age></select></label>
   <p id="pick-note" class="note" role="status" hidden></p>
   <button id="pick-topic" class="wide plain" hidden></button>
   <ul id="pick-list" class="list"></ul>

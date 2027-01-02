@@ -57,7 +57,7 @@ A video is shown to children when all of these are true. A video picked by a par
 
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
-- **White noise:** only when a child under 3 is chosen. It stands right after **For your age**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
+- **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** by name, filtered like everything else. Recent searches are kept on the device.
 - **Hide:** a button under every video hides it or its whole channel. **Undo** is offered for 4 seconds; later only a parent can bring it back.
 - **Full screen, light or dark background:** buttons on the screen.
@@ -87,7 +87,7 @@ Everything here is behind the PIN.
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
 - **Christian channels:** one switch turns all 41 of them on or off, together with their videos and the Bible hobbies. They are on at first.
 - **Hidden videos and channels:** the list of everything hidden with the **Hide** button, with **Unhide** for each.
-- **Add videos by hand:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it.
+- **Add videos by hand:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it. **Show videos for** lists the ages to choose from: your children's, all ages, under 3, 3 to 5, 6 to 8 or 9 to 12. The age under each video can be tapped to correct it.
 - **Viewing time:** a daily limit in minutes, for this device. Choosing a limit starts it from the full amount. When it runs out, videos stop until the next day, unless a parent adds 15 minutes. A last video that ends within 10 minutes may finish; this can be turned off.
 - **Kids' screen:** only videos marked "made for kids", searching by children, and playing the next video by itself can each be turned on or off.
 - **What to hide:** the ready-made categories, your own words, and phrases that are always allowed. **Hidden by the filter** lists what was left out and why, with **Allow** for each video.
@@ -111,6 +111,8 @@ Open **Parents** and tap **Your child's age**. Enter the age, and add up to 6 ch
 | 5 to 6 | at most 60 min | 20 min | on |
 | 7 to 9 | at most 90 min | 30 min | your choice |
 | 10 and over | at most 120 min | 30 min | your choice |
+
+**Clear these settings** at the bottom of the page removes the ages, breaks, bedtime, viewing time and calm mode, with **Undo** right after.
 
 After one sitting, videos pause for 30 minutes. With a bedtime set, videos stop an hour before it and come back at 06:00.
 
