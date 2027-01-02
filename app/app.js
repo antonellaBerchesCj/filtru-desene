@@ -44,7 +44,8 @@ const DOCS = [
     words: /\b(?:how|why|made|make|works?|machines?|factory|factories|engines?|inventions?|inventors?|build|built|cum|ce|de ce|fabric\w*|masin\w*|motor\w*|invent\w*)\b/ }
 ];
 const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
-const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, sounds: true }; // a page of its own, only with a child under 3
+const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, page: 'sounds' }; // a page of its own, only with a child under 3
+const MISSIONS = { name: 'Today I am…', icon: '🚀', q: '', own: true, page: 'jobs' }; // also a page of its own, see jobs.js
 const LULLABIES = TOPICS.find(t => t.keepPlaying); // right after white noise when a child under 3 is watching
 const DOC_SEARCH = 'documentare pentru copii în română';
 const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
@@ -96,7 +97,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], fade: true, lang: 'en', watch: '', onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, jobs: null, jobsWhenOff: false, christian: true, hiddenIds: [], fade: true, lang: 'en', watch: '', onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
 function load(raw) {
   const { age = null, age2 = null, ...rest } = raw || {}; // versions 36 and 37 had one or two ages
   const kids = rest.kids || [age, age2].filter(a => a !== null).map((a, i) => ({ id: i + 1, age: a, here: true }));
@@ -326,6 +327,7 @@ async function load1(k, q, more) {
 
 // Why a video is hidden, or '' if it may be shown.
 function why(v) {
+  if (v.mission) return missionOff(v);
   if (!reasons.has(v.id)) reasons.set(v.id, reasonFor(v));
   return reasons.get(v.id);
 }
@@ -416,14 +418,15 @@ function setWatch(code) {
 
 // ---------- screens ----------
 
-const VIEWS = ['home', 'find', 'breathe', 'sounds', 'likes', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'setup'];
-const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'calm', 'pick'];
-const places = { home: 0, pick: 0, parent: 0 }; // scroll positions, to come back to the same spot
+const VIEWS = ['home', 'find', 'breathe', 'sounds', 'likes', 'jobs', 'watch', 'timeup', 'parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'jobset', 'setup'];
+const FOR_PARENTS = ['parent', 'settings', 'stats', 'channels', 'calm', 'pick', 'jobset'];
+const places = { home: 0, pick: 0, parent: 0, jobs: 0, jobset: 0 }; // scroll positions, to come back to the same spot
 history.scrollRestoration = 'manual';
 let unlocked = false; // the PIN was entered and the parent has not gone back to the kids' screen
 function show(name) {
-  if (name === 'home' || name === 'find' || name === 'setup') unlocked = false;
+  if (name === 'home' || name === 'find' || name === 'jobs' || name === 'setup') unlocked = false;
   if (['home', 'find', 'breathe', 'likes', 'watch'].includes(name) && stopReason()) name = 'timeup';
+  if (name === 'jobs' && !jobsOpen()) name = jobsStop() ? 'timeup' : 'home';
   if (name === 'timeup') drawStop();
   if (name !== 'breathe') stopBreathing();
   if (name !== 'sounds') stopSound();
@@ -452,8 +455,19 @@ addEventListener('popstate', e => {
     if (unlocked && v === 'stats') drawStats();
     if (unlocked && v === 'channels') drawChannels();
     if (unlocked && v === 'calm') drawCalm();
+    if (unlocked && v === 'jobset') drawJobSet();
     if (unlocked && v === 'pick') repaintPicks();
     scrollTo(0, unlocked && places[v] || 0);
+    return;
+  }
+  if (v === 'jobs') {
+    const next = afterVideo; // the step that comes after the video
+    afterVideo = null;
+    if (next) history.replaceState(next, '');
+    show('jobs');
+    if ($('#jobs').hidden) { if (!$('#home').hidden) render(); return; }
+    drawJobs(next || e.state);
+    scrollTo(0, next || e.state.job ? 0 : places.jobs);
     return;
   }
   if (v === 'watch' && kidsVideo && !why(kidsVideo.v)) { // back from Parents to the video that was playing
@@ -494,12 +508,17 @@ let turn = 0;
 let drawn = '';    // what the list was drawn from
 const signature = () => topic + '|' + query + '|' + JSON.stringify({ ...S, theme: 0 });
 
-const topics = () => [...(hasBaby() ? [NOISE, LULLABIES] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
+const topics = () => withMissions([...(hasBaby() ? [NOISE, LULLABIES] : []), ...(S.picks.length ? [{ name: 'Picked for you', icon: '❤️', q: '', picks: true }] : []),
   ...(S.calm && CHANNELS.some(c => c.calm && channelShown(c)) ? [{ name: 'Calm cartoons', icon: '🍃', q: 'mood:quiet', own: true }] : []),
   ...(childLevels().length ? [{ name: 'For your age', icon: '🎈', q: AGE_TOPIC + childLevels().join(''), own: true }] : []),
   ...(likes().length && !onlyBabies() ? [{ name: 'I like', icon: '💛', q: LIKES, likes: true }] : []), ...ageTopics().filter(t => t !== LULLABIES || !hasBaby()), ...S.topics.map(t => ({ name: t, icon: '⭐', q: t })),
-  ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]; // moods come last and have faces instead of buttons
-const firstTopic = () => topics().findIndex(t => !t.sounds && t !== LULLABIES); // Home opens with this one, not with sleep
+  ...MOODS.map(m => ({ ...m, q: m.channels ? 'mood:' + m.key : m.q, mood: true }))]); // moods come last and have faces instead of buttons
+// The missions are the second button, right after the topic that Home opens with.
+function withMissions(list) {
+  if (jobsOn()) list.splice(list.findIndex(t => !t.page && t !== LULLABIES) + 1, 0, MISSIONS);
+  return list;
+}
+const firstTopic = () => topics().findIndex(t => !t.page && t !== LULLABIES); // Home opens with this one, not with sleep
 // Topics that are only for younger children go away, and older ones get their own.
 function ageTopics() {
   const child = childLevels();
@@ -686,7 +705,8 @@ $('#breathe-next').addEventListener('click', () => {
 });
 
 function openTopic(i) {
-  if (topics()[i].sounds) { openSounds(); return; }
+  const own = topics()[i].page;
+  if (own) { if (own === 'jobs') openJobs(); else openSounds(); return; }
   if (history.state && history.state.channel) history.replaceState({ v: 'home' }, '');
   topic = i;
   query = topics()[i].q;
@@ -1011,6 +1031,267 @@ function openSounds() { go('sounds'); drawSounds(); }
 $('#sound-stop').addEventListener('click', stopSound);
 $('#stop-sounds').addEventListener('click', openSounds);
 
+// ---------- "Today I am…": missions about jobs ----------
+
+// Choose a job, step into the role, watch a video with a clue in mind, do something without a screen, say how it was,
+// and get an idea for the next job. The jobs and their videos are in jobs.js, the texts in jobs/xx.js.
+const JOBS = window.SHOO_JOBS || [];
+const JOB = new Map(JOBS.map(j => [j.id, j]));
+// On by itself, except when only children under 3 are watching. A parent's own choice always counts.
+const jobsOn = () => JOBS.length > 0 && (S.jobs === null ? !onlyBabies() : S.jobs);
+// While grounded the page can stay open without its videos. The other reasons close it.
+const jobsStop = () => { const r = stopReason(); return r === 'off' && S.jobsWhenOff ? '' : r; };
+const jobsOpen = () => jobsOn() && !jobsStop();
+const STEPS = 5;
+
+const jobLanguage = () => (window.SHOO_JOB_TEXT || {})[S.lang] ? S.lang : 'en';
+const jobTexts = () => (window.SHOO_JOB_TEXT || {})[jobLanguage()];
+const jobText = id => jobTexts().jobs[id];
+const jobFiles = new Map();
+function loadJobTexts(code) {
+  if ((window.SHOO_JOB_TEXT || {})[code]) return Promise.resolve();
+  if (!jobFiles.has(code)) jobFiles.set(code, new Promise((done, fail) => {
+    const gone = () => { jobFiles.delete(code); s.remove(); fail(new ApiError('offline')); };
+    const s = el('script', { src: 'jobs/' + code + '.js?' + (I18N.version || ''), onload: () => (window.SHOO_JOB_TEXT || {})[code] ? done() : gone(), onerror: gone });
+    document.head.append(s);
+  }));
+  return jobFiles.get(code);
+}
+const jobTextsReady = () => loadJobTexts(S.lang).catch(() => loadJobTexts('en'));
+
+// These videos were chosen by hand, so the ready-made topics of the filter and the age don't apply to them.
+// What a parent hid does: words, videos, channels, and channels that were unchecked.
+let ownWords = null, ownFrom = '';
+function parentWords() {
+  const key = JSON.stringify([S.words, S.exceptions, S.channels]);
+  if (ownFrom !== key) { ownFrom = key; ownWords = FD.createMatcher({ ...S, cats: Object.fromEntries(FD.CATEGORIES.map(c => [c.id, false])) }); }
+  return ownWords;
+}
+const missionOff = v => S.hiddenIds.some(h => h.id === v.id) ? 'hidden by you' : S.channelChoice[v.channelId] === false ? 'channel not checked by you' : parentWords().video({ ...v, handle: '' }) || '';
+const jobsShown = () => JOBS.filter(j => !parentWords().text(jobText(j.id).name));
+
+// Videos of a job: first in the language of the app, then in English.
+const jobVideoIds = (j, codes = [S.lang, 'en']) => [...new Set(codes)].filter(c => j.videos[c]).map(c => ({ code: c, id: j.videos[c][0], time: j.videos[c][1], first: !!j.videos[c][3] }));
+// YouTube is asked about each video before it is shown, so a deleted one is never offered. Answers are kept for three days.
+async function jobVideos(wanted) {
+  const saved = store.get('jobVideos') || {};
+  const old = wanted.filter(w => !saved[w.id] || Date.now() - saved[w.id].at > 3 * DAY).map(w => w.id);
+  let failed = null;
+  for (let n = 0; n < old.length; n += 50) {
+    const part = old.slice(n, n + 50);
+    try {
+      const found = new Map((await details(part)).map(v => [v.id, v]));
+      part.forEach(id => { const v = found.get(id); saved[id] = { at: Date.now(), v: v ? { ...slim(v), ok: v.ok } : null }; });
+      store.set('jobVideos', saved);
+    } catch (e) { failed = e; }
+  }
+  const list = wanted.map(w => ({ ...w, v: saved[w.id] && saved[w.id].v })).filter(w => w.v && w.v.ok).map(w => ({ ...w, v: { ...w.v, mission: true } })).filter(w => !why(w.v));
+  return { list, failed: !list.length && failed };
+}
+
+// What the child finished and liked, on this device: job -> { at, feel: 0 to 2, liked: [interests] }.
+const missions = () => store.get('jobs') || {};
+const missionsDone = () => Object.keys(missions()).filter(id => JOB.has(id));
+function interests() { // interest -> points, the strongest first
+  const points = {};
+  for (const id of missionsDone()) {
+    const m = missions()[id];
+    for (const k of JOB.get(id).skills) points[k] = (points[k] || 0) + (m.feel || 0) + (m.liked || []).includes(k) * 2;
+  }
+  return Object.entries(points).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+}
+// The next job: one of the three similar ones, or something different when this one was not fun.
+function nextJobs(j) {
+  const shown = new Set(jobsShown().map(x => x.id)), done = missions(), likes = new Map(interests());
+  const points = x => x.skills.reduce((n, k) => n + (likes.get(k) || 0), 0) - (done[x.id] ? 1000 : 0);
+  const best = list => list.filter(x => shown.has(x.id) && x.id !== j.id).sort((a, b) => points(b) - points(a));
+  const similar = best(j.next.map(id => JOB.get(id)));
+  const bored = (done[j.id] || {}).feel === 0, all = similar.every(x => done[x.id]);
+  if (!bored && !all) return similar;
+  const others = best(JOBS.filter(x => (bored ? x.world !== j.world : true) && !j.next.includes(x.id)));
+  const fresh = others.filter(x => !done[x.id]);
+  const first = (fresh.length ? fresh : others)[bored ? Math.floor(Math.random() * Math.min(5, (fresh.length || others.length))) : 0];
+  return [first, ...similar].filter(Boolean).slice(0, 3);
+}
+
+let mission = { job: '', step: 0, feel: null, liked: [] }; // what is open now
+let afterVideo = null;
+function openJobs(job = '', step = 1) {
+  const from = VIEWS.find(v => !$('#' + v).hidden);
+  if (from in places) places[from] = scrollY;
+  const state = { v: 'jobs', job, step };
+  history.pushState(state, '');
+  show('jobs');
+  if (!$('#jobs').hidden) drawJobs(state);
+  scrollTo(0, 0);
+}
+async function drawJobs(state) {
+  const box = $('#mission');
+  try { if (!(window.SHOO_JOB_TEXT || {})[S.lang]) await jobTextsReady(); } catch (e) {
+    box.replaceChildren(el('p', { className: 'note', textContent: MESSAGES.offline }));
+    return;
+  }
+  if ($('#jobs').hidden) return;
+  const j = JOB.get(state.job);
+  if (j && (mission.job !== j.id || state.step === 1)) mission = { job: j.id, step: 0, feel: null, liked: [] };
+  mission.step = j ? state.step : 0;
+  box.className = j ? 'on' : '';
+  box.dataset.world = j ? j.world : '';
+  box.lang = jobLanguage();
+  if (!j) drawJobList(box);
+  else [drawRole, drawLook, drawTry, drawFeel, drawBravo][state.step - 1](box, j, jobText(j.id));
+  const h = box.querySelector('h1');
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } // so that a screen reader says the new step
+}
+const own = (tag, text, props) => el(tag, { textContent: text, translate: false, ...props }); // already in the right language
+const picture = (text, className) => el('span', { textContent: text, ariaHidden: 'true', className: className || '' });
+function jobTile(j, className = 'hobby') {
+  const b = el('button', { className: className + (missions()[j.id] ? ' done' : ''), onclick: () => openJobs(j.id, 1) }, picture(j.icon), own('b', jobText(j.id).name.replace(/([/-])/g, '$1\u200b')));
+  if (missions()[j.id]) b.append(el('small', { textContent: '✅', title: 'Done', ariaLabel: 'Done' }));
+  b.dataset.job = j.id;
+  b.dataset.world = j.world;
+  return b;
+}
+function drawJobList(box) {
+  const shown = jobsShown(), t = jobTexts(), n = missionsDone().length, top = interests().slice(0, 3);
+  const surprise = () => { const left = shown.filter(j => !missions()[j.id]); const from = left.length ? left : shown; openJobs(from[Math.floor(Math.random() * from.length)].id, 1); };
+  box.replaceChildren(el('div', { className: 'job-head' }, el('h1', { textContent: 'Today I am…' }), el('span', { className: 'age-tag', textContent: 'Best for ages 6 to 9' })),
+    el('p', { textContent: 'Choose a job and start your mission!' }),
+    el('button', { className: 'pill', id: 'job-surprise', textContent: '🎲 Surprise me', onclick: surprise }),
+    ...(n ? [el('div', { className: 'job-mine' }, el('p', {}, el('b', { textContent: 'Missions done: ' + n + ' of ' + JOBS.length })),
+      ...(top.length ? [el('p', { textContent: 'You seem to like:' }), el('div', { className: 'choices' }, ...top.map(([k]) => own('span', t.skills[k], { className: 'tag' })))] : []))] : []),
+    ...Object.keys(t.worlds).filter(w => shown.some(j => j.world === w)).flatMap(w => [own('h2', t.worlds[w]), el('div', { className: 'hobbies' }, ...shown.filter(j => j.world === w).map(j => jobTile(j)))]));
+}
+function goStep(step) {
+  const state = { v: 'jobs', job: mission.job, step };
+  history.replaceState(state, ''); // Back leaves the mission, it does not go through every step again
+  drawJobs(state);
+  scrollTo(0, 0);
+}
+function steps(n) {
+  const row = el('div', { className: 'job-steps' }, ...Array.from({ length: STEPS }, (_, i) => el('i', { className: i < n ? 'past' : '' })));
+  row.setAttribute('role', 'img');
+  row.setAttribute('aria-label', 'Step ' + n + ' of ' + STEPS);
+  return row;
+}
+const nextButton = (text, step, plain) => el('button', { className: 'wide' + (plain ? ' plain' : ''), textContent: text, onclick: () => goStep(step) });
+// 1. The role, on a badge like the one people wear at work.
+function drawRole(box, j, t) {
+  box.replaceChildren(steps(1), el('div', { className: 'job-badge' }, picture(j.icon, 'job-face'), el('p', { textContent: 'Today I am…' }), own('h1', t.name)),
+    own('h2', t.title), own('p', t.intro, { className: 'job-say' }), nextButton('Start the mission', 2));
+}
+// 2. A question, a clue to look for, and the video.
+async function drawLook(box, j, t) {
+  const place = el('div', { className: 'job-videos' }, blank());
+  const go = nextButton('Next', 3, true);
+  box.replaceChildren(steps(2), own('h1', t.ask), el('p', { textContent: 'What do you think? Say it out loud, then find out.' }), clueBox(t.look), place, go);
+  const only = text => { place.replaceChildren(el('p', { textContent: text })); go.classList.remove('plain'); };
+  if (stopReason() === 'off') { only('Videos are resting now. Talk about the question with someone, then go on.'); return; }
+  const { list, failed } = await jobVideos(jobVideoIds(j));
+  if (mission.job !== j.id || mission.step !== 2) return;
+  if (!list.length) { only(failed ? 'The video does not open now. Talk about the question with someone, then go on.' : 'There is no video for this job now. Talk about the question with someone, then go on.'); return; }
+  place.replaceChildren(...list.map(w => {
+    const c = card({ ...w.v }, [w.v], true);
+    c.onclick = () => play(w.v, [w.v]);
+    c.dataset.lang = w.code;
+    return el('div', {}, own('p', LANGUAGES[w.code].own, { className: 'job-lang', lang: w.code }), c);
+  }));
+}
+const clueBox = text => el('div', { className: 'job-clue' }, picture('🔎'), el('div', {}, el('b', { textContent: 'Your clue' }), own('p', text)));
+function drawClue(v) {
+  const box = $('#clue');
+  box.hidden = !v.mission || unlocked || !mission.job;
+  if (box.hidden) return;
+  box.replaceChildren(clueBox(jobText(mission.job).look), el('button', { className: 'wide', textContent: 'Continue the mission', onclick: leaveVideo }));
+}
+function leaveVideo() {
+  if (unlocked) { history.back(); return; } // a parent's preview
+  afterVideo = { v: 'jobs', job: mission.job, step: 3 };
+  history.back();
+}
+// 3. Something to do with the hands. It can be skipped.
+function drawTry(box, j, t) {
+  box.replaceChildren(steps(3), el('h1', { textContent: 'Your turn!' }), el('p', { className: 'job-time', textContent: '⏱️ 5 to 10 minutes, without a screen' }),
+    own('p', t.act, { className: 'job-say job-task' }), el('p', { className: 'small', textContent: 'Put the phone or tablet away while you play. Ask a grown-up if you need help.' }),
+    nextButton('I did it!', 4), nextButton('Skip this step', 4, true));
+}
+// 4. How it was, and which part was the most fun.
+const FEELINGS = [['😍', 'I loved it', 2], ['🙂', 'It was OK', 1], ['😐', 'Not for me', 0]];
+function drawFeel(box, j) {
+  const done = el('button', { className: 'wide', textContent: 'Finish the mission', onclick: () => {
+    store.set('jobs', { ...missions(), [j.id]: { at: Date.now(), feel: mission.feel, liked: mission.liked } });
+    goStep(5);
+  } });
+  const press = (b, on) => b.setAttribute('aria-pressed', String(on));
+  const faces = FEELINGS.map(([face, name, n]) => el('button', { onclick: () => { mission.feel = n; mark(); } }, picture(face), name));
+  const likes = j.skills.map(k => own('button', jobTexts().skills[k], { className: 'pill', onclick: () => { mission.liked = mission.liked.includes(k) ? mission.liked.filter(x => x !== k) : [...mission.liked, k]; mark(); } }));
+  const mark = () => {
+    faces.forEach((b, i) => press(b, mission.feel === FEELINGS[i][2]));
+    likes.forEach((b, i) => press(b, mission.liked.includes(j.skills[i])));
+    done.disabled = mission.feel === null;
+  };
+  mark();
+  box.replaceChildren(steps(4), el('h1', { textContent: 'How was this mission?' }), el('div', { className: 'job-feel' }, ...faces),
+    el('h2', { textContent: 'What did you like most?' }), el('p', { textContent: 'Tap as many as you want, or none.' }), el('div', { className: 'choices' }, ...likes), done);
+}
+// 5. Well done, something to remember, and the next job.
+function drawBravo(box, j, t) {
+  const [first, ...rest] = nextJobs(j);
+  box.replaceChildren(steps(5), el('div', { className: 'job-badge won' }, picture('🎉', 'job-face'), own('h1', t.bravo)),
+    el('div', { className: 'job-clue' }, picture('💡'), el('div', {}, el('b', { textContent: 'Did you know?' }), own('p', t.fact))),
+    ...(first ? [el('h2', { textContent: 'Your next mission' }), jobTile(first, 'job-next')] : []),
+    ...(rest.length ? [el('h2', { textContent: 'You may also like' }), el('div', { className: 'hobbies' }, ...rest.map(x => jobTile(x)))] : []),
+    el('button', { className: 'wide plain', textContent: 'All jobs', onclick: () => goList() }));
+}
+function goList() {
+  history.replaceState({ v: 'jobs', job: '', step: 0 }, '');
+  drawJobs(history.state);
+  scrollTo(0, 0);
+}
+$('#stop-jobs').addEventListener('click', () => openJobs());
+
+// ---------- the missions, for parents ----------
+
+const jobsSay = () => jobsOn() ? 'Children can open it from Home.' : S.jobs === null ? 'Hidden now, because only children under 3 are watching. Turn it on to show it anyway.' : 'Children can\'t open it.';
+function drawJobCard() {
+  const n = missionsDone().length;
+  $('#jobs-state').textContent = jobsSay() + (n ? ' Missions done: ' + n + ' of ' + JOBS.length + '.' : '');
+}
+$('#to-jobset').addEventListener('click', () => { go('jobset'); drawJobSet(); });
+$('#jobs-on').addEventListener('change', () => { S.jobs = $('#jobs-on').checked; save(); drawJobSet(); drawOff(); });
+async function drawJobSet() {
+  $('#jobs-on').checked = jobsOn();
+  $('#jobs-on-say').textContent = jobsSay();
+  drawJobCard();
+  await jobTextsReady().catch(() => {});
+  if (!jobTexts()) return;
+  const t = jobTexts(), all = missions(), done = missionsDone().sort((a, b) => all[b].at - all[a].at);
+  const top = interests().slice(0, 6);
+  $('#jobs-found').replaceChildren(...(!done.length ? [el('p', { textContent: 'No missions done yet.' })] : [
+    el('p', {}, el('b', { textContent: 'Missions done: ' + done.length + ' of ' + JOBS.length })),
+    ...(top.length ? [el('p', { textContent: 'What was the most fun so far:' }), el('div', { className: 'choices' }, ...top.map(([k]) => own('span', t.skills[k], { className: 'tag' })))] : []),
+    el('ul', { className: 'log' }, ...done.slice(0, 10).map(id => el('li', {}, picture(JOB.get(id).icon), el('div', {}, own('b', jobText(id).name), el('small', { textContent: (FEELINGS.find(f => f[2] === all[id].feel) || FEELINGS[1]).slice(0, 2).join(' ') }))))),
+    el('p', { className: 'small', textContent: 'This shows what was fun, not what your child will become. It is counted on this device, for all children together.' }),
+    el('button', { className: 'wide plain', id: 'jobs-clear', textContent: 'Start over', onclick: () => {
+      const before = missions();
+      store.set('jobs', {});
+      drawJobSet();
+      toast('Missions cleared.', 'Undo', () => { store.set('jobs', before); drawJobSet(); });
+    } })]));
+  if ($('#jobs-videos').open) drawJobVideos();
+}
+$('#jobs-videos').addEventListener('toggle', () => { if ($('#jobs-videos').open) drawJobVideos(); });
+async function drawJobVideos() {
+  const rows = JOBS.flatMap(j => jobVideoIds(j).map(w => ({ ...w, j })));
+  const box = $('#jobs-list');
+  if (!box.children.length) $('#jobs-list-say').textContent = 'Loading…';
+  const { list, failed } = await jobVideos(rows);
+  if (failed) { $('#jobs-list-say').textContent = MESSAGES[failed.message] || MESSAGES.offline; return; }
+  $('#jobs-list-say').textContent = list.length + (list.length === 1 ? ' video' : ' videos') + (list.length < rows.length ? '. ' + (rows.length - list.length) + ' more can\'t be shown: hidden by you or no longer on YouTube.' : '');
+  box.replaceChildren(...list.sort((a, b) => b.first - a.first).map(w => el('li', {}, thumb(w.v), el('div', {}, own('b', jobText(w.j.id).name), own('small', LANGUAGES[w.code].own + ', ' + clock(w.v.time) + '. ' + w.v.title),
+    ...(w.first ? [el('small', { className: 'look-first', textContent: '👀 Watch it first' })] : [])), el('button', { textContent: 'Watch', onclick: () => play(w.v, [w.v]) }))));
+}
+
 // ---------- cards ----------
 
 const clock = t => {
@@ -1103,7 +1384,7 @@ function draw(list, append) {
 function fixTopic() {
   if (topic < 0) return;
   const all = topics();
-  const fits = t => !!t && !t.sounds && (t.directory ? !query || !!channelOf(query) : t.likes ? !!chosenIn(query).length : t.docs ? query === t.q || docsShown().some(d => query === DOC_TOPIC + '-' + d.key) : t.q === query);
+  const fits = t => !!t && !t.page && (t.directory ? !query || !!channelOf(query) : t.likes ? !!chosenIn(query).length : t.docs ? query === t.q || docsShown().some(d => query === DOC_TOPIC + '-' + d.key) : t.q === query);
   if (fits(all[topic])) return;
   const i = all.findIndex(fits);
   if (i < 0) restart();
@@ -1286,10 +1567,11 @@ function startPlayer() {
           if (e.data === 1) calmPlayer();
           if (e.data !== 0 || !now) return;
           if (lastOne && lastOne === now) endTime();
+          else if (now.mission) theEnd(true);
           else if ((S.autoNext && !S.calm) || queue.keepPlaying) skip(queue.keepPlaying);
           else if (S.calm) theEnd(true);
         },
-        onError: () => { if (now) skip(); }
+        onError: () => { if (now && now.mission) theEnd(true); else if (now) skip(); }
       }
     });
   }).catch(e => { starting = null; throw e; }));
@@ -1383,9 +1665,10 @@ $('#fade').addEventListener('click', () => {
 function theEnd(on) {
   $('#ended').hidden = !on;
   $('.stage > .frame:not(#ended)').hidden = on;
+  $('#another').textContent = now && now.mission && !unlocked ? 'Continue the mission' : 'Choose another';
 }
 $('#again').addEventListener('click', () => { if (now) play(now, queue); });
-$('#another').addEventListener('click', () => history.back());
+$('#another').addEventListener('click', () => { if (now && now.mission) leaveVideo(); else history.back(); });
 
 let kidsVideo = null; // the last video opened by the children, and where it stopped
 function play(v, list, at, next) {
@@ -1401,6 +1684,7 @@ function play(v, list, at, next) {
   if (first) go('watch');
   scrollTo(0, 0);
   describe(v);
+  drawClue(v);
   const i = list.indexOf(v);
   $('#next').replaceChildren(...[...list.slice(i + 1), ...list.slice(0, Math.max(i, 0))].slice(0, 20).map(x => card(x, list)));
   if (!playerReady) startPlayer().catch(() => { if (now === v) $('#now-info').textContent = MESSAGES.offline; });
@@ -1659,7 +1943,9 @@ setInterval(() => {
   lastReason = reason;
   const over = !!reason;
   settle();
-  if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(['time', 'rest', 'night'].includes(reason) && lastOne && lastOne === now)))) endTime();
+  const inMission = !$('#jobs').hidden;
+  if (inMission && !jobsOpen()) { if (over) endTime(); else { history.replaceState({ v: 'home' }, ''); show('home'); render(); } }
+  else if (over && (['home', 'find', 'breathe', 'likes'].some(v => !$('#' + v).hidden) || (!$('#watch').hidden && !(['time', 'rest', 'night'].includes(reason) && lastOne && lastOne === now)))) endTime();
   if (!over && !$('#timeup').hidden) { show('home'); drawTime(); render(); } // a new day
   else if (over && !$('#timeup').hidden && $('#timeup').dataset.reason !== reason) drawStop();
 }, 1000);
@@ -1824,6 +2110,7 @@ function drawStop() {
     : ['🌙', "Time's up for today", 'More videos tomorrow. ' + (onlyBabies() ? '' : won ? 'You already have your star for today.' : 'Stop a little earlier and win a star!')];
   if (reason === 'off') store.set('wasOff', true); // so that Home can say when it is over
   $('#stop-sounds').hidden = !hasBaby();
+  $('#stop-jobs').hidden = !(reason === 'off' && jobsOn() && S.jobsWhenOff);
   $('#stop-face').textContent = face;
   $('#stop-title').textContent = title;
   $('#stop-text').textContent = text;
@@ -1947,6 +2234,7 @@ function drawOff() {
   $('#off-card-name').textContent = on ? '🔒 Grounded' : '✅ Not grounded';
   $('#off-card-text').textContent = on ? (S.off.until === today() ? 'Today. ' : text.replace('Grounded u', 'U') + ' ') + 'No videos. Turn this off to end it now.' : 'Videos are allowed. Turn on to stop them for a while.';
   $('#off-card-set').hidden = !on;
+  $('#off-card-jobs').hidden = !on || !jobsOn();
   $('#off-card-set').replaceChildren(...pills());
 }
 function ground(until) {
@@ -1996,6 +2284,7 @@ function drawPanel() {
   if (isOff(today())) $('#panel').prepend($('#off-card')); // first thing to see while it is on
   else $('#calm-card').after($('#off-card'));
   $('#calm-fold').open = false;
+  drawJobCard();
   drawPickAges();
   drawCalm();
   drawCalmCard();
@@ -2479,7 +2768,7 @@ function drawSettings() {
   }));
   document.querySelectorAll('[data-set]').forEach(i => {
     i.checked = S[i.dataset.set];
-    i.onchange = () => { S[i.dataset.set] = i.checked; save(); drawHidden(); };
+    i.onchange = () => { S[i.dataset.set] = i.checked; save(); drawHidden(); document.querySelectorAll('[data-set=' + i.dataset.set + ']').forEach(x => { x.checked = i.checked; }); };
   });
   $('#share-msg').textContent = $('#pin-done').textContent = '';
   document.querySelectorAll('[data-list]').forEach(drawList);

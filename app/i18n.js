@@ -152,5 +152,5 @@ async function setLanguage(code) {
 }
 const dateIn = (date, options) => date.toLocaleDateString(appLanguage, options);
 
-return { LANGUAGES, loadLanguage, setLanguage, tr, dateIn, get code() { return appLanguage; } };
+return { LANGUAGES, loadLanguage, setLanguage, tr, dateIn, version: I18N_VERSION, get code() { return appLanguage; } };
 })();

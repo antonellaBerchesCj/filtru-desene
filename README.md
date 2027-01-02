@@ -40,6 +40,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | Hobbies and feelings | from 3 years, choose what they like and how they feel | hide a hobby by hiding its word |
 | Stars and prize | from 3 years, win a star for a day under the limit | choose the prize and give it |
 | Grounding | see that they are grounded, for how long, and when it is over | turn it on and off with a switch |
+| Today I am… | from 3 years, missions about jobs | turn the page on or off, keep it open or closed while grounded, see what the child liked |
 | Lullabies | fade out; can turn that off under the video | same |
 | Picked for you | see the videos chosen by a parent | add and remove them |
 | White noise | shown only with a child under 3 | same |
@@ -48,7 +49,7 @@ The extension and the TV module only filter. The phone app, which also runs in a
 
 When several rules meet, videos stop for the first of these that applies: turned off for under 2, grounded, stopped by the child, time is up, bedtime, break.
 
-A video is shown to children when all of these are true. A video picked by a parent skips them all, unless it was hidden with **Hide**. One allowed by a parent does the same.
+A video is shown to children when all of these are true. A video picked by a parent skips them all, unless it was hidden with **Hide**. One allowed by a parent does the same. Videos in **Today I am…** have [their own rules](#today-i-am).
 
 1. Nobody hid the video or its channel.
 2. Its channel is not switched off, and is checked if it is in the list. In calm mode, channels known as fast are left out.
@@ -62,6 +63,7 @@ A video is shown to children when all of these are true. A video picked by a par
 - **Say hello!** A row of greetings on Home chooses the language of the videos: 🌍 All, Hello!, ¡Hola!, Ciao!, Hallo!, Salut !, Bună! and Szia!. All languages is chosen at first. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
+- **Today I am…:** missions about 40 jobs, [described below](#today-i-am).
 - **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
 - **Search:** a box on Home, under the age on phones. By name, filtered like everything else. Recent searches are kept on the device.
 - **Hide:** a button under every video hides it or its whole channel. **Undo** is offered for 4 seconds; later only a parent can bring it back.
@@ -97,10 +99,11 @@ Everything here is behind the PIN. From top to bottom, the **Parents** page has:
 5. **Your child's age**, and with more children **Who is watching now?**
 6. **Calm mode**
 7. **Grounded**, while nobody is grounded
-8. **Channels**
-9. **Hidden videos and channels**
-10. **Other settings**
-11. **Add videos by hand**, and below it **Videos you picked**
+8. **Today I am…**
+9. **Channels**
+10. **Hidden videos and channels**
+11. **Other settings**
+12. **Add videos by hand**, and below it **Videos you picked**
 
 The **Filter** page has, in its frame, only videos "made for kids", what to hide, your words, always allowed phrases and the list of hidden videos. **Other settings**, on the Parents page, has the language of the app, the kids' screen, your own buttons on Home, the setup link, PIN and key, **Reset settings** and the version. Each setting is in one place only.
 
@@ -179,9 +182,57 @@ Calm mode changes these, and each can be set separately:
 
 It can't change how often scenes cut, remove flashes, even out sudden sounds or remove ads, because YouTube's player doesn't allow it.
 
+### Today I am…
+
+A page where children step into a job, for ages 6 to 9. It is the second button on Home, **🚀 Today I am…**. Every mission has the same steps:
+
+1. **Choose a job** from 8 groups, or tap **Surprise me**.
+2. **Step into the role:** a badge, a title and a short story.
+3. **Watch:** a question to think about, a clue to look for, and the video. The video in the language of the app comes first, with the English one below it. The clue stays under the video while it plays.
+4. **Try it:** 5 to 10 minutes without a screen, with things from around the house. This step can be skipped.
+5. **How was it?** Three faces, and the child marks which part was the most fun.
+6. **Well done:** a "Did you know?" fact and the next job. Each job has three similar ones. Those that share what the child liked come first, and a job that was not fun is followed by something different.
+
+All texts are in the seven languages of the app.
+
+**For parents.** Open **Parents** and tap **Today I am…**:
+
+- **Children can open this page** turns it on or off. Until you choose, it is on, and hidden when only children under 3 are watching.
+- **Keep it open while grounded** is off at first, so being grounded closes the page too. When it is on, the missions open without their videos, from a button on the grounded screen. The same switch is on the **Grounded** card. When time is up, at bedtime and during breaks the page is always closed.
+- **What your child discovered** shows the missions done and what was the most fun. It is a record of play, not an aptitude test. It stays on the device and is shared by all children who use it. **Start over** clears it.
+- **Look at the videos** lists them, with those worth watching first marked 👀. To take one out, tap **Watch**, then **Hide**.
+
+Videos here count toward the viewing time and follow calm mode. They were chosen by hand, so the ready-made filter categories, the child's age and the "made for kids" mark don't apply to them. Your hidden words, videos and channels do, and so do channels you unchecked. A hidden word that matches the name of a job takes that job out. The app asks YouTube about each video before showing it, so a deleted one disappears by itself. If none is left, the mission goes on without a video. No searches are used.
+
+#### How the videos were chosen
+
+There are 246 videos for 40 jobs: 40 in English, 38 in German, 37 in Spanish, 36 in French, 35 in Italian, 31 in Hungarian and 29 in Romanian. The average length is 4:24. Where a language has no good video, only the English one is shown.
+
+Each video got a score from 1 to 10:
+
+| What was looked at | Points |
+|---|---|
+| Shows the job itself, not only something related to it | 0 to 3 |
+| Real people at work, instead of drawings or someone only talking | 0 to 2 |
+| Easy to follow from the pictures at 6 to 9 years | 0 to 2 |
+| Source: children's or public television, museums, schools, institutions | 0 to 2 |
+| Between 2 and 5 minutes long | 0 or 1 |
+
+Shorts, videos made with AI, violent pictures, clickbait and videos that can't play outside YouTube were left out. One video is 17 seconds over the limit of 10 minutes.
+
+**What was checked:** title, channel, length, whether it plays in the app, YouTube's family-safe mark, and 12 pictures spread over the whole video. **What was not:** nobody watched every video to the end or listened to what is said in it. 98 of them are marked 👀, mostly because they were made for adults or teenagers, are news reports or got a low score. The whole list, with scores and reasons, is in [docs/today-i-am-videos.csv](docs/today-i-am-videos.csv), in Romanian.
+
+#### Changing a mission
+
+- **Videos:** `app/jobs.js`. Each language has the YouTube id, the length in seconds, the score, and `1` at the end when a parent should look first.
+- **Texts:** `app/jobs/`, one file for each language.
+- **Similar jobs and interests:** `next` and `skills` in `app/jobs.js`.
+
+Then raise the `v=` numbers in `app/index.html`. The list of jobs started from the Romanian classification of occupations (COR); `cor` is its code.
+
 ### Reset
 
-**Parents > Other settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen. The PIN, the YouTube key, the language of the app, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
+**Parents > Other settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background, the kids' screen and the switches of **Today I am…**. The missions already done, the PIN, the YouTube key, the language of the app, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
 
 ### Statistics
 
@@ -306,6 +357,8 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
 
+- The texts and activities of **Today I am…** were written for this app, not taken from a school program. The activities use no heat, blades or water to swim in, and those with food or flour ask for a grown-up. Scissors and small things such as beans, buttons and coins still need an eye on younger children.
+
 It does not replace adult supervision.
 
 ## Privacy
@@ -314,6 +367,6 @@ There is no tracking or analytics, and nothing is sent to the author. Settings, 
 
 ## For developers
 
-Plain JavaScript, with no dependencies or build step. The word lists are in `CATEGORIES` in `core.js`, used by the extension and the phone app, and in `LISTS` in `tv/userScript.js`. Keep the two in step. The phone app's channels are in `app/channels.js`, its hobbies in `app/hobbies.js` and its moods in `MOODS` in `app/app.js`. The app is written in English; `app/i18n.js` translates the page with the lists in `app/lang/`, which also hold the YouTube searches in each language. A new text needs a line in each of them, otherwise it stays in English. After changing the phone app or `core.js`, raise the `v=` numbers in `app/index.html` so phones load the new files.
+Plain JavaScript, with no dependencies or build step. The word lists are in `CATEGORIES` in `core.js`, used by the extension and the phone app, and in `LISTS` in `tv/userScript.js`. Keep the two in step. The phone app's channels are in `app/channels.js`, its hobbies in `app/hobbies.js`, its missions in `app/jobs.js` and `app/jobs/`, and its moods in `MOODS` in `app/app.js`. The app is written in English; `app/i18n.js` translates the page with the lists in `app/lang/`, which also hold the YouTube searches in each language. A new text needs a line in each of them, otherwise it stays in English. After changing the phone app or `core.js`, raise the `v=` numbers in `app/index.html` so phones load the new files.
 
 Independent project, not affiliated with YouTube, Google or Samsung.
