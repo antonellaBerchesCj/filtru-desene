@@ -765,6 +765,9 @@ text: {
 "from {0} years": "de la {0} ani",
 "Operas, symphonies, ballets and the 25 instruments of the orchestra, with a search and filters.": "Opere, simfonii, balete și cele 25 de instrumente ale orchestrei, cu căutare și filtre.",
 "Hello! We are…": "Bună! Noi suntem…",
+"For parents: choose a time for each day, so that your child can win stars.": "Pentru părinți: alege un timp pe zi, ca să poată câștiga stele.",
+"Choose a time": "Alege un timp",
+"Small screen": "Ecran mic",
 
 // Hobbies
 "Drawing and painting": "Desen și pictură",

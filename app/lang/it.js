@@ -790,6 +790,9 @@ text: {
 "from {0} years": "da {0} anni",
 "Operas, symphonies, ballets and the 25 instruments of the orchestra, with a search and filters.": "Opere, sinfonie, balletti e i 25 strumenti dell'orchestra, con ricerca e filtri.",
 "Hello! We are…": "Ciao! Siamo…",
+"For parents: choose a time for each day, so that your child can win stars.": "Per i genitori: scegli un tempo al giorno, così tuo figlio può vincere le stelle.",
+"Choose a time": "Scegli un tempo",
+"Small screen": "Schermo piccolo",
 
 // Hobbies
 "Drawing and painting": "Disegno e pittura",

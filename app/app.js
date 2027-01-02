@@ -1202,8 +1202,9 @@ async function drawJob(box, j, t) {
 }
 const clueBox = (text, name = 'Your clue', face = '🔎') => el('div', { className: 'job-clue' }, picture(face), el('div', {}, el('b', { textContent: name }), own('p', text)));
 function drawClue(v) {
-  const box = $('#clue');
+  const box = $('#clue'), acts = $('.acts');
   box.hidden = !v.mission || unlocked || !(v.music || mission.job);
+  if (box.hidden) $('.now').prepend(acts); else box.before(acts); // Full screen stays right under the video
   if (box.hidden) return;
   if (v.music) { box.replaceChildren(...(v.tip ? [clueBox(v.tip, v.tipName, v.tipFace)] : []), el('button', { className: 'wide', textContent: 'Back to the music', onclick: leaveVideo })); return; }
   box.replaceChildren(clueBox(jobText(mission.job).look), el('button', { className: 'wide', textContent: '✋ Try it at home', onclick: leaveVideo }));
@@ -1693,6 +1694,7 @@ async function warmUp() {
 
 document.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => openTopic(firstTopic())));
 document.querySelectorAll('[data-parent]').forEach(b => b.addEventListener('click', () => {
+  toTime = false;
   if (unlocked && !$('#watch').hidden) { history.back(); return; } // a parent's preview was opened from there
   go('parent');
   if (!unlocked) $('#pin').focus();
@@ -1788,13 +1790,19 @@ let playerReady = false;
 // On iPhones the second part is not available, the first still works.
 const page = document.documentElement;
 const isFull = () => page.classList.contains('full');
+let turning = 0;
 function setFull(on) {
   if (on === isFull()) return;
   page.classList.toggle('full', on);
+  page.classList.remove('turned');
+  clearTimeout(turning);
   if (on) {
+    // Android turns the screen on its side by itself. Where that isn't possible, the page turns the video.
+    const turnVideo = () => page.classList.toggle('turned', isFull());
     const ask = page.requestFullscreen || page.webkitRequestFullscreen;
-    if (!ask) return;
-    Promise.resolve(ask.call(page)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {});
+    if (!ask) { turnVideo(); return; }
+    turning = setTimeout(turnVideo, 900); // does nothing when the screen is on its side by then
+    Promise.resolve(ask.call(page)).then(() => screen.orientation.lock('landscape')).catch(turnVideo);
   } else if (document.fullscreenElement || document.webkitFullscreenElement) {
     Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(() => {});
   }
@@ -2227,6 +2235,14 @@ function finishToday() {
   });
   endTime();
 }
+// Behind the PIN, like everything for parents. Then it opens at the viewing time.
+let toTime = false;
+$('#star-limit').addEventListener('click', () => { toTime = true; go('parent'); $('#pin').focus(); });
+function openTime() {
+  toTime = false;
+  $('#time-box').open = true;
+  $('#time-box').scrollIntoView({ block: 'start' });
+}
 $('#done-open').addEventListener('click', () => {
   const t = allDays()[today()] || {};
   $('#done-say').textContent = (t.reached || t.star ? '' : 'You get your star now. ') + 'Videos come back tomorrow.';
@@ -2243,12 +2259,24 @@ function starRow() {
   row.setAttribute('aria-label', Math.min(stars, S.prizeStars) + ' of ' + S.prizeStars + ' stars');
   return row;
 }
+// On Home the stars are a bar that fills up, so the card stays small.
+function starBar() {
+  const stars = Math.min(rewards().stars, S.prizeStars), fill = el('i', {}), bar = el('div', { className: 'starbar' }, fill);
+  fill.style.width = stars / S.prizeStars * 100 + '%';
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(S.prizeStars));
+  bar.setAttribute('aria-valuenow', String(stars));
+  bar.setAttribute('aria-label', stars + ' of ' + S.prizeStars + ' stars');
+  return [el('div', { className: 'starline' }, el('b', { textContent: '⭐ ' + stars + '/' + S.prizeStars, translate: false, ariaHidden: 'true' }), prizeWon() ? '' : el('p', { className: 'prize', textContent: prizeText() })), bar];
+}
 const prizeWon = () => rewards().stars >= S.prizeStars;
+const prizeText = () => prizeWon() ? '🎁 You won: ' + (S.prize || 'a surprise') + '! Show this to a grown-up.' : '🎁 ' + (S.prize || 'A surprise');
 // What the child is working for, or has won.
 function prizeLine() {
   const { given } = rewards();
   const won = prizeWon();
-  return el('p', { className: 'prize' + (won ? ' got' : '') }, won ? '🎁 You won: ' + (S.prize || 'a surprise') + '! Show this to a grown-up.' : '🎁 ' + (S.prize || 'A surprise'),
+  return el('p', { className: 'prize' + (won ? ' got' : '') }, prizeText(),
     ...(given ? [el('small', { textContent: '🏆 ' + given + (given === 1 ? ' prize' : ' prizes') + ' so far' })] : []));
 }
 // The last 7 days as pictures, for the child.
@@ -2278,14 +2306,17 @@ function groundedDays() {
 }
 function drawStars() {
   const on = topic >= 0 && topics()[topic];
-  $('#star-card').hidden = onlyBabies() || !(S.limit || rewards().stars || rewards().given) || !on || !!on.directory;
+  $('#star-card').hidden = onlyBabies() || !on || !!on.directory;
   if ($('#star-card').hidden) return;
   const lost = (allDays()[today()] || {}).reached;
-  for (const s of ['#star-say', '#done-open']) $(s).hidden = !S.limit;
-  $('#star-say').textContent = lost ? 'No star today. Tomorrow is a new chance!' : 'Stop before your time runs out, and win a star!';
-  $('#star-row').replaceChildren(starRow(), prizeLine());
-  $('#star-week').replaceChildren(...weekStrip());
+  $('#done-open').hidden = !S.limit;
+  $('#star-limit').hidden = !!S.limit; // stars need a daily limit, so without one the card says how to start
+  const won = prizeWon(), say = $('#star-say');
+  say.className = won ? 'prize got' : '';
+  say.textContent = won ? prizeText() : !S.limit ? 'For parents: choose a time for each day, so that your child can win stars.' : lost ? 'No star today. Tomorrow is a new chance!' : 'Stop before your time runs out, and win a star!';
   const r = rewards();
+  say.hidden = !won && !!S.limit && !lost && r.stars > 0; // who has a star already knows how to win one
+  $('#star-row').replaceChildren(...starBar());
   if (r.news && !$('#home').hidden) {
     toast(r.news === 1 ? '⭐ You won a star!' : '⭐ You won ' + r.news + ' stars!');
     store.set('rewards', { ...r, news: 0 });
@@ -2483,6 +2514,7 @@ $('#lock').addEventListener('submit', async e => {
   show('parent');
   drawPanel();
   scrollTo(0, 0);
+  if (toTime) openTime();
 });
 
 // What the filter hides now, said on its card.

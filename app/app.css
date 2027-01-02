@@ -184,28 +184,32 @@ html.waiting body { visibility: hidden; }
 #timeup button { width: 200px; color: #fff; border-color: #ffffff66; }
 
 /* stars on the kids' screen */
-#star-card { margin: 6px 12px 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); max-width: 616px; }
-#star-card p { margin: 6px 0 10px; font-size: 15px; }
+#star-card { margin: 4px 12px 10px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line); max-width: 616px; }
+#star-card p { margin: 0; font-size: 14px; }
+#star-say { margin-top: 6px !important; }
+#star-say:not(.got) { color: var(--soft); }
+.starline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-bottom: 5px; }
+.starline b { font-size: 16px; white-space: nowrap; }
+.starbar { height: 12px; border-radius: 6px; background: var(--chip); overflow: hidden; }
+.starbar i { display: block; height: 100%; border-radius: 6px; background: #f2b705; transition: width .6s; }
 #time-left { max-width: 616px; margin: 8px 16px 12px; }
 #time-left b { display: block; margin-bottom: 6px; font-size: 16px; }
 #fuel { height: 18px; border-radius: 9px; background: var(--chip); overflow: hidden; }
 #fuel i { display: block; height: 100%; border-radius: 9px; background: #2f9e5b; transition: width .6s; }
-.star-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-#star-row { min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+.star-foot { display: flex; align-items: center; gap: 12px; }
+#star-row { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .stars { display: flex; flex-wrap: wrap; gap: 2px; font-size: 24px; line-height: 1.1; }
 .stars i { font-style: normal; color: var(--line); }
 .stars .won { color: #e5a50a; }
-#done-open { flex: none; background: #237a46; color: #fff; font-weight: 600; min-height: 44px; }
+#done-open, #star-limit { flex: none; max-width: 52%; white-space: normal; line-height: 1.2; background: #237a46; color: #fff; font-weight: 600; min-height: 44px; }
 
-.star-foot .prize { margin: 2px 0 0; font-size: 14px; }
 .prize small { display: block; font-weight: 400; }
-.prize.got { padding: 8px 12px; margin: 8px 0 0 !important; border-radius: 12px; background: #ffe48a; color: #16161d; font-weight: 700; }
+.prize.got { padding: 6px 10px; border-radius: 12px; background: #ffe48a; color: #16161d; font-weight: 700; }
 .strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0 0; padding: 0; list-style: none; text-align: center; }
 .strip span { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 2px; border-radius: 50%; background: var(--chip); font-size: 19px; line-height: 1; }
 .strip .is-today span { outline: 2px solid currentColor; outline-offset: 1px; }
 .strip small { font-size: 12px; }
 .strip .is-today small { font-weight: 700; }
-#star-card .key { margin: 8px 0 0; font-size: 13px; color: var(--soft); display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
 #timeup .key { margin: 8px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
 #timeup .strip { max-width: 360px; margin: 18px auto 0; }
 #timeup .strip span { font-size: 19px; background: #ffffff1c; }
@@ -438,6 +442,10 @@ html.calm-screen #watch small { color: #a3a8b0; }
 .act { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; border-radius: 23px; font-weight: 600; }
 .act svg { width: 21px; height: 21px; flex: none; }
 .act { white-space: nowrap; }
+#full-on { background: var(--ink); color: var(--paper); }
+html.calm-screen #watch #full-on { background: #e4e6e9; color: #16161d; }
+#clue:not([hidden]) + .now .about { margin-right: auto; }
+.main > .acts { width: min(100%, calc(74vh * 16 / 9)); margin: 12px auto 0; padding: 0 12px; }
 #fade[aria-pressed=true] { background: #2a3566; color: #fff; }
 @media (max-width: 619px) { /* three buttons in one row: a picture above a short text */
   .acts:has(#fade:not([hidden])) { gap: 8px; }
@@ -567,14 +575,17 @@ html.full .stage {
   display: flex; flex-direction: row-reverse; background: #000; color: #fff;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-html.full .stagebar { flex: none; width: 52px; margin: 0; display: block; }
+html.full .stagebar { flex: none; width: 92px; margin: 0; display: block; }
 html.full .stagebar .back, html.full .stagebar .corner { display: none; }
-html.full #full-off { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; }
+/* A big white button with words, away from the corner, where phones have a camera or a round edge. */
+html.full #full-off { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 80px; min-height: 76px; margin: 16px 6px; padding: 8px 4px; border: 0; border-radius: 18px; background: #fff; color: #16161d; font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center; }
+html.full #full-off svg { width: 28px; height: 28px; stroke-width: 2.6; }
+html.full #full-off:focus-visible { outline: 3px solid #a9b6ff; outline-offset: 2px; }
 html.full .frame { flex: 1; min-width: 0; width: auto; height: 100%; aspect-ratio: auto; border-radius: 0; }
 html.full .stage .back:focus-visible { outline-color: #a9b6ff; }
 /* a phone held upright: the video lies on its side, as in other video apps */
 @media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
-  html.full .stage { width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top); }
+  html.full.turned .stage { width: 100vh; width: 100dvh; height: 100vw; height: 100dvw; transform: translate(-50%, -50%) rotate(90deg); padding: 0 env(safe-area-inset-bottom) 0 env(safe-area-inset-top); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .strip .is-today small:lang(fr) { font-size: 11px; letter-spacing: -.3px; }

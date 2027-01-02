@@ -790,6 +790,9 @@ text: {
 "from {0} years": "{0} éves kortól",
 "Operas, symphonies, ballets and the 25 instruments of the orchestra, with a search and filters.": "Operák, szimfóniák, balettek és a zenekar 25 hangszere, kereséssel és szűrőkkel.",
 "Hello! We are…": "Szia! Mi vagyunk…",
+"For parents: choose a time for each day, so that your child can win stars.": "Szülőknek: válassz napi időt, hogy a gyerek csillagokat nyerhessen.",
+"Choose a time": "Idő kiválasztása",
+"Small screen": "Kis képernyő",
 
 // Hobbies
 "Drawing and painting": "Rajzolás és festés",
