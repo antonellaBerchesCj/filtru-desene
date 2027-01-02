@@ -16,7 +16,7 @@ The phone app runs on an iPhone. Most of its features, the extension and the TV 
 - Your own words, channels and exceptions.
 - Titles in every list, plus descriptions and tags. The extension and the TV module check descriptions and tags when a video is opened.
 
-The built-in words are mostly Romanian and English. Settings are separate on each device.
+The built-in words are in English, Romanian, Spanish, Italian, German, French and Hungarian, with a few in Russian. Settings are separate on each device.
 
 ## The phone app
 
@@ -27,6 +27,8 @@ The extension and the TV module only filter. The phone app, which also runs in a
 | | Children | Parents, with the PIN |
 |---|---|---|
 | Videos | see only what passes the filter | choose the filter, channels and ages |
+| Language of the videos | tap a greeting on Home: all languages or one of seven | see videos in every language |
+| Language of the app | can't change it | choose one of seven |
 | Search | can search, results are filtered | can turn searching off |
 | Hide | can hide a video or its channel, and undo it for 4 seconds | can hide, choose channels to hide from a list, and bring back anything hidden |
 | Age | see the chosen age on Home and videos for it; with no age set, for all ages | enter the ages and correct the age of a video |
@@ -57,6 +59,7 @@ A video is shown to children when all of these are true. A video picked by a par
 
 ### For children
 
+- **Say hello!** A row of greetings on Home chooses the language of the videos: 🌍 All, Hello!, ¡Hola!, Ciao!, Hallo!, Salut !, Bună! and Szia!. All languages is chosen at first. With one language, every topic is searched in that language and the lists, the channels and the child's own searches show only videos in it. The app goes by the channel, by the language set on YouTube and by words in the title. Videos without words stay, and those with an unknown language come last. There are few channels in Hungarian, German, French and Italian, so most videos in these come from searches. Lists for each language are kept for 3 days to save searches.
 - **Channels:** children's channels grouped by kind, such as songs, stories and science. Each has a short description and a recommended age, and the list can be narrowed by age. Opening a channel doesn't use up a search.
 - **Documentaries:** mini documentaries and facts, by theme: animals, ocean, dinosaurs, space, Earth and nature, history, the human body, how things work. Each theme joins a search with fitting videos from the science and history channels in the list, and is kept for 3 days. From channels about many things, only videos with a fitting title are taken. Six Romanian films chosen by hand come first. Horrible Histories has dark humor and BBC Newsround has news about wars, so they are for 9 to 12. With no age set they are shown too; uncheck them under **Channels** if you don't want them. To link another channel to a theme, add it to `app/channels.js` and its name to `DOCS` in `app/app.js`.
 - **White noise:** only when a child under 3 is chosen. It is the first button on the kids' screen, followed by **Lullabies**. White noise, rain, waves, fan, heartbeat, shhh and three soft ASMR sounds (brushing, tapping, water drops), made by the app itself: no YouTube, no ads, no internet needed. It starts quiet, stops by itself after 15 to 60 minutes, doesn't use up the viewing time and can be opened when videos are off. [Sound machines can be too loud for babies](https://clinician.nejm.org/nejm-jw.NA34176), so keep it quiet and at least 2 meters away. The app can't measure how loud the phone is.
@@ -99,13 +102,14 @@ Everything here is behind the PIN. From top to bottom, the **Parents** page has:
 10. **Other settings**
 11. **Add videos by hand**, and below it **Videos you picked**
 
-The **Filter** page has, in its frame, only videos "made for kids", what to hide, your words, always allowed phrases and the list of hidden videos. **Other settings**, on the Parents page, has the kids' screen, your own buttons on Home, the setup link, PIN and key, **Reset settings** and the version. Each setting is in one place only.
+The **Filter** page has, in its frame, only videos "made for kids", what to hide, your words, always allowed phrases and the list of hidden videos. **Other settings**, on the Parents page, has the language of the app, the kids' screen, your own buttons on Home, the setup link, PIN and key, **Reset settings** and the version. Each setting is in one place only.
 
-- **Channels:** 256 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, the other languages are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
+- **App language:** English at first. Parents can change it on the first setup screen or under **Other settings** to Spanish, Italian, German, French, Romanian or Hungarian. Everything changes at once: buttons, explanations, hobbies, channel descriptions, dates and numbers. Titles of videos and names of channels stay as they are on YouTube. With a language other than English or Romanian, topics are searched in that language while the child's choice is **All**.
+- **Channels:** 256 channels in 10 languages, with search and filters for language, kind and age. Parents check the ones they want. Unchecked channels disappear together with their videos. Romanian and English channels are checked at first, and so are those in the language of the app and in the one the child chose on Home. The others are not. **Uncheck all** removes the channel filter: children then see children's videos from all channels, and hidden words still apply. **Clear filters** shows the whole list again.
 - **Add a channel:** paste a link to a channel or to one of its videos, or type its name. The parent sets its kind and age and can remove it later. Its videos are shown even without the "made for kids" mark, because a parent chose it, but hidden words still apply. Links don't use up a search, names use one.
 - **Christian channels:** three buttons for the 41 Christian channels. **With the others** is chosen at first. **Only Christian** turns off every other listed channel, and the list shows only the Christian ones; your choices for the others are kept and come back. **None** leaves out the Christian channels, their videos and the Bible hobbies. Searches and topics can still bring videos from channels that are not in the list.
 - **Hidden videos and channels:** the list of everything hidden with the **Hide** button, with **Unhide** for each. **Hide a channel** lists every channel the children can see now, from the channel list and from their searches, so nothing has to be typed.
-- **Add videos by hand:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it. The page shows two rows of ideas; **Show more videos** opens the rest. To take one out, open **Videos you picked** and tap **Remove**. **Show videos for** lists the ages to choose from: your children's, all ages, under 3, 3 to 5, 6 to 8 or 9 to 12. The age under each video can be tapped to correct it.
+- **Add videos by hand:** optional, because children already get videos by themselves. Search or paste a link, tap the picture to watch first, then **Add**. The video appears first on the kids' Home, under **Picked for you**, even if the filter would hide it. The page shows two rows of ideas; **Show more videos** opens the rest. To take one out, open **Videos you picked** and tap **Remove**. **Choose videos for ages** is a checklist: under 3, 3 to 5, 6 to 8 and 9 to 12. Check one or more, for example two next to each other for a range. It starts with your children's ages. The ideas then come from the channels for those ages, without using up a search, and a search shows only videos for them, with unknown ages last. With nothing checked, videos for all ages are suggested. The age under each video can be tapped to correct it.
 - **Viewing time:** a daily limit in minutes, for this device. Choosing a limit starts it from the full amount. When it runs out, videos stop until the next day, unless a parent adds 15 minutes. A last video that ends within 10 minutes may finish; this can be turned off.
 - **Only videos marked "made for kids":** on at first. When off, videos for everyone can appear too, and only hidden words, the chosen categories and the age stop them.
 - **Kids' screen:** searching by children, playing the next video by itself and a background that follows the phone can each be turned on or off. With searching off, the search box disappears from Home.
@@ -177,7 +181,7 @@ It can't change how often scenes cut, remove flashes, even out sudden sounds or 
 
 ### Reset
 
-**Parents > Other settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen. The PIN, the YouTube key, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
+**Parents > Other settings > Reset settings** brings back the first settings: age, calm mode, breaks, bedtime, viewing time, checked channels, categories to hide, background and the kids' screen. The PIN, the YouTube key, the language of the app, hidden words, videos and channels, picked videos, added channels, stars and statistics stay. **Undo** is offered right after.
 
 ### Statistics
 
@@ -280,7 +284,7 @@ TizenBrew is an independent project, not made by Samsung or YouTube.
 | `siren head` | the whole phrase |
 | `👻` | any title with that emoji |
 
-On computers and phones, many common words work in both Romanian and English: `vrăjitoare` also hides `witch`, and the other way round. Words in quotes are not translated. The list is `DICTIONARY` in `core.js`. On the TV, add both words.
+On computers and phones, many common words work in both Romanian and English: `vrăjitoare` also hides `witch`, and the other way round. Words in quotes are not translated. The list is `DICTIONARY` in `core.js`. On the TV, add both words. In the other languages, add the word yourself.
 
 Accents and capital letters don't matter. Words of up to 3 letters always match exactly.
 
@@ -293,10 +297,12 @@ Accents and capital letters don't matter. Words of up to 3 letters always match 
 - The phone app can show ads, even with YouTube Premium.
 - The phone app stops the player's links from opening YouTube. YouTube's developer policies don't allow blocking these links, so this is meant for private family use, not for a published app. To change it, remove the `sandbox` line in `app/app.js`.
 - The viewing limit counts only time in this app, separately on each device. App pinning on Android or Guided Access on iPhone keeps children from opening other apps.
+- The language of a video is an estimate too, when YouTube doesn't say it.
+- The translations were written with care but not checked by a native speaker of each language. To correct one, change its line in `app/lang/`.
 - The age of a video is an estimate, and some videos show none. Some listed channels are for a wider audience, and the filter may hide most of their videos.
 - Eldad Kids doesn't mark most of its videos "made for kids", so the app shows them without the mark. Hidden words still apply.
 - Few videos on some hobbies, such as chess or origami, are marked "made for kids" on YouTube. The app then adds videos from the same group of hobbies.
-- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, one a day for some of the faces, and one or two per chosen hobby every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
+- The phone app is limited to 100 searches a day per key, shared by all your phones. Each phone uses one per topic every day it is opened, one a day for some of the faces, and one or two per chosen hobby every 3 days. A language chosen on Home uses one for each topic that is opened in it, every 3 days. The rest are for new searches. Scrolling loads more from the same channels and uses a search only when those run out. Shorts and live streams are left out.
 - The PIN protects the settings only. The extension can still be removed from the browser.
 - Changes made by YouTube can break the filter.
 
@@ -308,6 +314,6 @@ There is no tracking or analytics, and nothing is sent to the author. Settings, 
 
 ## For developers
 
-Plain JavaScript, with no dependencies or build step. The word lists are in `CATEGORIES` in `core.js`, used by the extension and the phone app, and in `LISTS` in `tv/userScript.js`. Keep the two in step. The phone app's channels are in `app/channels.js`, its hobbies in `app/hobbies.js` and its moods in `MOODS` in `app/app.js`. After changing the phone app or `core.js`, raise the `v=` numbers in `app/index.html` so phones load the new files.
+Plain JavaScript, with no dependencies or build step. The word lists are in `CATEGORIES` in `core.js`, used by the extension and the phone app, and in `LISTS` in `tv/userScript.js`. Keep the two in step. The phone app's channels are in `app/channels.js`, its hobbies in `app/hobbies.js` and its moods in `MOODS` in `app/app.js`. The app is written in English; `app/i18n.js` translates the page with the lists in `app/lang/`, which also hold the YouTube searches in each language. A new text needs a line in each of them, otherwise it stays in English. After changing the phone app or `core.js`, raise the `v=` numbers in `app/index.html` so phones load the new files.
 
 Independent project, not affiliated with YouTube, Google or Samsung.

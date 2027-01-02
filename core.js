@@ -15,13 +15,24 @@
       id: 'monstri', on: true, name: 'Monsters and creatures',
       words: ['monstr', 'monster', 'monstruo', 'zombi', 'zombie', 'vampir', 'vampire', 'werewolf', 'varcolac',
         'demon', 'diavol', '"drac"', '"dracu"', 'dracii', 'dracula', 'devil', 'satan', 'bau bau', 'boogeyman',
+        // Spanish, Italian, German, French, Hungarian
+        'hombre lobo', '"diablo"', '"diablos"', 'mostro', 'mostri', 'mostruos', 'lupo mannaro', 'lupi mannari',
+        'werwolf', 'teufel', 'ungeheuer', 'loup garou', 'loups garous', '"diable"', '"diables"', 'croque mitaine',
+        'szorny', 'verfarkas', '"ordog"', 'ordogi', 'mumus',
         'монстр', 'зомби', '👹', '👺', '🧟', '🧛', '👾']
     },
     {
       id: 'groaza', on: true, name: 'Horror and scares',
       words: ['horror', 'groaza', 'scary', 'creepy', 'spooky', 'jumpscare', 'nightmare', 'cosmar', 'infricos',
         'inspaimant', 'terifiant', 'teribil de speri', 'bantuit', 'haunted', 'blestem', 'cursed', 'paranormal',
-        'creepypasta', 'thalassophobia', 'terror', 'terrifying', 'evil', 'страшн', 'ужас', 'хоррор']
+        'creepypasta', 'thalassophobia', 'terror', 'terrifying', 'evil', 
+        // Spanish, Italian, German, French, Hungarian
+        'de miedo', 'da miedo', 'dan miedo', 'terrorific', 'aterrador', 'escalofriante', 'espeluznante', 'pesadilla', 'embrujad', 'maldit',
+        'orrore', 'terrore', 'spaventos', 'pauros', '"incubo"', '"incubi"', 'infestat', 'maledett', 'maledizion',
+        'grusel', 'schrecklich', 'albtraum', 'alptraum', 'unheimlich', 'verflucht', '"spuk"', 'grauenhaft',
+        'horreur', 'terreur', 'effrayant', 'cauchemar', '"hante"', '"hantee"', 'maudit', 'epouvant', 'qui fait peur', 'flippant',
+        'ijeszto', 'rettenet', 'remalom', 'atkozott', 'felelmetes', 'hatborzongato', 'borzalmas',
+        'страшн', 'ужас', 'хоррор']
     },
     {
       id: 'personaje', on: true, name: 'Internet horror characters',
@@ -36,16 +47,29 @@
       id: 'violenta', on: true, name: 'Violence, blood, death',
       words: ['sange', 'sangeros', 'blood', '"gore"', 'killer', '"kill"', 'killed', 'killing', 'murder', 'ucide',
         'ucis', 'ucig', 'omoar', 'omor', '"crima"', '"crime"', 'criminal', 'moarte', '"mort"', '"moarta"',
-        '"dead"', 'deadly', '"death"', 'pistol', '"arma"', '"arme"', '"gun"', '"guns"', 'impusc', '🩸', '🔪', '🔫', '💀', '☠']
+        '"dead"', 'deadly', '"death"', 'pistol', '"arma"', '"arme"', '"gun"', '"guns"', 'impusc', 
+        // Spanish, Italian, German, French, Hungarian. Hungarian "ver" (blood) is left out: in Spanish it means "to see".
+        '"sangre"', '"matar"', 'asesin', 'muerte', '"muerto"', '"muerta"', '"muertos"', 'cadaver', '"disparo"', '"disparos"',
+        '"sangue"', 'sanguinos', 'assassin', 'uccid', 'uccis', 'omicid', '"morte"', '"morto"', '"morta"', '"morti"', '"fucile"',
+        '"blut"', 'blutig', '"tod"', '"tote"', '"toten"', 'getotet', 'morder', 'ermord', 'leiche', '"waffe"', '"waffen"',
+        '"morts"', '"sang"', 'sanglant', '"tuer"', 'tueur', 'meurtr', '"fusil"',
+        'gyilk', 'halalos', 'megol', '"halott"', 'halottak', 'fegyver',
+        '🩸', '🔪', '🔫', '💀', '☠']
     },
     {
       id: 'halloween', on: true, name: 'Halloween, ghosts, skeletons',
-      words: ['halloween', 'fantom', 'ghost', 'stafi', 'schelet', 'skeleton', 'vrajitoar', 'witch', '👻', '🎃']
+      words: ['halloween', 'fantom', 'ghost', 'stafi', 'schelet', 'skeleton', 'vrajitoar', 'witch', 
+        // Spanish, Italian, German, French, Hungarian. "Sorcier" alone is left out, because of C'est pas sorcier.
+        'fantasm', 'esqueleto', 'calavera', 'bruja', 'brujo', 'scheletr', '"strega"', '"streghe"', 'stregon', 'teschi',
+        'gespenst', '"geist"', 'geister', 'skelett', '"hexe"', '"hexen"', 'squelette', '"sorciere"', '"sorcieres"',
+        '"szellem"', '"szellemek"', 'kisertet', 'csontvaz', 'boszork', '👻', '🎃']
     },
     {
       id: 'clickbait', on: true, name: 'Pranks and scary clickbait ("at 3 AM", 😱)',
       words: ['prank', '"farsa"', '"farse"', 'gone wrong', '3am', '"3 am"', 'la 3 dimineata', 'la 5 dimineata',
-        'ora 3 noaptea', 'nu incerca asta', '😱', '🫣']
+        'ora 3 noaptea', 'nu incerca asta', 
+        '"broma"', '"bromas"', '3 de la manana', '"scherzo"', '"scherzi"', 'alle 3 di notte', '"streich"', '"streiche"', 'um 3 uhr nachts',
+        '"farce"', '"farces"', '3h du matin', 'hajnali 3', '"atveres"', 'megtrefal', '😱', '🫣']
     },
     {
       id: 'brainrot', on: false, name: '"Brainrot" (Tralalero, Tung Tung...)',
@@ -54,7 +78,10 @@
     {
       id: 'ciudate', on: false, name: 'Injections, pregnancy, toilet humor and other odd videos',
       words: ['injecti', 'injection', 'syringe', 'seringa', 'pregnant', 'gravida', 'insarcinat', '"poop"', '"caca"',
-        '"fart"', 'toilet', '💉', '💩', '🤰']
+        '"fart"', 'toilet', 
+        'embarazad', 'inyeccion', 'jeringa', 'inodoro', '"pedo"', '"pedos"', '"incinta"', 'iniezion', 'siringa', '"cacca"', 'puzzett',
+        'schwanger', '"spritze"', '"spritzen"', '"kacka"', 'pupsen', '"klo"', '"enceinte"', 'piqure', 'seringue', '"prout"', '"prouts"',
+        'terhes', 'injekcio', 'fecskendo', '"puki"', '💉', '💩', '🤰']
     },
     {
       id: 'ai', on: false, name: 'Videos made with AI',
@@ -65,6 +92,10 @@
         'ai story', 'ai stories', 'ai slop', 'generat cu ai', 'generata cu ai', 'generate cu ai', 'generat de ai',
         'creat cu ai', 'creata cu ai', 'create cu ai', 'creat de ai', 'facut cu ai', 'facuta cu ai', 'facute cu ai',
         'realizat cu ai', 'realizata cu ai', 'realizate cu ai', 'cu ajutorul ai', 'inteligenta artificiala', 'inteligentei artificiale', 'artificial intelligence',
+        'inteligencia artificial', 'hecho con ia', 'creado con ia', 'generado con ia', 'generado por ia', 'intelligenza artificiale',
+        'creato con ia', 'creato con l ia', 'generato con ia', 'generato dall ia', 'kunstliche intelligenz', 'kunstlicher intelligenz',
+        'mit ki erstellt', 'mit ki generiert', 'ki generiert', 'intelligence artificielle', 'cree avec l ia', 'cree par ia', 'genere par ia',
+        'genere par l ia', 'mesterseges intelligencia', 'ai val keszult', 'ai altal keszit',
         'generative ai', 'genai', 'altered or synthetic', 'synthetic content', 'synthetic media', 'aicartoon', 'aianimat',
         'aivideo', 'aiart', 'aigenerated', 'aishorts', 'aistory', 'aistories', 'aifilm',
         'aimusic', 'openai', 'chatgpt', 'midjourney', 'stable diffusion', 'sora ai', 'veo 2',

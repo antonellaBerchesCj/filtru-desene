@@ -8,29 +8,35 @@
 <meta name="theme-color" content="#ffffff">
 <script>
 // The chosen background is set before anything is drawn, so the page does not flash.
-try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem('settings')) || {}).theme || ''; } catch (e) { /* first start */ }
+// In another language than English the page waits, for at most three seconds, for its texts.
+try {
+  const s = JSON.parse(localStorage.getItem('settings')) || {}, html = document.documentElement;
+  html.dataset.theme = s.theme || '';
+  if (s.lang && s.lang !== 'en') { html.classList.add('waiting'); setTimeout(() => html.classList.remove('waiting'), 3000); }
+} catch (e) { /* first start */ }
 </script>
 <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube.com">
 <meta name="robots" content="noindex">
-<!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js or core.js changes, so phones never mix old and new files. -->
-<link rel="manifest" href="manifest.webmanifest?v=48">
-<link rel="icon" href="icons/192.png?v=48">
-<link rel="apple-touch-icon" href="icons/180.png?v=48">
+<!-- Raise the v= numbers below whenever app.css, app.js, channels.js, hobbies.js, i18n.js, a file in lang or core.js changes, so phones never mix old and new files. -->
+<link rel="manifest" href="manifest.webmanifest?v=49">
+<link rel="icon" href="icons/192.png?v=49">
+<link rel="apple-touch-icon" href="icons/180.png?v=49">
 <meta name="apple-mobile-web-app-title" content="Shoo">
-<link rel="stylesheet" href="app.css?v=48">
-<script src="../core.js?v=48" defer></script>
-<script src="config.js?v=48" defer></script>
-<script src="channels.js?v=48" defer></script>
-<script src="hobbies.js?v=48" defer></script>
-<script src="app.js?v=48" defer></script>
+<link rel="stylesheet" href="app.css?v=49">
+<script src="../core.js?v=49" defer></script>
+<script src="config.js?v=49" defer></script>
+<script src="channels.js?v=49" defer></script>
+<script src="hobbies.js?v=49" defer></script>
+<script src="i18n.js?v=49" defer></script>
+<script src="app.js?v=49" defer></script>
 </head>
 <body>
 
 <main id="home" class="view" hidden>
   <header class="topbar">
-    <button class="brand" data-home><img src="icons/192.png?v=48" alt="" width="30" height="30">Shoo Monsters</button>
+    <button class="brand" data-home><img src="icons/192.png?v=49" alt="" width="30" height="30">Shoo Monsters</button>
     <button id="home-age" data-parent></button>
     <form id="bar-form" class="searchbox" role="search">
       <input id="bar-in" type="search" autocomplete="off" aria-label="Search" placeholder="Search">
@@ -39,6 +45,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     <div class="corner"><button class="icon theme" data-theme-switch></button><button class="icon" data-parent aria-label="Parents"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
   </header>
   <nav id="chips" class="chipbar" aria-label="Topics"></nav>
+  <section id="tongues" aria-labelledby="tongues-head"><h2 id="tongues-head">Say hello! Which language shall we watch in?</h2><div id="hellos" role="group" aria-labelledby="tongues-head"></div></section>
   <div id="free-now" role="status" hidden><span aria-hidden="true">🎉</span><div><b>You're not grounded any more!</b>You can watch videos again.</div><button class="pill">OK</button></div>
   <section id="star-card" aria-label="Stars" hidden>
     <div class="fuel-row"><span aria-hidden="true">⭐</span><div id="fuel" role="progressbar" aria-label="Viewing time left" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
@@ -128,8 +135,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
         <button class="pill act" id="age-open" aria-haspopup="dialog" hidden>Age</button>
       </div>
       <div class="about">
-        <h1 id="now-title"></h1>
-        <div class="by"><span id="now-ava"></span><div><b id="now-channel"></b><small id="now-info"></small></div></div>
+        <h1 id="now-title" translate="no"></h1>
+        <div class="by"><span id="now-ava"></span><div><b id="now-channel" translate="no"></b><small id="now-info"></small></div></div>
       </div>
     </div>
   </div>
@@ -230,6 +237,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </details>
     <section id="others" aria-labelledby="others-head">
     <h2 id="others-head">Other settings</h2>
+    <label class="language"><span>🌐 App language<small>All texts in the app change. Titles of videos stay as they are on YouTube.</small></span><select data-language></select></label>
     <div class="columns">
     <div>
     <details class="fold"><summary>Kids' screen</summary><div class="switches">
@@ -270,8 +278,8 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
       <input id="pick-first" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search, or paste a YouTube link" placeholder="Search or paste a link">
       <button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
     </form>
-    <label class="pick-age">Show videos for<select data-pick-age></select></label>
-    <p id="suggest-none" class="note" hidden>No ideas for this age yet. Search above, or choose All ages.</p>
+    <fieldset class="pick-age" data-pick-ages></fieldset>
+    <p id="suggest-none" class="note" hidden>No ideas for these ages yet. Search above, or check another age.</p>
     <ul id="suggest" class="duo"></ul>
     <button id="browse" class="wide plain">Show more videos</button>
 
@@ -428,7 +436,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
     </div>
   </form>
   <nav id="pick-chips" class="chipbar" aria-label="Topics"></nav>
-  <label class="pick-age">Show videos for<select data-pick-age></select></label>
+  <fieldset class="pick-age" data-pick-ages></fieldset>
   <p id="pick-note" class="note" role="status" hidden></p>
   <button id="pick-topic" class="wide plain" hidden></button>
   <ul id="pick-list" class="list"></ul>
@@ -479,6 +487,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
 <p id="toast" role="status" hidden></p>
 
 <main id="setup" class="view sheet" hidden>
+  <label class="language narrow"><span>🌐 App language</span><select data-language></select></label>
   <section id="s-install" class="narrow" hidden>
     <h1>Put the app on your Home Screen</h1>
     <p>Do this before setup, because an iPhone keeps the installed app's settings separate from Safari.</p>
@@ -504,7 +513,7 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
         <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> in Google Cloud and sign in.</li>
         <li>Create a project if it asks for one, then press Enable.</li>
         <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, then Create credentials, then API key.</li>
-        <li>Restrict the key to websites and add <b id="origin"></b></li>
+        <li>Restrict the key to websites and add <b id="origin" translate="no"></b></li>
         <li>Copy the key and paste it here.</li>
       </ol>
     </details>

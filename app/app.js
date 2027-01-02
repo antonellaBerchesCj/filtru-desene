@@ -1,4 +1,5 @@
 'use strict';
+const { LANGUAGES, loadLanguage, setLanguage, tr, dateIn } = I18N; // i18n.js
 const $ = s => document.querySelector(s);
 const DAY = 864e5;
 const COLORS = ['#f5c62c', '#4cc5d8', '#73c864', '#e58ac9', '#f28a6b', '#8fa8f5', '#c3cf3e']; // channel initials
@@ -45,6 +46,7 @@ const DOCS = [
 const VIDEO_AGES = { aAeBbNTAZEI: [3, 6], XIBlVNtzymU: [5, 10], OHuLbRmaz_s: [5, 10], 'JjsrY-hL30o': [5, 10], yDtxtOhDKis: [5, 10], oDwf5ByWmPA: [6, 12] };
 const NOISE = { name: 'White noise', icon: '🌧️', q: '', own: true, sounds: true }; // a page of its own, only with a child under 3
 const LULLABIES = TOPICS.find(t => t.keepPlaying); // right after white noise when a child under 3 is watching
+const DOC_SEARCH = 'documentare pentru copii în română';
 const DOC_TOPIC = 'mood:docs'; // all themes; "mood:docs-space" is one of them
 
 // Children's channels, from channels.js, and the kinds they are grouped by.
@@ -68,9 +70,9 @@ const MOODS = [
     tip: 'Dance and move first. A calm story fits better afterwards.' },
   { key: 'upset', name: 'Upset', face: '😣', q: 'calm down songs for kids', breathe: true,
     tip: 'Slow, quiet songs. Listen together if you can.' },
-  { key: 'playful', name: 'Playful', face: '😄', channels: ['Art for Kids Hub', 'Mister Maker', 'Super Simple Songs'],
+  { key: 'playful', name: 'Playful', face: '😄', channels: ['Art for Kids Hub', 'Mister Maker', 'Super Simple Songs'], spare: 'activități creative lucru manual pentru copii',
     tip: 'Watch one, then try it for real with paper, crayons or a song.' },
-  { key: 'calm', name: 'Calm', face: '😌', channels: ['Povești Animate', 'HeyKids – Desene animate și povești', 'Pocoyo România', 'Storyline Online', 'Nat Geo Kids', 'SciShow Kids'],
+  { key: 'calm', name: 'Calm', face: '😌', channels: ['Povești Animate', 'HeyKids – Desene animate și povești', 'Pocoyo România', 'Storyline Online', 'Nat Geo Kids', 'SciShow Kids'], spare: TOPICS.find(t => t.name === 'Stories').q,
     tip: 'A good moment for a story or something new. Talk about it together.' },
   { key: 'sleepy', name: 'Sleepy', face: '😴', q: TOPICS.find(t => t.keepPlaying).q, keepPlaying: true,
     tip: 'Turn the screen face down and just listen.' }
@@ -94,7 +96,7 @@ const store = {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
 };
-const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], fade: true, onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
+const OWN = { christianOnly: false, key: '', picks: [], topics: [], hobbies: [], channelChoice: {}, myChannels: [], kids: [], plans: {}, fitAge: true, agesOnly: false, allFit: false, videoAges: {}, calm: false, calmSet: { color: 80, warm: true, evening: true, soft: true, speed: 0.9, volume: 70, screen: true, gentle: true }, session: 0, bedtime: '', young: false, christian: true, hiddenIds: [], fade: true, lang: 'en', watch: '', onlyKids: true, search: true, autoNext: true, finish: true, prize: '', prizeStars: 5, off: null, limit: 0, theme: '' };
 function load(raw) {
   const { age = null, age2 = null, ...rest } = raw || {}; // versions 36 and 37 had one or two ages
   const kids = rest.kids || [age, age2].filter(a => a !== null).map((a, i) => ({ id: i + 1, age: a, here: true }));
@@ -102,6 +104,8 @@ function load(raw) {
 }
 let S = load(store.get('settings'));
 joinChannels();
+// The page stays hidden until the texts are in the right language, see index.html.
+setLanguage(S.lang).catch(() => {}).finally(() => document.documentElement.classList.remove('waiting'));
 let matcher = FD.createMatcher(S);
 const reasons = new Map(); // video id -> why it is hidden, so each video is checked once
 let savedText = localStorage.getItem('settings');
@@ -137,7 +141,7 @@ const seconds = iso => {
 };
 
 // "fields" asks YouTube only for what the app uses, which makes the answer much smaller.
-const FIELDS = 'items(id,snippet(title,channelTitle,channelId,tags,description,liveBroadcastContent,publishedAt),contentDetails/duration,status(madeForKids,embeddable),statistics/viewCount)';
+const FIELDS = 'items(id,snippet(title,channelTitle,channelId,tags,description,liveBroadcastContent,publishedAt,defaultAudioLanguage,defaultLanguage),contentDetails/duration,status(madeForKids,embeddable),statistics/viewCount)';
 async function details(ids) {
   if (!ids.length) return [];
   const j = await api('videos', { part: 'snippet,contentDetails,status,statistics', id: ids.join(','), maxResults: 50, fields: FIELDS });
@@ -155,13 +159,14 @@ async function details(ids) {
       time,
       views: +((v.statistics || {}).viewCount || 0),
       date: v.snippet.publishedAt || '',
+      audio: v.snippet.defaultAudioLanguage || '', text: v.snippet.defaultLanguage || '',
       // Shorts and live streams are left out.
       ok: v.status.embeddable !== false && v.snippet.liveBroadcastContent === 'none' && time > 60
     };
   });
 }
 
-const feedKey = q => PREFIX + FD.normalize(q);
+const feedKey = q => PREFIX + FD.normalize(q) + (speech() && !channelOf(q) ? '@' + speech() : ''); // each language has its own lists
 const isFresh = list => !!list && Date.now() - list.at < DAY * (list.days || 1);
 const running = new Map();
 
@@ -182,12 +187,13 @@ function savedFeed(q) {
   return feeds.get(k) || null;
 }
 // Channels of the videos on screen whose other videos were not loaded yet.
-const channelsLeft = list => [...new Set(list.videos.filter(v => v.ok && !why(v)).map(v => v.channelId))]
+const channelsLeft = list => [...new Set(list.videos.filter(v => v.ok && !why(v) && spoken(v)).map(v => v.channelId))]
   .filter(c => /^UC/.test(c) && !(list.used || []).includes(c));
 const hasMore = list => 'more' in list ? list.more : !list.local && !!(list.next || channelsLeft(list).length);
 
 async function searchPage(q, token) {
-  const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q, relevanceLanguage: 'ro', regionCode: 'RO', fields: 'nextPageToken,items/id/videoId' };
+  const code = speech() || 'ro';
+  const p = { part: 'id', type: 'video', videoEmbeddable: 'true', safeSearch: 'strict', maxResults: 50, q: await inLanguage(q, speech()), relevanceLanguage: code, regionCode: LANGUAGES[code].region, fields: 'nextPageToken,items/id/videoId' };
   if (token) p.pageToken = token;
   const r = await api('search', p);
   return { ids: (r.items || []).map(i => i.id.videoId).filter(Boolean), next: r.nextPageToken || '' };
@@ -207,12 +213,14 @@ const docsShown = () => DOCS.filter(d => (!childLevels().length || childLevels()
 function docMood(key) {
   const d = DOCS.find(x => x.key === key);
   const themes = d ? [d] : docsShown();
-  return { key: 'docs', docs: true, each: d ? 25 : 8, first: themes.flatMap(x => x.videos || []), q: d ? d.q : 'documentare pentru copii în română', channels: [...new Set(themes.flatMap(x => [...x.only, ...(d ? x.channels : x.channels.slice(0, 2))]))],
+  return { key: 'docs', docs: true, each: d ? 25 : 8, first: themes.flatMap(x => x.videos || []), q: d ? d.q : DOC_SEARCH, channels: [...new Set(themes.flatMap(x => [...x.only, ...(d ? x.channels : x.channels.slice(0, 2))]))],
     fits: v => { const c = (CHANNEL.get(v.channelId) || {}).name, t = FD.normalize(v.title); return themes.some(x => x.only.includes(c) || x.words.test(t)); } };
 }
+// When few channels speak the chosen language, a search in that language fills the list.
+const moodSearch = (mood, channels) => mood.q || (speech() && channels.length < 4 ? mood.spare || (mood.ages ? mood.ages.every(l => l > 2) ? DOC_SEARCH : TOPICS[0].q : '') : '');
 async function moodPage(mood) {
   const channels = (mood.ages ? ageChannels(mood.ages) : CHANNELS.filter(c => (mood.calm ? c.calm : (mood.channels || []).includes(c.name)) && channelShown(c))).map(c => c.id);
-  const [found, own] = await Promise.all([mood.q ? searchPage(mood.q) : { ids: [], next: '' }, channelPage(channels, mood.each)]);
+  const [found, own] = await Promise.all([moodSearch(mood, channels) ? searchPage(moodSearch(mood, channels)) : { ids: [], next: '' }, channelPage(channels, mood.each)]);
   const ids = [...(mood.first || [])];
   const [x, y] = mood.docs ? [1, 2] : [2, 1]; // documentaries lean on their channels
   for (let a = 0, b = 0; a < found.ids.length || b < own.length;) ids.push(...found.ids.slice(a, a += x), ...own.slice(b, b += y));
@@ -251,11 +259,11 @@ function mixLikes(q) {
   const rows = chosen.map(h => sourcesOf(h).map(savedFeed).filter(Boolean));
   const lists = rows.flat();
   if (!lists.length) return null;
-  const key = chosen.map(h => h.name).join('|') + '|' + lists.map(l => l.at).join('|');
+  const key = speech() + chosen.map(h => h.name).join('|') + '|' + lists.map(l => l.at).join('|');
   const old = mixed.get(q);
   const videos = old && old.key === key ? [...old.videos] : [];
   const have = new Set(videos.map(v => v.id));
-  const left = rows.map((r, i) => r.flatMap(l => l.videos.filter(v => v.ok && !why(v) && forHobby(chosen[i], v))));
+  const left = rows.map((r, i) => r.flatMap(l => l.videos.filter(v => v.ok && !why(v) && spoken(v) && forHobby(chosen[i], v))));
   for (let n = 0; left.some(r => n < r.length); n++) left.forEach(r => { if (r[n] && !have.has(r[n].id)) { have.add(r[n].id); videos.push(r[n]); } });
   mixed.set(q, { key, videos });
   const complete = rows.every(r => r.length && r.every(isFresh));
@@ -285,6 +293,7 @@ async function load1(k, q, more) {
   if (!more && isFresh(old)) return old;
   const list = more ? { ...old, used: [...(old.used || [])] } : { at: Date.now(), next: '', used: channelOf(q) ? [channelOf(q)] : [], videos: [] };
   if (HOBBY_SEARCHES.has(q)) list.days = 3; // hobbies change slowly, and this saves searches
+  if (speech()) list.days = 3; // every language has searches of its own, so its lists are kept longer
   const docs = q.startsWith(DOC_TOPIC) && moodOf(q);
   if (docs) list.days = 3; // new documentaries are rare
   const channels = more && !docs ? channelsLeft(old).slice(0, 4) : [];
@@ -294,7 +303,7 @@ async function load1(k, q, more) {
     list.used.push(...channels);
   } else {
     const mood = moodOf(q);
-    const r = await (channelOf(q) ? uploadsPage(channelOf(q), list.next) : !mood ? searchPage(q, list.next) : more ? searchPage(mood.q, list.next) : moodPage(mood));
+    const r = await (channelOf(q) ? uploadsPage(channelOf(q), list.next) : !mood ? searchPage(q, list.next) : more ? searchPage(moodSearch(mood, []), list.next) : moodPage(mood));
     ids = r.ids;
     sure = r.sure;
     if (r.used) list.used.push(...r.used);
@@ -333,7 +342,77 @@ function reasonFor(v) {
   return '';
 }
 const isPicked = id => S.picks.some(p => p.id === id);
-const visible = list => list.videos.filter(v => v.ok && !why(v));
+const visible = list => list.videos.filter(v => v.ok && !why(v) && spoken(v));
+
+// ---------- the language of the videos ----------
+
+// Children tap a greeting on Home and see only videos in that language. '' is all languages.
+// With all languages, searches are in Romanian, or in the language of the app when it is another one.
+const speech = () => S.watch || (['en', 'ro'].includes(S.lang) ? '' : S.lang);
+const languageCode = name => Object.keys(LANGUAGES).find(c => LANGUAGES[c].name === name) || (name ? 'other' : '');
+// The searches above are written once. lang/xx.js has them in the other languages.
+async function inLanguage(q, code) {
+  if (!code) return q;
+  const l = await loadLanguage(code).catch(() => null);
+  if (!l) return q;
+  if (l.search[q]) return l.search[q];
+  const g = GROUPS.find(x => x.q === q), h = [...HOBBIES.values()].find(x => x.q === q);
+  if (!g && !h) return q; // typed by someone
+  if (code === 'ro' && !(h && h.ro)) return q;
+  const name = (h || g).name;
+  return (l.text && l.text[name] || name) + ' ' + l.forKids;
+}
+// Small words that give a title's language away, for videos that don't say it.
+const SMALL_WORDS = {
+  en: /\b(?:the|and|for|kids|with|how|of|songs?|full episodes?|story|stories|learn|what|english|nursery|cartoons?)\b/g,
+  ro: /\b(?:si|pentru|copii\w*|cantece\w*|desene|animate|povest\w*|lectia|invatam|din|este|sunt|roman[ae]\w*|episodul|gradinita|sezonul)\b/g,
+  es: /\b(?:el|los|las|para|ninos|con|del|y|cancion\w*|cuentos?|dibujos|espanol\w*|aprende\w*|capitulos?|infantiles)\b/g,
+  it: /\b(?:il|gli|per|bambini|della|delle|dei|canzon\w*|cartoni|animati|stori[ae]|italian\w*|che|impara\w*|episodio|favol\w*|fiab\w*)\b/g,
+  de: /\b(?:der|die|das|und|fur|kinder\w*|mit|lieder|geschichten?|deutsch\w*|ist|ein|eine|folgen?|wir|marchen|ganze)\b/g,
+  fr: /\b(?:le|les|pour|enfants|et|des|du|avec|chansons?|comptines?|dessins?|histoires?|francais\w*|une|apprendre|episode complet)\b/g,
+  hu: /\b(?:egy|mes[ek]\w*|gyerek\w*|gyermek\w*|magyar\w*|resz|teljes|dalok|rajzfilm\w*|hogyan|nekunk|ovis\w*)\b/g,
+  other: /\b(?:criancas|desenhos?|portugues\w*|nao|dos|uma|infantis|historinhas?|cocuk\w*|dla|dzieci|bajk\w*)\b/g
+};
+const tongues = new Map();
+function languageOf(v) { // a code, '*' for a video without words, or '' when nobody knows
+  if (!tongues.has(v.id)) tongues.set(v.id, guessLanguage(v));
+  return tongues.get(v.id);
+}
+function guessLanguage(v) {
+  const listed = CHANNEL.get(v.channelId);
+  if (listed && !listed.mine) return languageCode(listed.lang);
+  const code = x => x === 'zxx' ? '*' : x in LANGUAGES ? x : x ? 'other' : '';
+  const said = code(String(v.audio || '').toLowerCase().split('-')[0]);
+  if (said) return said;
+  if (/[\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Hebrew}\p{Script=Greek}]/u.test(v.title)) return 'other';
+  const letter = Object.entries({ ro: /[ășşțţ]/i, es: /[ñ¿¡]/i, de: /ß/, hu: /[őű]/i }).find(x => x[1].test(v.title)); // letters that only one of them has
+  if (letter) return letter[0];
+  const t = FD.normalize(v.title);
+  const found = Object.entries(SMALL_WORDS).map(([c, words]) => [c, (t.match(words) || []).length]).sort((a, b) => b[1] - a[1]);
+  if (found[0][1] > found[1][1]) return found[0][0];
+  return code(String(v.text || '').toLowerCase().split('-')[0]);
+}
+const spoken = v => !S.watch || ['', '*', S.watch].includes(languageOf(v));
+const speaks = c => !S.watch || c.mine || languageCode(c.lang) === S.watch;
+function drawTongues() {
+  $('#hellos').replaceChildren(...['', ...Object.keys(LANGUAGES)].map(code => {
+    const l = LANGUAGES[code];
+    const b = el('button', { onclick: () => setWatch(code) },
+      el('b', l ? { textContent: l.hello, lang: code, translate: false } : { textContent: '🌍 All' }), el('small', l ? { textContent: l.own, lang: code, translate: false } : { textContent: 'languages' }));
+    b.setAttribute('aria-pressed', String(S.watch === code));
+    return b;
+  }));
+}
+function setWatch(code) {
+  const left = $('#hellos').scrollLeft;
+  S.watch = code;
+  save();
+  listAges = null;
+  drawTongues();
+  $('#hellos').scrollLeft = left;
+  $('#hellos [aria-pressed=true]').focus({ preventScroll: true });
+  render();
+}
 
 // ---------- screens ----------
 
@@ -438,6 +517,7 @@ function drawChips() {
     box.scrollLeft = 0;
   }
   [...box.children].forEach((b, i) => b.setAttribute('aria-current', String(i === topic)));
+  drawTongues();
   drawMoods();
   drawLikes();
   drawHomeAge();
@@ -753,15 +833,16 @@ const AGE_TOPIC = 'mood:age';
 function ageChannels(child) {
   const names = [];
   for (let n = 0; n < 8; n++) child.forEach(l => { if (BEST[l][n]) names.push(BEST[l][n]); });
-  const fit = CHANNELS.filter(c => !channelOff(c) && !channelWord(c) && shared(channelLevels(c) || [], child));
+  const fit = CHANNELS.filter(c => !channelOff(c) && !channelWord(c) && speaks(c) && shared(channelLevels(c) || [], child));
   const rank = c => { const i = names.indexOf(c.name); return (c.mine ? -2000 : i < 0 ? 1000 : i) - 100 * shared(channelLevels(c), child); };
   return fit.map(c => [c, rank(c)]).sort((a, b) => a[1] - b[1]).slice(0, 12).map(x => x[0]);
 }
 
 // ---------- channel list ----------
 
-// A parent checks the channels; until then the Romanian and English ones are checked.
-const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang);
+// A parent checks the channels; until then the Romanian and English ones are checked, and those in the language
+// of the app or of the greeting chosen on Home.
+const isChosen = c => c.id in S.channelChoice ? S.channelChoice[c.id] : c.mine || ['Romanian', 'English'].includes(c.lang) || (!!speech() && languageCode(c.lang) === speech());
 const isChristian = c => c.cat === 'Christian';
 // Why a listed channel and its videos are left out, or ''.
 const onlyChristian = () => S.christian && S.christianOnly;
@@ -782,11 +863,12 @@ function keepName(v) {
   store.set('names', realNames);
 }
 const channelWord = c => matcher.video({ id: '', title: c.name, channel: youtubeName(c), channelId: c.id, keywords: [], description: '', handle: '' });
-const channelShown = c => !channelOff(c) && !otherAge(c) && !channelWord(c);
+const channelFits = c => !channelOff(c) && !otherAge(c) && !channelWord(c);
+const channelShown = c => channelFits(c) && speaks(c);
 const suits = (c, level) => level === null || (channelLevels(c) || []).includes(level);
 function channelBox(c, tag, props, ...more) {
   return el(tag, { className: 'ch', ...props }, avatar({ channel: c.name, channelId: c.id }),
-    el('span', {}, el('b', { textContent: c.name }), el('span', { textContent: c.about }), el('small', { textContent: c.mine ? '' : c.lang }), ...more),
+    el('span', {}, el('b', { textContent: c.name, translate: false }), el('span', { textContent: c.about }), el('small', { textContent: c.mine ? '' : c.lang }), ...more),
     ...(c.age ? [el('span', { className: 'from', textContent: c.age, title: 'For ages ' + c.age })] : []));
 }
 const openKinds = new Set(['Songs']); // parts of the list that are open
@@ -809,7 +891,7 @@ function drawDirectory() {
       d.addEventListener('toggle', () => { if (d.open) { openKinds.add(kind); loadAvatars(list.map(c => ({ channelId: c.id }))); } else openKinds.delete(kind); });
       return d;
     }));
-  if (!all.length) $('#directory').append(el('p', { className: 'note', textContent: 'No channels for this age. Try another one.' }));
+  if (!all.length) $('#directory').append(el('p', { className: 'note', textContent: S.watch && listAges === null ? 'No channels in this language here. Tap 🌍 All to see the others.' : 'No channels for this age. Try another one.' }));
   drawn = signature();
 }
 let listPlace = 0; // where the channel list was scrolled
@@ -935,7 +1017,7 @@ const clock = t => {
   const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0');
   return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s;
 };
-const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const compact = { format: n => new Intl.NumberFormat(I18N.code, { notation: 'compact', maximumFractionDigits: 1 }).format(n) };
 function age(date) {
   const d = (Date.now() - Date.parse(date)) / DAY;
   if (!(d >= 0)) return '';
@@ -983,7 +1065,7 @@ function thumb(v, first) {
 function card(v, list, first) {
   return el('button', { className: 'card', onclick: () => play(v, list) }, thumb(v, first),
     el('span', { className: 'meta' }, avatar(v),
-      el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }))));
+      el('span', {}, el('b', { textContent: v.title, translate: false }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }))));
 }
 const blank = () => el('div', { className: 'card wait' }, el('span', { className: 'thumb' }),
   el('span', { className: 'meta' }, el('span', { className: 'ava' }), el('span', {}, el('i'), el('i'))));
@@ -994,7 +1076,8 @@ function draw(list, append) {
   if (!list.local) { // videos already on screen keep their place
     const seen = new Set(append ? current.map(v => v.id) : []);
     const kept = append ? current.filter(v => videos.some(x => x.id === v.id)) : [];
-    videos = [...kept, ...byAge(videos.filter(v => !seen.has(v.id)))];
+    const fresh = byAge(videos.filter(v => !seen.has(v.id)));
+    videos = [...kept, ...(S.watch ? [...fresh.filter(languageOf), ...fresh.filter(v => !languageOf(v))] : fresh)]; // unknown language last
   }
   const same = append && videos.length >= have && videos.slice(0, have).every((v, i) => v.id === current[i].id);
   if (same) {
@@ -1010,7 +1093,7 @@ function draw(list, append) {
   $('#more').hidden = !more;
   busy($('#more'), false);
   auto = more;
-  say(current.length ? '' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : 'Nothing to show here. Try something else.');
+  say(current.length ? '' : channelOf(query) ? 'The filter hides all videos of this channel. Try another one.' : S.watch ? 'No videos in this language here. Try another topic, or tap 🌍 All.' : 'Nothing to show here. Try something else.');
   drawn = signature();
   loadAvatars(current);
   if (auto) setTimeout(() => { if (auto && !$('#home').hidden && $('#more').getBoundingClientRect().top < innerHeight + 900) addMore(); }, 250);
@@ -1121,6 +1204,7 @@ async function warmUp() {
   Object.keys(localStorage).filter(k => /^(list|feed:en):/.test(k)).forEach(k => localStorage.removeItem(k)); // lists from older versions
   startPlayer().catch(() => {});
   if (navigator.connection && navigator.connection.saveData) return;
+  if (S.watch) return; // each language costs searches of its own, so only what is opened gets loaded
   for (const t of topics().filter(plain).slice(0, 10)) {
     try { await fetchList(t.q); } catch (e) { return; }
   }
@@ -1458,7 +1542,7 @@ const isOff = day => !!S.off && day >= S.off.from && day <= S.off.until; // a br
 // 'young' (under two), 'night' (an hour before bed), 'rest' (a break after one sitting) come from the calm mode page.
 const stopReason = () => unlocked ? '' : S.young && childAges().length && childAges().every(a => a < 2) ? 'young' : isOff(today()) ? 'off' : watched().done ? 'done'
   : S.limit && secondsLeft() <= 0 ? 'time' : isNight() ? 'night' : sitting().until > Date.now() ? 'rest' : '';
-const clockText = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const clockText = ms => new Date(ms).toLocaleTimeString(I18N.code === 'en' ? 'en-GB' : I18N.code, { hour: '2-digit', minute: '2-digit' });
 const toMinutes = t => +t.slice(0, 2) * 60 + +t.slice(3);
 function isNight() {
   if (!S.bedtime || store.get('nightPass') === today()) return false;
@@ -1681,7 +1765,7 @@ function weekStrip() {
     return li;
   }));
   const used = Object.keys(MARKS).filter(k => marks.includes(k));
-  return [row, ...(used.length ? [el('p', { className: 'key', textContent: used.map(k => MARKS[k].join(' ')).join('   ') })] : [])];
+  return [row, ...(used.length ? [el('p', { className: 'key' }, ...used.map(k => el('span', { textContent: MARKS[k].join(' ') })))] : [])];
 }
 // Days of being grounded that are over, today's and the ones left.
 function groundedDays() {
@@ -1725,7 +1809,7 @@ function ideas() {
 function backOn() {
   if (S.off.until > '9000') return 'A grown-up will tell you when they come back.';
   const d = shift(S.off.until, 1);
-  return 'They come back ' + (d === shift(today(), 1) ? 'tomorrow.' : 'on ' + new Date(d + 'T12:00').toLocaleDateString('en', { weekday: 'long' }) + '.');
+  return 'They come back ' + (d === shift(today(), 1) ? 'tomorrow.' : 'on ' + dateIn(new Date(d + 'T12:00'), { weekday: 'long' }) + '.');
 }
 function drawStop() {
   const reason = stopReason() || 'time';
@@ -1794,7 +1878,7 @@ function columns(rows, chosen, top) {
   pick(chosen);
   return [el('div', { className: 'chart' }, ...bars), say];
 }
-const weekday = (d, style) => new Date(d + 'T12:00').toLocaleDateString('en', { weekday: style });
+const weekday = (d, style) => dateIn(new Date(d + 'T12:00'), { weekday: style });
 function drawStats() {
   saveCount();
   settle();
@@ -1831,7 +1915,7 @@ function drawStats() {
   const head = names => el('tr', {}, ...names.map(n => el('th', { textContent: n, scope: 'col' })));
   $('#days-table').replaceChildren(head(['Day', 'Videos', 'App open', 'Limit', '']), ...Object.keys(all).sort().reverse().slice(0, 30).map(d => {
     const r = get(d);
-    return el('tr', {}, ...[new Date(d + 'T12:00').toLocaleDateString('en', { day: 'numeric', month: 'short' }), spent(r.w), spent(r.o), r.limit ? spent(r.limit * 60) : 'none',
+    return el('tr', {}, ...[dateIn(new Date(d + 'T12:00'), { day: 'numeric', month: 'short' }), spent(r.w), spent(r.o), r.limit ? spent(r.limit * 60) : 'none',
       r.off || isOff(d) ? '🔒 Grounded' : r.star ? '⭐ Star' : r.reached ? 'Limit reached' : ''].map(x => el('td', { textContent: x })));
   }));
   drawPrize();
@@ -1852,7 +1936,7 @@ $('#prize-form').addEventListener('submit', e => { e.preventDefault(); S.prize =
 $('#prize-given').addEventListener('click', () => { const r = rewards(); store.set('rewards', { ...r, stars: Math.max(0, r.stars - S.prizeStars), given: (r.given || 0) + 1 }); drawPrize(); });
 function drawOff() {
   const on = isOff(today());
-  const text = !on ? '' : S.off.until > '9000' ? 'Grounded until you end it.' : S.off.until === today() ? 'Grounded today.' : 'Grounded until ' + new Date(S.off.until + 'T12:00').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
+  const text = !on ? '' : S.off.until > '9000' ? 'Grounded until you end it.' : S.off.until === today() ? 'Grounded today.' : 'Grounded until ' + dateIn(new Date(S.off.until + 'T12:00'), { weekday: 'long', day: 'numeric', month: 'long' }) + ', that day included.';
   const pills = () => [['Today', today()], ['3 days', shift(today(), 2)], ['1 week', shift(today(), 6)], ['Until I end it', '9999-12-31']].map(([name, until]) => {
     const b = el('button', { className: 'pill', textContent: name, onclick: () => ground(until) });
     b.setAttribute('aria-pressed', String(on && S.off.until === until));
@@ -2027,6 +2111,8 @@ function changeKids(kids) {
   shareTime();
   if (old) S.plans = { ...S.plans, [old.id]: Object.fromEntries(PLAN.map(k => [k, S[k]])) };
   S.kids = kids;
+  pickAges = null; // the suggestions follow the children again
+  store.set('pickAges', null);
   S.plans = Object.fromEntries(Object.entries(S.plans).filter(([id]) => kids.some(k => String(k.id) === id)));
   const next = lead();
   if (old && next && old.id !== next.id) {
@@ -2095,6 +2181,8 @@ $('#age-clear').addEventListener('click', () => {
     store.set('times', t);
     store.set('sitting', null);
     store.set('nightPass', null);
+    pickAges = null;
+    store.set('pickAges', null);
     save();
     adding = false;
     drawCalm();
@@ -2179,7 +2267,7 @@ $('#calm-reset').addEventListener('click', () => {
   toast('Calm mode settings are reset.', 'Undo', () => { S.calmSet = before; save(); drawCalm(); });
 });
 // Back to the first settings. What the parent wrote, picked or hid stays, so nothing scary comes back.
-const KEPT = ['key', 'pin', 'words', 'exceptions', 'hiddenIds', 'channels', 'allowIds', 'picks', 'topics', 'hobbies', 'myChannels', 'videoAges', 'off', 'prize', 'prizeStars'];
+const KEPT = ['key', 'pin', 'lang', 'words', 'exceptions', 'hiddenIds', 'channels', 'allowIds', 'picks', 'topics', 'hobbies', 'myChannels', 'videoAges', 'off', 'prize', 'prizeStars'];
 function useSettings(next) {
   S = next;
   save();
@@ -2197,6 +2285,7 @@ $('#reset-yes').addEventListener('click', () => {
   store.set('sitting', null);
   store.set('nightPass', null);
   store.set('times', null);
+  store.set('pickAges', pickAges = null);
   $('#reset-box').close();
   toast('Settings are reset.', 'Undo', () => useSettings(before));
 });
@@ -2224,7 +2313,7 @@ function channelsShown() {
   const words = FD.normalize($('#channel-find').value).split(' ').filter(Boolean);
   const level = $('#channel-age').value === '' ? null : +$('#channel-age').value;
   return CHANNELS.filter(c => (!onlyChristian() || isChristian(c)) && (!$('#channel-lang').value || c.lang === $('#channel-lang').value) && (!$('#channel-kind').value || c.cat === $('#channel-kind').value)
-    && suits(c, level) && words.every(w => FD.normalize(c.name + ' ' + c.about + ' ' + c.lang + ' ' + c.cat).includes(w)));
+    && suits(c, level) && words.every(w => FD.normalize([c.name, c.about, c.lang, c.cat, tr(c.about), tr(c.lang), tr(c.cat)].join(' ')).includes(w)));
 }
 function paintChannels() {
   const off = switchedOff;
@@ -2356,7 +2445,7 @@ function foundRow(c) {
     clearFilters();
   };
   return el('div', { className: 'found' }, avatar({ channel: c.name, channelId: c.id }),
-    el('span', {}, el('b', { textContent: c.name }), el('small', { textContent: [c.fans ? compact.format(c.fans) + ' subscribers' : '', listed ? 'already in the list' : ''].filter(Boolean).join(', ') })),
+    el('span', {}, el('b', { textContent: c.name, translate: false }), el('small', { textContent: [c.fans ? compact.format(c.fans) + ' subscribers' : '', listed ? 'already in the list' : ''].filter(Boolean).join(', ') })),
     ...(listed ? [] : [kind, age]), add);
 }
 function removeChannel(c) {
@@ -2457,7 +2546,7 @@ function drawHidden() {
     const box = el('details', { open: open.length ? open[i] : !i }, el('summary', { textContent: name + ' (' + rows.length + ')' }));
     if (!rows.length) box.append(el('p', { textContent: empty }));
     else box.append(el('ul', { className: 'log' }, ...rows.slice(0, 100).map(([v, r]) => el('li', {},
-      el('div', {}, v.title, el('small', { textContent: 'Reason: ' + r })),
+      el('div', {}, el('span', { textContent: v.title, translate: false }), el('small', { textContent: 'Reason: ' + r })),
       el('button', { textContent: 'Allow', onclick: () => {
         S.allowIds.push({ id: v.id, title: v.title });
         save();
@@ -2486,8 +2575,8 @@ function drawMine() {
 // Every channel the children can see now: the checked ones from the list and those of the videos already loaded.
 function seenChannels() {
   const all = new Map();
-  CHANNELS.filter(channelShown).forEach(c => all.set(youtubeName(c), { channel: youtubeName(c), channelId: c.id, about: [c.mine ? '' : c.lang, c.cat].filter(Boolean).join(', ') }));
-  Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => visible(store.get(k) || { videos: [] }).forEach(v => {
+  CHANNELS.filter(channelFits).forEach(c => all.set(youtubeName(c), { channel: youtubeName(c), channelId: c.id, about: [c.mine ? '' : c.lang, c.cat].filter(Boolean).join(', ') }));
+  Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => (store.get(k) || { videos: [] }).videos.filter(v => v.ok && !why(v)).forEach(v => {
     if (v.channel && !all.has(v.channel)) all.set(v.channel, { channel: v.channel, channelId: v.channelId, about: 'From a search' });
   }));
   return [...all.values()].sort((a, b) => a.channel.localeCompare(b.channel, 'ro'));
@@ -2515,7 +2604,7 @@ function drawSeen(again) {
       toast(c.channel + ' is hidden.', 'Undo', () => set(false));
     } });
     b.setAttribute('aria-label', 'Hide ' + c.channel);
-    return el('li', {}, avatar(c), el('div', {}, c.channel, el('small', { textContent: c.about })), b);
+    return el('li', {}, avatar(c), el('div', {}, el('span', { textContent: c.channel, translate: false }), el('small', { textContent: c.about })), b);
   }));
   loadAvatars(list);
 }
@@ -2539,7 +2628,7 @@ function drawPicks() {
   $('#picks-box').hidden = !S.picks.length;
   $('#picks-box').firstElementChild.textContent = 'Videos you picked (' + S.picks.length + ')';
   $('#picks').replaceChildren(...S.picks.map(v => el('li', {}, small(v.id),
-    el('div', {}, v.title, el('small', { textContent: v.channel })),
+    el('div', {}, el('span', { textContent: v.title, translate: false }), el('small', { textContent: v.channel })),
     el('button', { textContent: 'Remove', onclick: () => { setPick(v, false); drawPicks(); drawHidden(); } }))));
 }
 
@@ -2568,36 +2657,39 @@ function pickCard(v) {
   paint();
   look.setAttribute('aria-label', 'Watch: ' + v.title);
   const card = el('li', { className: 'pc' }, look, el('div', { className: 'meta' }, avatar(v),
-    el('span', {}, el('b', { textContent: v.title }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), ages, reason), b));
+    el('span', {}, el('b', { textContent: v.title, translate: false }), el('small', { textContent: [v.channel, info(v)].filter(Boolean).join(' · ') }), ages, reason), b));
   card.repaint = paint;
   return card;
 }
 
-// The age list when a parent looks for videos: 'mine' (the ages of the children), 'all', or a place in LEVELS.
-let pickAge = ''; // not chosen yet
-const pickLevel = () => /^\d$/.test(pickAge) ? +pickAge : null;
-// Whether a video belongs in the list. Another age is no reason to leave it out when the parent asked for that age.
-function fitsPick(v, strict) {
-  const r = why(v), l = levelsOf(v);
-  if (pickAge === 'mine') return !strict || !r; // a search shows everything, see pickSearch
-  if (pickLevel() !== null && !(l && l.includes(pickLevel()))) return false;
-  return !strict || !r || /^(for another age|no known age)/.test(r);
-}
+// The ages a parent looks for videos for: places in LEVELS. null follows the ages of the children.
+// None checked, or all of them, means videos for every age.
+let pickAges = store.get('pickAges');
+const askedAges = () => { const l = pickAges || childLevels(); return l.length === LEVELS.length ? [] : l; };
+const pickFits = v => !askedAges().length || shared(levelsOf(v) || [], askedAges()) > 0;
+// Whether a video can be suggested. Another age is no reason to leave it out when the parent asked for that age.
+const canSuggest = v => pickFits(v) && (!why(v) || /^(for another age|no known age)/.test(why(v)));
 function drawPickAges() {
-  const mine = childLevels().length > 0;
-  if (!pickAge || (pickAge === 'mine' && !mine)) pickAge = mine ? 'mine' : 'all';
-  document.querySelectorAll('[data-pick-age]').forEach(box => {
-    box.replaceChildren(...(mine ? [new Option('My children: age ' + childAges().map(years).join(', '), 'mine')] : []), new Option('All ages', 'all'), ...LEVELS.map((l, i) => new Option(i ? 'Ages ' + l.name : l.name, i)));
-    box.value = pickAge;
-    box.onchange = () => {
-      pickAge = box.value;
-      drawPickAges();
-      if ($('#pick').hidden) drawSuggest();
-      else pickSearch(pickQuery.startsWith(AGE_TOPIC) || pickQuery === topics().find(plain).q ? pickStart() : pickQuery, false, pickTopic);
-    };
+  document.querySelectorAll('[data-pick-ages]').forEach(box => {
+    const on = pickAges || childLevels();
+    const checks = LEVELS.map((l, i) => {
+      const c = el('input', { type: 'checkbox', value: i, checked: on.includes(i) });
+      c.addEventListener('change', () => {
+        pickAges = [...box.querySelectorAll('input')].filter(x => x.checked).map(x => +x.value);
+        store.set('pickAges', pickAges);
+        drawPickAges();
+        if ($('#pick').hidden) drawSuggest();
+        else pickSearch(pickQuery.startsWith(AGE_TOPIC) || pickQuery === topics().find(plain).q ? pickStart() : pickQuery, false, pickTopic);
+      });
+      return el('label', {}, c, l.name);
+    });
+    const focused = [...box.querySelectorAll('input')].indexOf(document.activeElement);
+    box.replaceChildren(el('legend', { textContent: 'Choose videos for ages' }), el('div', {}, ...checks),
+      el('small', { textContent: !askedAges().length ? 'Videos for all ages are suggested. Check one or more ages to narrow them.' : pickAges ? 'Only videos for the checked ages are suggested.' : 'These are the ages of your children. You can check others too.' }));
+    if (focused >= 0) checks[focused].firstChild.focus();
   });
 }
-const pickStart = () => pickLevel() === null ? topics().find(plain).q : AGE_TOPIC + pickLevel(); // for one age: its own channels, no search
+const pickStart = () => askedAges().length ? AGE_TOPIC + askedAges().join('') : topics().find(plain).q; // for some ages: their own channels, no search
 
 // Ideas on the settings page: a few from each topic already on the phone, so they cost no search.
 let suggestTurn = 0;
@@ -2605,13 +2697,13 @@ async function drawSuggest() {
   const sources = topics().filter(plain);
   let lists = sources.map(t => savedFeed(t.q)).filter(Boolean);
   if (!lists.length) lists = [await fetchList(sources[0].q).catch(() => null)].filter(Boolean);
-  const level = pickLevel(), mine = ++suggestTurn;
-  if (level !== null) {
-    const own = await fetchList(AGE_TOPIC + level).catch(() => null);
+  const mine = ++suggestTurn;
+  if (askedAges().length) {
+    const own = await fetchList(pickStart()).catch(() => null);
     if (mine !== suggestTurn) return;
     if (own) lists.unshift(own);
   }
-  const rows = lists.map(l => l.videos.filter(v => v.ok && !isPicked(v.id) && fitsPick(v, true)));
+  const rows = lists.map(l => l.videos.filter(v => v.ok && !isPicked(v.id) && canSuggest(v)));
   const out = [];
   // Enough for two rows on a wide screen; twoRows hides the rest.
   for (let i = 0; out.length < 24 && rows.some(r => r[i]); i++) {
@@ -2660,10 +2752,9 @@ async function pickSearch(q, more, fromTopic) {
     if (mine !== pickTurn) return;
     // A pasted link may be a Short; only videos that can't be played here are left out.
     const videos = link ? list.videos : list.videos.filter(v => v.ok);
-    const chosen = list => {
-      const fit = list.filter(v => link || fitsPick(v, false));
-      return pickAge === 'mine' ? [...fit.filter(v => !wrongAge(v)), ...fit.filter(wrongAge)] : fit; // other ages come last, with the reason
-    };
+    // Videos for the checked ages first, then those of an unknown age. The others are only counted.
+    const chosen = list => link || !askedAges().length ? list : [...list.filter(pickFits), ...list.filter(v => !levelsOf(v))];
+    const left = videos.length - chosen(videos).length;
     if (more) $('#pick-list').append(...chosen(videos.slice(pickCount)).map(pickCard));
     else $('#pick-list').replaceChildren(...chosen(videos).map(pickCard));
     if (more && videos.length === pickCount) toast('No more videos here. Try another search.');
@@ -2673,7 +2764,7 @@ async function pickSearch(q, more, fromTopic) {
     t.disabled = topics().some(x => x.q === q);
     t.hidden = !!link || !videos.length || t.disabled || q.startsWith('mood:');
     t.textContent = 'Add "' + q + '" as a topic on Home';
-    pickNote(videos.length && !$('#pick-list').children.length ? 'Nothing here for this age. Choose another age above, or All ages.' : videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
+    pickNote(videos.length && !$('#pick-list').children.length ? 'Nothing here for these ages. Check another age above, or look for more videos.' : left ? left + ' videos for other ages are not shown.' : videos.length ? '' : link ? 'This video was not found.' : 'Nothing found. Try other words.');
     loadAvatars(videos);
   } catch (e) {
     if (mine !== pickTurn) return;
@@ -2721,7 +2812,7 @@ $('#share').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(url);
     $('#share-msg').textContent = 'Copied. Paste it in the app on the other phone.';
-  } catch (e) { prompt('Copy this link:', url); }
+  } catch (e) { prompt(tr('Copy this link:'), url); }
 });
 
 async function setPin(value) {
@@ -2754,6 +2845,8 @@ function syncSettings() {
     joinChannels();
     reasons.clear();
     applyTheme();
+    drawLanguage();
+    setLanguage(S.lang).catch(() => {});
     if (topics().map(t => t.name).join('|') !== names && topic >= 0) restart();
     if (unlocked && !$('#parent').hidden) drawPanel();
     if (unlocked && !$('#settings').hidden) drawSettings();
@@ -2765,6 +2858,24 @@ addEventListener('storage', e => { if (!e.key || e.key === 'settings' || e.key =
 addEventListener('focus', syncSettings);
 addEventListener('pageshow', syncSettings);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSettings(); });
+
+// ---------- the language of the app ----------
+
+function drawLanguage() {
+  document.querySelectorAll('[data-language]').forEach(box => {
+    if (!box.options.length) box.append(...Object.entries(LANGUAGES).map(([code, l]) => Object.assign(new Option(l.own, code), { lang: code, translate: false })));
+    box.value = S.lang;
+  });
+}
+document.querySelectorAll('[data-language]').forEach(box => box.addEventListener('change', async () => {
+  const old = S.lang, code = box.value;
+  try { await setLanguage(code); } catch (e) { box.value = old; toast(MESSAGES.offline); return; }
+  S.lang = code;
+  save();
+  drawLanguage();
+  if (unlocked) drawPanel(); // dates and numbers
+}));
+drawLanguage();
 
 // ---------- setup ----------
 
@@ -2815,6 +2926,8 @@ $('#s-key').addEventListener('submit', async e => {
   }
   S = linked ? load({ ...linked, pin }) : { ...S, key };
   save();
+  drawLanguage();
+  setLanguage(S.lang).catch(() => {});
   msg.textContent = '';
   $('#key').value = '';
   start();
